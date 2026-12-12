@@ -9,6 +9,7 @@ import {
   evaluatePartyAt,
   evaluateEnvTimeAt,
   isCutInActiveAt,
+  getActiveMoveCalloutAt,
   getActiveFreezeCalloutAt,
   isItemConsumedAt,
 } from './timeline.js';
@@ -17,7 +18,7 @@ function loadBattle(relPath) {
   return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8'));
 }
 
-test('QF4 Garchomp vs Haxorus (40.0s) compiles canonical Platinum moveset, dragon_charge, 3 cut-ins, item consumption, 0.2x freeze slowdown, and Winner Banner', () => {
+test('QF4 Garchomp vs Haxorus (40.0s) compiles canonical Platinum moveset, dragon_charge, finisher-only cut-in, non-finisher callouts, delayed math bar, and Winner Splash', () => {
   const compiled = compileBattle(loadBattle('battles/qf4_garchomp_vs_haxorus.json'));
 
   assert.equal(compiled.durationSec, 40.0);
@@ -34,61 +35,75 @@ test('QF4 Garchomp vs Haxorus (40.0s) compiles canonical Platinum moveset, drago
   // After intro fill (6.0s -> 6.6s)
   assert.equal(Math.round(evaluateHpAt(compiled, 'left', 7.0).current), 357);
   assert.equal(Math.round(evaluateHpAt(compiled, 'right', 7.0).current), 293);
-  assert.equal(isItemConsumedAt(compiled, 'right', 14.0), false);
-  assert.equal(isItemConsumedAt(compiled, 'left', 24.0), false);
+  assert.equal(isItemConsumedAt(compiled, 'right', 13.5), false);
+  assert.equal(isItemConsumedAt(compiled, 'left', 23.0), false);
 
-  // Turn 1: Dragon Rush cut-in (11.42..12.77) -> Haxorus survives at 1 HP -> 0.8s pause -> Focus Sash consumed at 14.57s
-  assert.equal(isCutInActiveAt(compiled, 12.1), true);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 14.1).current), 1);
-  assert.equal(isItemConsumedAt(compiled, 'right', 14.6), true);
+  // Turn 1: Dragon Rush is a non-finisher -> Attack Callout Strip (11.45..12.4), NO vertical cut-in
+  assert.equal(isCutInActiveAt(compiled, 11.8), false);
+  const rushCallout = getActiveMoveCalloutAt(compiled, 11.85);
+  assert.ok(rushCallout, 'Expected Attack Callout Strip during Turn 1 Dragon Rush');
+  assert.equal(rushCallout.moveName, 'Dragon Rush');
+  assert.equal(rushCallout.power, '100 BP');
+  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 13.1).current), 1);
+  assert.equal(isItemConsumedAt(compiled, 'right', 13.7), true);
 
-  // Turn 1: Dragon Dance -> Haxorus gains ATK +1, SPE +1
+  // Turn 1: Dragon Dance -> Attack Callout Strip + Haxorus gains ATK +1, SPE +1
+  assert.ok(getActiveMoveCalloutAt(compiled, 17.7));
   assert.equal(evaluateStatsAt(compiled, 'right', 17.5).length, 0);
   assert.deepEqual(
     evaluateStatsAt(compiled, 'right', 19.0).map((s) => `${s.stat}:${s.stage}`),
     ['ATK:1', 'SPE:1']
   );
 
-  // Turn 2: Dual Chop cut-in (21.72..23.07) -> Hit 1 (-208 -> 149) -> 0.8s pause -> Mid-move Sitrus Berry (+89 -> 238)
-  assert.equal(isCutInActiveAt(compiled, 22.3), true);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 24.3).current), 149);
+  // Turn 2: Dual Chop is a non-finisher -> Attack Callout Strip (21.2..22.15), NO cut-in -> Hit 1 (-208 -> 149) -> Sitrus heal (23.34..25.1) -> Delayed Math Card (25.25..29.25)
+  assert.equal(isCutInActiveAt(compiled, 21.6), false);
+  const chopCallout = getActiveMoveCalloutAt(compiled, 21.6);
+  assert.ok(chopCallout && chopCallout.moveName === 'Dual Chop');
+  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 22.9).current), 149);
+
+  // Delayed Math Breakdown Card must NOT appear while Sitrus Berry healing VFX is playing (24.5s)
+  assert.equal(getActiveFreezeCalloutAt(compiled, 24.5), null);
+  assert.equal(isItemConsumedAt(compiled, 'left', 23.5), true);
+  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 24.8).current), 238);
 
   const fc = getActiveFreezeCalloutAt(compiled, 26.5);
-  assert.ok(fc, 'Expected 4.4s Tactical Breakdown Callout during mid-move Sitrus Berry');
+  assert.ok(fc, 'Expected delayed Tactical Math Breakdown Card after Sitrus Berry finishes');
   assert.equal(fc.title, 'SITRUS BERRY PROCS BETWEEN HITS!');
   assert.equal(fc.chips.length, 5);
-  assert.equal(isItemConsumedAt(compiled, 'left', 25.0), true);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 27.0).current), 238);
 
   // Deterministic 0.2x environment time slowdown inside Tactical Breakdown Callout
-  const envStart = evaluateEnvTimeAt(compiled, 25.0);
-  const envPlus1 = evaluateEnvTimeAt(compiled, 26.0);
+  const envStart = evaluateEnvTimeAt(compiled, 25.5);
+  const envPlus1 = evaluateEnvTimeAt(compiled, 26.5);
   assert.ok(Math.abs((envPlus1 - envStart) - 0.2) < 1e-6, 'Environment time must advance at 0.2x during freeze callout');
 
   // Turn 2: Dual Chop Hit 2 (-208 -> 30 HP)
   assert.equal(Math.round(evaluateHpAt(compiled, 'left', 30.8).current), 30);
 
-  // Turn 2: Earthquake finisher cut-in (32.92..34.27) -> KO -> 1.0s hold -> faint at 35.86s
+  // Turn 2: Earthquake is the ONLY finisher vertical cut-in (32.98..34.33) -> KO -> faint at 35.92s
   assert.equal(isCutInActiveAt(compiled, 33.5), true);
-  assert.equal(compiled.cutinDuckWindows.length, 3);
+  assert.equal(compiled.cutinDuckWindows.length, 1);
+  assert.equal(compiled.cutins.length, 1);
+  assert.equal(compiled.cutins[0].eyebrow, 'FINAL BLOW');
   assert.equal(Math.round(evaluateHpAt(compiled, 'right', 35.8).current), 0);
   assert.equal(evaluatePartyAt(compiled, 'right', 35.8)[0], 'open');
-  assert.equal(evaluatePartyAt(compiled, 'right', 35.9)[0], 'fainted');
+  assert.equal(evaluatePartyAt(compiled, 'right', 36.0)[0], 'fainted');
 
-  // Winner Broadcast Banner
+  // Championship Victory Splash
   assert.ok(compiled.winnerBanner);
-  assert.equal(compiled.winnerBanner.title, "WINNER: CYNTHIA'S GARCHOMP");
+  assert.equal(compiled.winnerBanner.side, 'left');
+  assert.equal(compiled.winnerBanner.title, "QF4 WINNER — CYNTHIA'S GARCHOMP");
   assert.ok(compiled.durationSec - compiled.winnerBanner.startSec >= 3.2);
 
-  // Derived SFX cues sorted chronologically & include dragon_rush + victory_chime
+  // Derived SFX cues sorted chronologically & include exactly 1 cutin swoosh + dragon_rush + victory_chime
   for (let i = 1; i < compiled.sfxCues.length; i++) {
     assert.ok(compiled.sfxCues[i].t >= compiled.sfxCues[i - 1].t, 'SFX cues must be sorted');
   }
+  assert.equal(compiled.sfxCues.filter((c) => c.slot === 'cutin').length, 1);
   assert.ok(compiled.sfxCues.some((c) => c.slot === 'dragon_rush'));
   assert.ok(compiled.sfxCues.some((c) => c.slot === 'victory_chime'));
 });
 
-test('Final Garchomp vs Milotic (46.0s) compiles canonical Platinum moveset, 3 cut-ins, dual callouts, 53 HP survival, and Grand Champion Banner', () => {
+test('Final Garchomp vs Milotic (46.0s) compiles finisher-only Ice Beam cut-in, non-finisher callouts, delayed math bar, 53 HP survival, and Grand Champion Splash', () => {
   const compiled = compileBattle(loadBattle('battles/final_garchomp_vs_milotic.json'));
 
   assert.equal(compiled.durationSec, 46.0);
@@ -96,32 +111,42 @@ test('Final Garchomp vs Milotic (46.0s) compiles canonical Platinum moveset, 3 c
     compiled.intro.moveset.moves.map((m) => m.name),
     ['Dragon Rush', 'Earthquake', 'Flamethrower', 'Giga Impact']
   );
-  assert.equal(compiled.cutinDuckWindows.length, 3);
+  assert.equal(compiled.cutinDuckWindows.length, 1);
+  assert.equal(compiled.cutins.length, 1);
+  assert.equal(compiled.sfxCues.filter((c) => c.slot === 'cutin').length, 1);
 
-  // Turn 1A: Garchomp Earthquake cut-in (11.52..12.87) -> (-180 -> 151) -> Milotic Sitrus (+82 -> 233)
-  assert.equal(isCutInActiveAt(compiled, 12.1), true);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 14.4).current), 151);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 16.6).current), 233);
-  assert.equal(isItemConsumedAt(compiled, 'right', 15.0), true);
+  // Turn 1A: Garchomp Earthquake is non-finisher -> Attack Callout Strip (11.5..12.45), NO cut-in -> Milotic Sitrus (+82 -> 233)
+  assert.equal(isCutInActiveAt(compiled, 12.0), false);
+  const eq1Callout = getActiveMoveCalloutAt(compiled, 11.95);
+  assert.ok(eq1Callout && eq1Callout.moveName === 'Earthquake');
+  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 13.3).current), 151);
+  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 15.5).current), 233);
+  assert.equal(isItemConsumedAt(compiled, 'right', 14.0), true);
 
-  // Turn 1B: Milotic 4x Ice Beam cut-in (18.72..20.07) -> (-324 -> 33) -> Garchomp Sitrus (+89 -> 122) + 4.2s callout
-  assert.equal(isCutInActiveAt(compiled, 19.3), true);
-  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 21.7).current), 33);
-  const fc1 = getActiveFreezeCalloutAt(compiled, 24.0);
-  assert.ok(fc1, 'Expected Turn 1B survival calc callout');
-  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 24.0).current), 122);
-  assert.equal(isItemConsumedAt(compiled, 'left', 22.5), true);
+  // Turn 1B: Milotic 4x Ice Beam is non-finisher -> Attack Callout Strip (17.55..18.5), NO cut-in -> Garchomp Sitrus (19.87..21.75) -> Delayed Math Card (21.95..26.15)
+  assert.equal(isCutInActiveAt(compiled, 18.0), false);
+  const ice1Callout = getActiveMoveCalloutAt(compiled, 18.0);
+  assert.ok(ice1Callout && ice1Callout.moveName === 'Ice Beam' && ice1Callout.power === '95 BP');
+  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 19.4).current), 33);
+  assert.equal(getActiveFreezeCalloutAt(compiled, 21.2), null);
+  const fc1 = getActiveFreezeCalloutAt(compiled, 23.5);
+  assert.ok(fc1, 'Expected delayed Turn 1B survival calc callout after Sitrus Berry finishes');
+  assert.equal(Math.round(evaluateHpAt(compiled, 'left', 23.5).current), 122);
+  assert.equal(isItemConsumedAt(compiled, 'left', 20.1), true);
 
   // Turn 2A: Garchomp Earthquake #2 (-180 -> Milotic survives at 53 HP!) + 4.0s survival math callout
-  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 29.9).current), 53);
+  assert.ok(getActiveMoveCalloutAt(compiled, 28.5));
+  assert.equal(Math.round(evaluateHpAt(compiled, 'right', 29.8).current), 53);
   const fc2 = getActiveFreezeCalloutAt(compiled, 32.0);
   assert.ok(fc2, 'Expected Turn 2A Milotic 53 HP survival callout');
   assert.equal(fc2.title, 'MILOTIC SURVIVES ON 53 HP!');
 
-  // Turn 2B: Milotic Ice Beam finisher cut-in (36.30..37.65) -> KO -> Winner Banner
+  // Turn 2B: Milotic Ice Beam is the ONLY finisher cut-in (36.38..37.73) -> KO -> Winner Splash
   assert.equal(isCutInActiveAt(compiled, 37.0), true);
   assert.equal(Math.round(evaluateHpAt(compiled, 'left', 39.2).current), 0);
-  assert.equal(evaluatePartyAt(compiled, 'left', 39.4)[0], 'fainted');
-  assert.equal(compiled.winnerBanner.title, "CHAMPION ACE WINNER: WALLACE'S MILOTIC");
+  assert.equal(evaluatePartyAt(compiled, 'left', 39.5)[0], 'fainted');
+  assert.equal(compiled.winnerBanner.side, 'right');
+  assert.equal(compiled.winnerBanner.title, "CHAMPION ACE WINNER — WALLACE'S MILOTIC");
   assert.ok(compiled.durationSec - compiled.winnerBanner.startSec >= 3.2);
 });
+

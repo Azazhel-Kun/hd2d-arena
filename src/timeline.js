@@ -52,6 +52,7 @@ export function compileBattle(raw) {
   const itemConsumedAt = { left: null, right: null };
   const faintInfo = { left: null, right: null };
   const cutins = [];
+  const moveCallouts = [];
   const freezeCallouts = [];
   const shouts = { left: [], right: [] };
   const toasts = [];
@@ -163,6 +164,7 @@ export function compileBattle(raw) {
         endSec: itemEv.toastEnd ?? fxEnd + 0.25,
         text: itemEv.toast,
         color: itemEv.color || (itemEv.variant === 'sash' ? '#facc15' : '#4ade80'),
+        icon: itemEv.icon || (itemEv.variant === 'sash' ? 'sash' : 'berry'),
       });
     }
 
@@ -231,6 +233,7 @@ export function compileBattle(raw) {
       endSec: startSec + 1.45,
       text: koCfg.toast || `${poke.name.toUpperCase()} FAINTED!`,
       color: '#ef4444',
+      icon: 'faint',
     });
   }
 
@@ -273,11 +276,13 @@ export function compileBattle(raw) {
       });
     }
 
-    if (ev.cutin) {
+    const hasFinisherCutin = Boolean(ev.cutin && ev.isFinisher);
+    if (hasFinisherCutin) {
       cutins.push({
         startSec: ev.cutin.startSec,
         endSec: ev.cutin.endSec,
         actor,
+        eyebrow: ev.cutin.eyebrow || 'FINAL BLOW',
         moveName: ev.cutin.title || `${ev.moveName.toUpperCase()}!`,
         sub: ev.cutin.subtitle || 'CHAMPION FINISHER',
         color: ev.cutin.color || ev.color || '#f59e0b',
@@ -291,6 +296,19 @@ export function compileBattle(raw) {
         pan: sidePan(actor) * 0.65,
         vol: 1.0,
         maxDur: 0.85,
+      });
+    } else if (ev.moveName && ev.suppressCallout !== true) {
+      const defaultStart = ev.calloutStartSec ?? (ev.shout ? Number((ev.shout.endSec + 0.05).toFixed(3)) : (ev.rushSec ?? ev.chargeSec ?? ev.jumpSec ?? ev.fxStart ?? ev.startSec ?? 0));
+      const calloutDur = Number(ev.calloutDurSec ?? 0.95);
+      const moveType = ev.moveType || (ev.vfx === 'beam' ? 'Ice' : ev.vfx === 'ground_slam' ? 'Ground' : 'Dragon');
+      moveCallouts.push({
+        startSec: defaultStart,
+        endSec: ev.calloutEndSec ?? Number((defaultStart + calloutDur).toFixed(3)),
+        actor,
+        moveName: ev.moveName,
+        moveType,
+        power: ev.power || '',
+        color: TYPE_COLORS[moveType] || ev.color || '#38bdf8',
       });
     }
 
@@ -520,6 +538,7 @@ export function compileBattle(raw) {
     itemConsumedAt,
     faintInfo,
     cutins,
+    moveCallouts,
     freezeCallouts,
     shouts,
     toasts,
@@ -653,6 +672,13 @@ export function isCutInActiveAt(compiled, sec) {
 export function getActiveFreezeCalloutAt(compiled, sec) {
   for (const fc of compiled.freezeCallouts) {
     if (sec >= fc.startSec && sec <= fc.endSec) return fc;
+  }
+  return null;
+}
+
+export function getActiveMoveCalloutAt(compiled, sec) {
+  for (const mc of compiled.moveCallouts || []) {
+    if (sec >= mc.startSec && sec <= mc.endSec) return mc;
   }
   return null;
 }

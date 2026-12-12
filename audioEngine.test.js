@@ -46,20 +46,29 @@ test('collectCuesInWindow returns exact cues derived from 40s QF4 and 46s Final 
   }
 });
 
-test('getBgmGainAt ducks volume across all 3 battle JSON cut-in windows and fades in/out', () => {
+test('getBgmGainAt ducks volume ONLY during the finisher cut-in window and stays full volume during non-finisher moves', () => {
   const raw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'battles/qf4_garchomp_vs_haxorus.json'), 'utf8'));
   const compiled = compileBattle(raw);
 
+  assert.equal(compiled.cutinDuckWindows.length, 1);
   assert.equal(getBgmGainAt(0.0, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), 0);
   assert.equal(getBgmGainAt(5.0, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), BGM_BASE_VOLUME);
 
-  const expectedDuck = BGM_BASE_VOLUME * 0.58;
-  for (const sampleSec of [12.1, 22.4, 33.5]) {
-    assert.ok(
-      Math.abs(getBgmGainAt(sampleSec, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows) - expectedDuck) < 1e-6,
-      `Expected ducked BGM at ${sampleSec}s`
+  // Non-finisher moves (Dragon Rush ~11.8s, Dual Chop ~21.6s) must NOT duck BGM
+  for (const nonFinisherSec of [11.8, 21.6]) {
+    assert.equal(
+      getBgmGainAt(nonFinisherSec, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows),
+      BGM_BASE_VOLUME,
+      `Expected un-ducked BGM at non-finisher ${nonFinisherSec}s`
     );
   }
+
+  // Finisher Earthquake cut-in (32.98..34.33) MUST duck BGM
+  const expectedDuck = BGM_BASE_VOLUME * 0.58;
+  assert.ok(
+    Math.abs(getBgmGainAt(33.5, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows) - expectedDuck) < 1e-6,
+    'Expected ducked BGM at finisher cut-in 33.5s'
+  );
 
   assert.equal(getBgmGainAt(compiled.durationSec, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), 0);
 });
