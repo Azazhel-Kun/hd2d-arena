@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp01, lerp, easeInOutCubic, easeOutCubic, easeOutBack, hexToInt } from './math.js';
-import { compileBattle, getPhaseLabelAt, getActiveFreezeCalloutAt } from './timeline.js';
+import { compileBattle, getPhaseLabelAt, getActiveFreezeCalloutAt, evaluateEnvTimeAt } from './timeline.js';
 import { buildChampionChamber, createTiltShiftComposer } from './environment.js';
 import { loadSpriteSources, advanceSprite, createBillboardFactory, createTeamRing } from './sprites.js';
 import { createVfxSystem } from './vfx.js';
@@ -58,7 +58,7 @@ async function boot() {
   // --- Three.js Scene, Renderer & Two-Pass TiltShift Composer ---
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(18, window.innerWidth / window.innerHeight, 0.1, 180);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -199,6 +199,25 @@ async function boot() {
             tz += dirToEnemy * (j < 0.5 ? 0.15 : -0.2) * Math.sin(j * Math.PI);
           } else if (sec >= sS && sec < sS + 0.22) {
             oy -= 0.08 * Math.sin(clamp01((sec - sS) / 0.22) * Math.PI);
+          }
+        } else if (ev.vfx === 'dragon_charge') {
+          const rS = ev.rushSec ?? ev.chargeSec ?? ev.startSec;
+          const hS = ev.hits?.[0]?.hitSec ?? rS + 0.32;
+          const eS = ev.endSec ?? hS + 0.9;
+          if (sec >= rS && sec < hS) {
+            const u = clamp01((sec - rS) / Math.max(0.05, hS - rS));
+            const rush = easeInOutCubic(u);
+            ox += dirToEnemy * lerp(-0.32, 1.55, rush);
+            oy += Math.sin(u * Math.PI) * 0.42;
+            tz += -dirToEnemy * lerp(-0.1, 0.24, rush);
+            emH = hexToInt(ev.color, 0x6366f1);
+            emP = Math.max(emP, 0.8 + rush * 1.4);
+          } else if (sec >= hS && sec < eS) {
+            const ret = easeOutCubic(clamp01((sec - hS) / Math.max(0.12, (eS - hS) * 0.55)));
+            ox += dirToEnemy * lerp(1.55, 0, ret);
+            tz += -dirToEnemy * lerp(0.24, 0, ret);
+            emH = hexToInt(ev.color, 0x6366f1);
+            emP = Math.max(emP, (1 - ret) * 1.6);
           }
         } else if (ev.vfx === 'beam' || ev.vfx === 'projectile_burst') {
           const cS = ev.chargeSec ?? ev.fireSec ?? ev.startSec;
@@ -428,7 +447,7 @@ async function boot() {
     for (const b of billboards) {
       b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
     }
-    chamber.update(sec);
+    chamber.update(evaluateEnvTimeAt(compiled, sec));
 
     const blur = compiled.camera.tiltShiftBlurPx * (window.innerHeight / 1080) * lerp(0.55, 1.0, e);
     post.setBlur(blur);

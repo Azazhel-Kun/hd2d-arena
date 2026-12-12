@@ -31,8 +31,9 @@ function sidePan(side) {
 
 /**
  * Compiles a battle JSON document into deterministic curves, audio cues,
- * cut-in ducking windows, and lookup structures shared identically by the
- * browser engine (`src/engine.js`) and headless exporter (`render.mjs`).
+ * cut-in ducking windows, item consumption timestamps, and lookup structures
+ * shared identically by the browser engine (`src/engine.js`) and headless
+ * exporter (`render.mjs`).
  */
 export function compileBattle(raw) {
   if (!raw || !raw.sides || !raw.sides.left || !raw.sides.right) {
@@ -48,6 +49,7 @@ export function compileBattle(raw) {
 
   const hpChanges = { left: [], right: [] };
   const statChanges = { left: [], right: [] };
+  const itemConsumedAt = { left: null, right: null };
   const faintInfo = { left: null, right: null };
   const cutins = [];
   const freezeCallouts = [];
@@ -86,17 +88,18 @@ export function compileBattle(raw) {
 
   // 2. Intro HP plates & Moveset dock UI SFX
   const intro = raw.intro || {};
-  const hpInSec = Number(intro.hpInSec ?? 5.1);
+  const hpInSec = Number(intro.hpInSec ?? 6.0);
   const typeInSec = Number(intro.typeInSec ?? hpInSec + 0.35);
   pushCue({ slot: 'ui_cursor', t: hpInSec, pan: 0, vol: 0.72, maxDur: 0.3 });
 
   if (intro.moveset) {
     const ms = intro.moveset;
+    const stepSec = Number(ms.stepSec ?? 0.28);
     pushCue({ slot: 'ui_cursor', t: ms.inSec, pan: 0, vol: 0.68, maxDur: 0.25 });
     for (let i = 0; i < 4; i++) {
       pushCue({
         slot: 'ui_cursor',
-        t: Number((ms.scanStartSec + i * 0.13).toFixed(3)),
+        t: Number((ms.scanStartSec + i * stepSec).toFixed(3)),
         pan: -0.24 + i * 0.16,
         vol: 0.62,
         maxDur: 0.2,
@@ -104,7 +107,7 @@ export function compileBattle(raw) {
     }
     pushCue({
       slot: 'ui_confirm',
-      t: Number((ms.scanStartSec + 4 * 0.13).toFixed(3)),
+      t: Number((ms.scanStartSec + 4 * stepSec).toFixed(3)),
       pan: 0,
       vol: 0.86,
       maxDur: 0.45,
@@ -150,10 +153,14 @@ export function compileBattle(raw) {
     const healStart = Number(itemEv.healStart ?? fxStart + 0.1);
     const healEnd = Number(itemEv.healEnd ?? fxStart + 1.15);
 
+    if (itemEv.consumesItem !== false && itemConsumedAt[targetSide] === null) {
+      itemConsumedAt[targetSide] = fxStart;
+    }
+
     if (itemEv.toast) {
       toasts.push({
-        startSec: itemEv.toastStart ?? fxStart - 0.1,
-        endSec: itemEv.toastEnd ?? fxEnd + 0.15,
+        startSec: itemEv.toastStart ?? fxStart - 0.05,
+        endSec: itemEv.toastEnd ?? fxEnd + 0.25,
         text: itemEv.toast,
         color: itemEv.color || (itemEv.variant === 'sash' ? '#facc15' : '#4ade80'),
       });
@@ -221,7 +228,7 @@ export function compileBattle(raw) {
 
     toasts.push({
       startSec,
-      endSec: startSec + 1.25,
+      endSec: startSec + 1.45,
       text: koCfg.toast || `${poke.name.toUpperCase()} FAINTED!`,
       color: '#ef4444',
     });
@@ -300,6 +307,18 @@ export function compileBattle(raw) {
         rumble: true,
       });
       shakes.push({ startSec: slamSec, dur: ev.isFinisher ? 1.2 : 1.05, mag: ev.isFinisher ? 0.5 : 0.4 });
+    } else if (ev.vfx === 'dragon_charge') {
+      const rushSec = Number(ev.rushSec ?? ev.chargeSec ?? ev.startSec);
+      const hitSec = Number(ev.hits?.[0]?.hitSec ?? rushSec + 0.25);
+      rumbleTimes.push(hitSec);
+      pushCue({
+        slot: ev.sfx || 'dragon_rush',
+        t: rushSec,
+        pan: sidePan(actor) * 0.35,
+        vol: 0.98,
+        maxDur: 0.85,
+      });
+      shakes.push({ startSec: hitSec, dur: 0.85, mag: 0.42 });
     } else if (ev.vfx === 'beam') {
       const fireSec = Number(ev.fireSec ?? ev.startSec);
       pushCue({
@@ -417,18 +436,19 @@ export function compileBattle(raw) {
         kind: 'damage',
         valueText: hit.crit ? `-${shownDmg}!` : `-${shownDmg}`,
         badgeText: hit.badgeText || null,
-        badgeStyle: hit.badgeStyle || (hit.ko ? 'ko' : ev.vfx === 'beam' ? 'ice' : 'ground'),
+        badgeStyle:
+          hit.badgeStyle ||
+          (hit.ko ? 'ko' : ev.vfx === 'beam' ? 'ice' : ev.vfx === 'dragon_charge' ? 'dragon' : 'ground'),
         crit: Boolean(hit.crit),
       });
 
       if (ev.vfx === 'beam' || ev.vfx === 'slash_flurry' || ev.vfx === 'projectile_burst') {
         shakes.push({ startSec: hitSec, dur: 0.52, mag: hit.crit || hit.ko ? 0.34 : 0.24 });
       }
-      if (hit.flash || hit.crit || hit.ko || ev.vfx === 'beam') {
-        flashes.push({ startSec: hitSec, dur: 0.17, peak: hit.ko ? 0.44 : hit.crit ? 0.48 : 0.34 });
+      if (hit.flash || hit.crit || hit.ko || ev.vfx === 'beam' || ev.vfx === 'dragon_charge') {
+        flashes.push({ startSec: hitSec, dur: 0.17, peak: hit.ko ? 0.44 : hit.crit ? 0.48 : 0.36 });
       }
 
-      // Low HP warning beep if defender drops <= 22% and isn't KO'd
       const maxHp = sides[target].pokemon.maxHp;
       if (!hit.ko && toHp > 0 && toHp / maxHp <= 0.22 && !hit.suppressLowHp) {
         pushCue({
@@ -444,11 +464,26 @@ export function compileBattle(raw) {
         registerKo(target, hit, hitSec);
       }
 
-      // Mid-move item proc (e.g., Sitrus Berry between Dual Chop Hit 1 and Hit 2!)
       if (hit.afterProc) {
         registerItemProc(hit.afterProc);
       }
+
+      if (hit.afterFreezeCallout) {
+        registerFreezeCallout(hit.afterFreezeCallout);
+      }
     }
+  }
+
+  // Optional Post-KO Winner Broadcast Banner
+  const winnerBanner = raw.winnerBanner || null;
+  if (winnerBanner && typeof winnerBanner.startSec === 'number') {
+    pushCue({
+      slot: 'victory_chime',
+      t: winnerBanner.startSec,
+      pan: 0,
+      vol: 0.9,
+      maxDur: 1.6,
+    });
   }
 
   sfxCues.sort((a, b) => a.t - b.t);
@@ -466,8 +501,8 @@ export function compileBattle(raw) {
     durationSec,
     bgmFile: raw.bgm || 'dpp_bgm.mp3',
     camera: {
-      sweepStartSec: Number(raw.camera?.sweepStartSec ?? 2.4),
-      sweepEndSec: Number(raw.camera?.sweepEndSec ?? 5.0),
+      sweepStartSec: Number(raw.camera?.sweepStartSec ?? 3.0),
+      sweepEndSec: Number(raw.camera?.sweepEndSec ?? 6.0),
       tiltShiftBlurPx: Number(raw.camera?.tiltShiftBlurPx ?? 1.45),
       focusY: Number(raw.camera?.focusY ?? 0.47),
       focusBand: Number(raw.camera?.focusBand ?? 0.17),
@@ -482,6 +517,7 @@ export function compileBattle(raw) {
     events,
     hpChanges,
     statChanges,
+    itemConsumedAt,
     faintInfo,
     cutins,
     freezeCallouts,
@@ -491,6 +527,7 @@ export function compileBattle(raw) {
     popups,
     shakes,
     flashes,
+    winnerBanner,
     sfxCues,
     cutinDuckWindows,
     rumbleTimes,
@@ -568,17 +605,36 @@ export function evaluatePartyAt(compiled, sideKey, sec) {
 }
 
 /**
+ * Deterministically integrates environment animation time so flames and drifting dust
+ * slow down to 0.2x during Tactical Breakdown Callouts without stateful drift.
+ */
+export function evaluateEnvTimeAt(compiled, sec) {
+  let slowedOverlap = 0;
+  for (const fc of compiled.freezeCallouts) {
+    if (sec <= fc.startSec) continue;
+    const end = Math.min(sec, fc.endSec);
+    if (end > fc.startSec) {
+      slowedOverlap += end - fc.startSec;
+    }
+  }
+  return Math.max(0, sec - slowedOverlap * 0.8);
+}
+
+/**
  * Evaluates active timeline phase label for the HUD scrubber bar.
  */
 export function getPhaseLabelAt(compiled, sec) {
+  if (compiled.winnerBanner && sec >= compiled.winnerBanner.startSec) {
+    return `${sec.toFixed(1)}s — Winner Broadcast`;
+  }
   for (const fc of compiled.freezeCallouts) {
     if (sec >= fc.startSec && sec <= fc.endSec) {
-      return `${sec.toFixed(1)}s — ${fc.tag || 'Math Breakdown'}`;
+      return `${sec.toFixed(1)}s — ${fc.tag || 'Tactical Breakdown'}`;
     }
   }
   if (sec < compiled.camera.sweepStartSec) return `${sec.toFixed(1)}s — Standoff & Throws`;
   if (sec < compiled.camera.sweepEndSec) return `${sec.toFixed(1)}s — 2D to 3D Sweep`;
-  if (sec < compiled.intro.moveset?.outSec + 0.15) return `${sec.toFixed(1)}s — Platinum HUD`;
+  if (compiled.intro.moveset && sec < compiled.intro.moveset.outSec + 0.35) return `${sec.toFixed(1)}s — Canonical Moveset Deck`;
 
   for (let i = compiled.events.length - 1; i >= 0; i--) {
     const ev = compiled.events[i];
@@ -599,4 +655,9 @@ export function getActiveFreezeCalloutAt(compiled, sec) {
     if (sec >= fc.startSec && sec <= fc.endSec) return fc;
   }
   return null;
+}
+
+export function isItemConsumedAt(compiled, sideKey, sec) {
+  const t = compiled.itemConsumedAt[sideKey];
+  return typeof t === 'number' && sec >= t;
 }

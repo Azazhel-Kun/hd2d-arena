@@ -70,6 +70,7 @@ const SFX_FILE_MAP = {
   ui_cursor:     ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
   ui_confirm:    ['GUI sel decision.wav', 'se_gui_choose.wav'],
   cutin:         ['se_gui_battle_swoosh.wav', 'Cut.wav'],
+  dragon_rush:   ['se_gui_battle_swoosh.wav', 'Rock Smash.wav'],
   rock_smash:    ['Rock Smash.wav'],
   ice_beam:      ['ice_beam.wav', 'ice_beam.mp3', 'ice_beam.ogg'],
   hit_normal:    ['Battle damage nor.wav'],
@@ -81,6 +82,7 @@ const SFX_FILE_MAP = {
   sash_proc:     ['se_gui_battle_ready.wav', 'Item get.wav'],
   intimidate:    ['se_gui_battle_ready.wav', 'Battle damage weak.wav'],
   stat_drop:     ['Battle damage weak.wav', 'GUI sel cancel.wav'],
+  victory_chime: ['Evolution success.wav', 'Item get.wav'],
   low_hp:        ['low_hp.wav', 'low_hp.mp3', 'low_hp.ogg'],
 };
 

@@ -1444,11 +1444,229 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     return true;
   }
 
+  // =========================================================================
+  // ARCHETYPE 7: "dragon_charge" (Surging Draconic Aura Wave + Energy Streaks)
+  // =========================================================================
+  const dragonPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    // Surging translucent draconic aura shell (outer + inner energy cone)
+    const auraOuterMat = new THREE.MeshBasicMaterial({
+      color: 0x6366f1,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const auraOuter = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.6, 16, 1, true), auraOuterMat);
+    group.add(auraOuter);
+
+    const auraCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xe879f9,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const auraCore = new THREE.Mesh(new THREE.ConeGeometry(0.82, 2.9, 14, 1, true), auraCoreMat);
+    group.add(auraCore);
+
+    // Expanding ground shockwave rings at launch & impact
+    const shockRings = [0, 1, 2, 3].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0x818cf8 : 0xc026d3,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.08, 32), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, isImpact: i >= 2, delay: (i % 2) * 0.14 };
+    });
+
+    // Rapid crimson/violet kinetic energy streaks slamming into target
+    const rand = mulberry32(7419);
+    const streaks = Array.from({ length: 14 }, (_, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? 0xf43f5e : i % 2 === 0 ? 0xa855f7 : 0x6366f1,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.9 + rand() * 1.1, 0.11 + rand() * 0.08, 0.11), mat);
+      group.add(mesh);
+      return {
+        mesh,
+        mat,
+        yOff: 0.65 + rand() * 2.1,
+        zOff: (rand() - 0.5) * 1.9,
+        delay: (i / 14) * 0.24,
+        speed: 1.0 + rand() * 0.35,
+      };
+    });
+
+    // Impact burst disc + radial draconic sparks
+    const impactMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex,
+      color: 0xe879f9,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const impactPivot = new THREE.Group();
+    const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), impactMat);
+    impactPivot.add(impactMesh);
+    group.add(impactPivot);
+    billboards.push(impactPivot);
+
+    const sparkVel = [];
+    const sparkPos = new Float32Array(36 * 3);
+    for (let i = 0; i < 36; i++) {
+      const a = rand() * Math.PI * 2;
+      const sp = 2.4 + rand() * 4.4;
+      sparkVel.push([Math.cos(a) * sp, 1.0 + rand() * 3.6, Math.sin(a) * sp]);
+    }
+    const sparkGeom = new THREE.BufferGeometry();
+    sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: 0xf0abfc,
+      size: 0.32,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const sparks = new THREE.Points(sparkGeom, sparkMat);
+    group.add(sparks);
+
+    const light = new THREE.PointLight(0x8b5cf6, 0, 22, 1.5);
+    scene.add(light);
+
+    return { group, auraOuter, auraOuterMat, auraCore, auraCoreMat, shockRings, streaks, impactPivot, impactMesh, impactMat, sparks, sparkGeom, sparkMat, sparkVel, light };
+  })();
+
+  function renderDragonCharge(sec, ev, fromPos, toPos) {
+    const rushSec = ev.rushSec ?? ev.chargeSec ?? ev.startSec;
+    if (typeof rushSec !== 'number' || !Number.isFinite(rushSec)) return false;
+    const chargeSec = ev.chargeSec ?? ev.startSec ?? rushSec;
+    const hitSec = ev.hits?.[0]?.hitSec ?? rushSec + 0.24;
+    const endSec = ev.endSec ?? hitSec + 1.05;
+    if (sec < chargeSec || sec > endSec + 0.25) return false;
+
+    const mainColor = hexToInt(ev.color, 0x6366f1);
+    const accentColor = hexToInt(ev.accentColor, 0xe879f9);
+    const p = dragonPool;
+    p.group.visible = true;
+
+    const vec = new THREE.Vector3(toPos.x - fromPos.x, 0, toPos.z - fromPos.z);
+    const dir = vec.clone().normalize();
+    const coneQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+    p.auraOuterMat.color.setHex(mainColor);
+    p.auraCoreMat.color.setHex(accentColor);
+    p.impactMat.color.setHex(accentColor);
+    p.sparkMat.color.setHex(accentColor);
+    p.light.color.setHex(mainColor);
+
+    // Surging aura cone traveling from attacker into target
+    const rushU = clamp01((sec - rushSec) / Math.max(0.08, hitSec - rushSec + 0.14));
+    const auraFade = sec < hitSec + 0.1 ? clamp01((sec - chargeSec) / 0.18) : 1 - clamp01((sec - (hitSec + 0.1)) / 0.45);
+    const curX = lerp(fromPos.x, toPos.x, easeOutCubic(rushU));
+    const curZ = lerp(fromPos.z, toPos.z, easeOutCubic(rushU));
+
+    p.auraOuter.visible = p.auraCore.visible = auraFade > 0.01;
+    if (p.auraOuter.visible) {
+      p.auraOuter.position.set(curX, 1.55, curZ);
+      p.auraOuter.quaternion.copy(coneQuat);
+      p.auraOuter.rotateY(sec * 11);
+      const pulse = 1 + Math.sin(sec * 42) * 0.12;
+      p.auraOuter.scale.set(pulse, lerp(0.55, 1.35, rushU), pulse);
+      p.auraOuterMat.opacity = auraFade * 0.62;
+
+      p.auraCore.position.set(curX, 1.55, curZ);
+      p.auraCore.quaternion.copy(coneQuat);
+      p.auraCore.rotateY(-sec * 16);
+      p.auraCore.scale.set(pulse * 0.9, lerp(0.5, 1.25, rushU), pulse * 0.9);
+      p.auraCoreMat.opacity = auraFade * 0.85;
+    }
+
+    // Rapid crimson/violet energy streaks tearing across the arena into the target
+    for (const st of p.streaks) {
+      const su = (sec - (rushSec + st.delay)) * st.speed / Math.max(0.18, hitSec - rushSec + 0.35);
+      if (su < 0 || su > 1.15) {
+        st.mesh.visible = false;
+        continue;
+      }
+      const cu = clamp01(su);
+      st.mesh.visible = true;
+      st.mesh.position.set(
+        lerp(fromPos.x - dir.x * 0.6, toPos.x + dir.x * 1.4, cu),
+        st.yOff,
+        lerp(fromPos.z, toPos.z, cu) + st.zOff
+      );
+      st.mesh.rotation.y = -Math.atan2(dir.z, dir.x);
+      st.mat.opacity = Math.sin(cu * Math.PI) * 0.92;
+    }
+
+    // Ground shockwave rings (2 at launch, 2 big ones at impact)
+    for (const sr of p.shockRings) {
+      const baseT = sr.isImpact ? hitSec + sr.delay : rushSec + sr.delay;
+      const u = (sec - baseT) / 0.68;
+      sr.mesh.visible = u >= 0 && u < 1;
+      if (sr.mesh.visible) {
+        const pos = sr.isImpact ? toPos : fromPos;
+        sr.mesh.position.set(pos.x, 0.07, pos.z);
+        sr.mesh.scale.setScalar(lerp(0.4, sr.isImpact ? 5.8 : 3.6, easeOutCubic(u)));
+        sr.mat.opacity = Math.pow(1 - u, 1.45) * 0.9;
+      }
+    }
+
+    // Impact burst + flying violet/crimson sparks
+    const he = sec - hitSec;
+    if (he >= 0) {
+      const impU = clamp01(he / 0.52);
+      const spU = clamp01(he / 0.95);
+      p.impactPivot.visible = impU < 1;
+      p.impactPivot.position.set(toPos.x, 1.65, toPos.z + 0.25);
+      p.impactMesh.scale.setScalar(lerp(0.55, 1.75, easeOutCubic(impU)));
+      p.impactMat.opacity = Math.pow(1 - impU, 1.3) * 0.95;
+
+      p.sparks.visible = spU < 1;
+      p.sparkMat.opacity = Math.pow(1 - spU, 1.3);
+      const pa = p.sparkGeom.attributes.position;
+      for (let i = 0; i < p.sparkVel.length; i++) {
+        const [vx, vy, vz] = p.sparkVel[i];
+        pa.setXYZ(i, toPos.x + vx * he * 0.95, Math.max(0.1, 1.4 + vy * he - 4.2 * he * he), toPos.z + vz * he * 0.95);
+      }
+      pa.needsUpdate = true;
+      p.light.position.set(toPos.x, 1.9, toPos.z);
+      p.light.intensity = Math.max(0, (1 - impU) * 16);
+    } else {
+      p.impactPivot.visible = false;
+      p.sparks.visible = false;
+      p.light.position.set(curX, 1.8, curZ);
+      p.light.intensity = auraFade * 12;
+    }
+    return true;
+  }
+
   function resetAllMovePools() {
     beamPool.group.visible = false;
     beamPool.light.intensity = 0;
     slamPool.group.visible = false;
     slamPool.light.intensity = 0;
+    dragonPool.group.visible = false;
+    dragonPool.light.intensity = 0;
     slashPool.group.visible = false;
     slashPool.light.intensity = 0;
     projPool.group.visible = false;
@@ -1480,6 +1698,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
       if (ev.vfx === 'beam') renderBeam(sec, ev, fromPos, toPos);
       else if (ev.vfx === 'ground_slam') renderGroundSlam(sec, ev, fromPos, toPos);
+      else if (ev.vfx === 'dragon_charge') renderDragonCharge(sec, ev, fromPos, toPos);
       else if (ev.vfx === 'slash_flurry') renderSlashFlurry(sec, ev, toPos);
       else if (ev.vfx === 'projectile_burst') renderProjectileBurst(sec, ev, fromPos, toPos);
       else if (ev.vfx === 'stat_boost') renderStatBoost(sec, ev, toPos);

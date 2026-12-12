@@ -25,42 +25,41 @@ test('sfxUrl properly encodes spaces in asset filenames', () => {
   assert.equal(sfxUrl('Battle throw.wav'), './assets/audio/sfx/Battle%20throw.wav');
   assert.equal(sfxUrl('cry_haxorus.ogg'), './assets/audio/sfx/cry_haxorus.ogg');
   assert.equal(sfxUrl('cry_milotic.ogg'), './assets/audio/sfx/cry_milotic.ogg');
+  assert.equal(sfxUrl('Evolution success.wav'), './assets/audio/sfx/Evolution%20success.wav');
 });
 
-test('collectCuesInWindow returns exact cues derived from battle JSON without duplicates', () => {
-  const raw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'battles/qf4_garchomp_vs_haxorus.json'), 'utf8'));
-  const compiled = compileBattle(raw);
+test('collectCuesInWindow returns exact cues derived from 40s QF4 and 46s Final JSONs without duplicates', () => {
+  for (const relPath of ['battles/qf4_garchomp_vs_haxorus.json', 'battles/final_garchomp_vs_milotic.json']) {
+    const raw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8'));
+    const compiled = compileBattle(raw);
 
-  // Backward scrub produces no cues
-  assert.equal(collectCuesInWindow(10.0, 5.0, compiled.sfxCues).length, 0);
+    assert.equal(collectCuesInWindow(10.0, 5.0, compiled.sfxCues).length, 0);
 
-  // Stepping across entire battle fires every single cue exactly once
-  let fired = 0;
-  let prev = -0.001;
-  for (let ms = 0; ms <= compiled.durationSec * 1000; ms += 16) {
-    const next = ms / 1000;
-    fired += collectCuesInWindow(prev, next, compiled.sfxCues).length;
-    prev = next;
+    let fired = 0;
+    let prev = -0.001;
+    for (let ms = 0; ms <= compiled.durationSec * 1000; ms += 16) {
+      const next = ms / 1000;
+      fired += collectCuesInWindow(prev, next, compiled.sfxCues).length;
+      prev = next;
+    }
+    assert.equal(fired, compiled.sfxCues.length, `Cue count mismatch for ${relPath}`);
   }
-  assert.equal(fired, compiled.sfxCues.length);
 });
 
-test('getBgmGainAt ducks volume during battle JSON cut-in windows and fades in/out', () => {
+test('getBgmGainAt ducks volume across all 3 battle JSON cut-in windows and fades in/out', () => {
   const raw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'battles/qf4_garchomp_vs_haxorus.json'), 'utf8'));
   const compiled = compileBattle(raw);
 
   assert.equal(getBgmGainAt(0.0, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), 0);
   assert.equal(getBgmGainAt(5.0, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), BGM_BASE_VOLUME);
 
-  // Non-finisher turn does not duck BGM
-  assert.equal(getBgmGainAt(8.5, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), BGM_BASE_VOLUME);
-
-  // Finisher cut-in window (22.05..23.05) ducks BGM
   const expectedDuck = BGM_BASE_VOLUME * 0.58;
-  assert.ok(
-    Math.abs(getBgmGainAt(22.5, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows) - expectedDuck) < 1e-6
-  );
+  for (const sampleSec of [12.1, 22.4, 33.5]) {
+    assert.ok(
+      Math.abs(getBgmGainAt(sampleSec, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows) - expectedDuck) < 1e-6,
+      `Expected ducked BGM at ${sampleSec}s`
+    );
+  }
 
-  // Fade out at the end
   assert.equal(getBgmGainAt(compiled.durationSec, compiled.durationSec, BGM_BASE_VOLUME, compiled.cutinDuckWindows), 0);
 });

@@ -10,6 +10,7 @@ export const SFX_FILE_MAP = {
   ui_cursor: 'GUI sel cursor.wav',
   ui_confirm: 'GUI sel decision.wav',
   cutin: 'se_gui_battle_swoosh.wav',
+  dragon_rush: 'se_gui_battle_swoosh.wav',
   rock_smash: 'Rock Smash.wav',
   hit_normal: 'Battle damage nor.wav',
   hit_super: 'Battle damage super.wav',
@@ -20,6 +21,7 @@ export const SFX_FILE_MAP = {
   sash_proc: 'se_gui_battle_ready.wav',
   intimidate: 'se_gui_battle_ready.wav',
   stat_drop: 'Battle damage weak.wav',
+  victory_chime: 'Evolution success.wav',
 };
 
 export const BGM_FILE = 'dpp_bgm.mp3';
@@ -40,6 +42,7 @@ export function getBgmGainAt(sec, durationSec = 25.0, baseVol = BGM_BASE_VOLUME,
   const inCutIn = Array.isArray(duckWindows) && duckWindows.some(([start, end]) => sec >= start && sec <= end);
   if (inCutIn) gain *= 0.58;
   if (sec < 0.25) gain *= Math.max(0, sec / 0.25);
+  if (sec >= durationSec) return 0;
   const fadeStart = Math.max(0, durationSec - 1.3);
   if (sec > fadeStart) {
     gain *= Math.max(0, 1 - (sec - fadeStart) / 1.3);

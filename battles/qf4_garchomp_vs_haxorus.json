@@ -1,34 +1,36 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "qf4_garchomp_vs_haxorus",
   "title": "QF4 — Garchomp vs. Haxorus",
   "roundLabel": "QUARTERFINAL 4 • CHAMPION ACE TOURNAMENT",
-  "durationSec": 27.5,
+  "durationSec": 40.0,
   "bgm": "dpp_bgm.mp3",
   "camera": {
-    "sweepStartSec": 2.4,
-    "sweepEndSec": 4.9,
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
     "tiltShiftBlurPx": 1.45,
     "focusY": 0.47,
     "focusBand": 0.17,
     "vignette": 0.42
   },
   "intro": {
-    "hpInSec": 5.0,
-    "typeInSec": 5.35,
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
     "moveset": {
       "side": "left",
       "pokemonId": "garchomp",
-      "inSec": 5.65,
-      "scanStartSec": 6.3,
-      "outSec": 7.05,
+      "inSec": 6.3,
+      "scanStartSec": 7.2,
+      "stepSec": 0.28,
+      "outSec": 9.55,
       "highlightIndex": 0,
-      "subtitle": "SINNOH CHAMPION",
+      "headerLabel": "CANONICAL CHAMPION BUILD",
+      "subtitle": "PLATINUM MOVESET",
       "moves": [
         { "name": "Dragon Rush", "type": "Dragon", "category": "Physical", "power": "100 BP" },
         { "name": "Earthquake", "type": "Ground", "category": "Physical", "power": "100 BP" },
-        { "name": "Swords Dance", "type": "Normal", "category": "Status", "power": "—" },
-        { "name": "Stone Edge", "type": "Rock", "category": "Physical", "power": "100 BP" }
+        { "name": "Flamethrower", "type": "Fire", "category": "Special", "power": "90 BP" },
+        { "name": "Giga Impact", "type": "Normal", "category": "Physical", "power": "150 BP" }
       ]
     }
   },
@@ -77,7 +79,7 @@
         "ringRadius": 1.45,
         "flashColor": "#7dd3fc",
         "hudOffsetY": 3.85,
-        "throw": { "windupSec": 0.32, "releaseSec": 0.5, "landSec": 1.03, "spawnSec": 1.18 }
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
       }
     },
     "right": {
@@ -123,7 +125,7 @@
         "ringRadius": 1.38,
         "flashColor": "#fde047",
         "hudOffsetY": 3.72,
-        "throw": { "windupSec": 1.04, "releaseSec": 1.22, "landSec": 1.75, "spawnSec": 1.9 }
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
       }
     }
   },
@@ -135,20 +137,29 @@
       "actor": "left",
       "target": "right",
       "moveName": "Dragon Rush",
-      "vfx": "ground_slam",
-      "color": "#a855f7",
-      "accentColor": "#e879f9",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#f43f5e",
       "shout": {
-        "startSec": 7.35,
-        "endSec": 8.05,
+        "startSec": 9.85,
+        "endSec": 11.35,
         "text": "Garchomp, strike first! Dragon Rush!"
       },
-      "jumpSec": 8.1,
-      "slamSec": 8.42,
-      "endSec": 9.65,
+      "cutin": {
+        "startSec": 11.42,
+        "endSec": 12.77,
+        "title": "DRAGON RUSH!",
+        "subtitle": "SINNOH ACE OPENER",
+        "color": "#6366f1",
+        "bg": "linear-gradient(180deg,#09061f,#4338ca 36%,#7c3aed 54%,#be123c 76%,#09061f)",
+        "trainerBg": "linear-gradient(180deg,#0f172a,#1e1b4b 55%,#0f172a)",
+        "glow": "rgba(129,140,248,0.95)"
+      },
+      "rushSec": 12.8,
+      "endSec": 14.35,
       "hits": [
         {
-          "hitSec": 8.65,
+          "hitSec": 13.15,
           "damage": 292,
           "hpAfter": 1,
           "effectiveness": "super",
@@ -160,8 +171,8 @@
             "side": "right",
             "variant": "sash",
             "color": "#facc15",
-            "fxStart": 9.35,
-            "fxEnd": 10.85,
+            "fxStart": 14.57,
+            "fxEnd": 16.25,
             "toast": "✦ HAXORUS HUNG ON USING ITS FOCUS SASH! ✦",
             "popupText": "FOCUS SASH!",
             "badgeText": "SURVIVES AT 1 HP"
@@ -181,13 +192,13 @@
       "color": "#f59e0b",
       "accentColor": "#c084fc",
       "shout": {
-        "startSec": 11.15,
-        "endSec": 11.85,
+        "startSec": 16.55,
+        "endSec": 18.05,
         "text": "Focus Sash held! Haxorus, Dragon Dance!"
       },
-      "fxStart": 11.95,
-      "fxEnd": 13.7,
-      "statTriggerSec": 12.3,
+      "fxStart": 18.12,
+      "fxEnd": 19.85,
+      "statTriggerSec": 18.5,
       "badgeText": "DRAGON DANCE",
       "statChanges": [
         { "stat": "ATK", "delta": 1 },
@@ -205,17 +216,27 @@
       "color": "#a855f7",
       "accentColor": "#f472b6",
       "shout": {
-        "startSec": 14.25,
-        "endSec": 14.95,
+        "startSec": 20.15,
+        "endSec": 21.65,
         "text": "Outspeeding now! Dual Chop!"
       },
-      "startSec": 15.05,
-      "endSec": 20.85,
+      "cutin": {
+        "startSec": 21.72,
+        "endSec": 23.07,
+        "title": "DUAL CHOP!",
+        "subtitle": "+1 DRAGON DANCE BOOST",
+        "color": "#a855f7",
+        "bg": "linear-gradient(180deg,#180526,#7e22ce 38%,#ec4899 54%,#6b21a8 76%,#180526)",
+        "trainerBg": "linear-gradient(180deg,#0f172a,#3b0764 55%,#0f172a)",
+        "glow": "rgba(192,132,252,0.95)"
+      },
+      "startSec": 23.1,
+      "endSec": 30.5,
       "hits": [
         {
-          "hitSec": 15.3,
-          "slashStart": 15.1,
-          "slashEnd": 15.9,
+          "hitSec": 23.36,
+          "slashStart": 23.12,
+          "slashEnd": 23.95,
           "damage": 208,
           "hpAfter": 149,
           "effectiveness": "super",
@@ -227,30 +248,36 @@
             "side": "left",
             "variant": "berry",
             "color": "#4ade80",
-            "fxStart": 16.45,
-            "fxEnd": 18.45,
-            "healStart": 16.55,
-            "healEnd": 17.75,
+            "fxStart": 24.78,
+            "fxEnd": 27.0,
+            "healStart": 24.95,
+            "healEnd": 26.25,
             "healAmount": 89,
             "hpAfter": 238,
             "toast": "✦ GARCHOMP ATE ITS SITRUS BERRY! ✦",
             "popupText": "+89 HP",
             "badgeText": "SITRUS BERRY",
             "freezeCallout": {
-              "startSec": 16.25,
-              "endSec": 18.95,
+              "startSec": 24.78,
+              "endSec": 29.18,
               "tag": "MID-MOVE ITEM MECHANIC",
               "title": "SITRUS BERRY PROCS BETWEEN HITS!",
-              "formula": "357 − 208 = 149 HP (< 50%)  →  +89 HP  →  238 HP",
-              "note": "Dual Chop checks berry thresholds between Hit 1 and Hit 2!",
+              "chips": [
+                { "label": "START", "value": "357 HP", "tone": "neutral" },
+                { "label": "HIT 1", "value": "−208 DMG", "tone": "damage" },
+                { "label": "BELOW 50%", "value": "149 HP", "tone": "warn" },
+                { "label": "SITRUS BERRY", "value": "+89 HP", "tone": "heal" },
+                { "label": "BEFORE HIT 2", "value": "238 HP", "tone": "final" }
+              ],
+              "note": "Multi-hit moves check Sitrus Berry thresholds between Hit 1 and Hit 2!",
               "accent": "#4ade80"
             }
           }
         },
         {
-          "hitSec": 19.5,
-          "slashStart": 19.3,
-          "slashEnd": 20.2,
+          "hitSec": 29.7,
+          "slashStart": 29.45,
+          "slashEnd": 30.3,
           "damage": 208,
           "hpAfter": 30,
           "effectiveness": "super",
@@ -272,13 +299,13 @@
       "accentColor": "#fef08a",
       "isFinisher": true,
       "shout": {
-        "startSec": 21.25,
-        "endSec": 22.0,
+        "startSec": 31.35,
+        "endSec": 32.85,
         "text": "Garchomp hung on! End it with Earthquake!"
       },
       "cutin": {
-        "startSec": 22.1,
-        "endSec": 23.0,
+        "startSec": 32.92,
+        "endSec": 34.27,
         "title": "EARTHQUAKE!",
         "subtitle": "CHAMPION FINISHER",
         "color": "#f59e0b",
@@ -286,23 +313,30 @@
         "trainerBg": "linear-gradient(180deg,#0f172a,#450a0a 55%,#1e293b)",
         "glow": "rgba(245,158,11,0.95)"
       },
-      "jumpSec": 23.02,
-      "slamSec": 23.34,
-      "endSec": 25.3,
+      "jumpSec": 34.3,
+      "slamSec": 34.62,
+      "endSec": 36.6,
       "hits": [
         {
-          "hitSec": 23.58,
+          "hitSec": 34.86,
           "damage": 180,
           "hpAfter": 0,
           "effectiveness": "normal",
           "badgeText": "CHAMPION FINISHER — KO!",
           "badgeStyle": "ko",
           "ko": true,
-          "faintStartSec": 24.58,
-          "faintDoneSec": 25.3,
+          "faintStartSec": 35.86,
+          "faintDoneSec": 36.58,
           "toast": "HAXORUS FAINTED!"
         }
       ]
     }
-  ]
+  ],
+  "winnerBanner": {
+    "startSec": 36.65,
+    "subtitle": "QUARTERFINAL 4 COMPLETE • SINNOH ARENA",
+    "title": "WINNER: CYNTHIA'S GARCHOMP",
+    "detail": "ADVANCES TO SEMIFINALS • SURVIVED AT 30 HP",
+    "accent": "#facc15"
+  }
 }
