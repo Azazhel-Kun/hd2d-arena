@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "id": "final_garchomp_vs_milotic",
+  "title": "FINAL — Garchomp vs. Milotic",
+  "roundLabel": "GRAND FINAL • CHAMPION ACE TOURNAMENT",
+  "durationSec": 27.5,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 2.4,
+    "sweepEndSec": 4.9,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 5.0,
+    "typeInSec": 5.35,
+    "moveset": {
+      "side": "left",
+      "pokemonId": "garchomp",
+      "inSec": 5.65,
+      "scanStartSec": 6.3,
+      "outSec": 7.05,
+      "highlightIndex": 1,
+      "subtitle": "GRAND FINAL",
+      "moves": [
+        { "name": "Dragon Rush", "type": "Dragon", "category": "Physical", "power": "100 BP" },
+        { "name": "Earthquake", "type": "Ground", "category": "Physical", "power": "100 BP" },
+        { "name": "Swords Dance", "type": "Normal", "category": "Status", "power": "—" },
+        { "name": "Stone Edge", "type": "Rock", "category": "Physical", "power": "100 BP" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "cynthia",
+        "name": "CHAMPION CYNTHIA",
+        "ballType": "ultraball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": ["./assets/sprites/cynthia.png"],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.75,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "garchomp",
+        "name": "Garchomp",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 357,
+        "types": ["Dragon", "Ground"],
+        "ballType": "ultraball",
+        "crySlot": "cry_garchomp",
+        "sources": [
+          "./assets/sprites/garchomp_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/445.gif",
+          "./assets/sprites/garchomp.png"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 3.15,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.45,
+        "flashColor": "#7dd3fc",
+        "hudOffsetY": 3.85,
+        "throw": { "windupSec": 0.32, "releaseSec": 0.5, "landSec": 1.03, "spawnSec": 1.18 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "wallace",
+        "name": "CHAMPION WALLACE",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/wallace.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/wallace.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.7,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.8, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "milotic",
+        "name": "Milotic",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 331,
+        "types": ["Water"],
+        "ballType": "pokeball",
+        "crySlot": "cry_milotic",
+        "sources": [
+          "./assets/sprites/milotic_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/350.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 3.15,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.42,
+        "flashColor": "#67e8f9",
+        "hudOffsetY": 3.82,
+        "throw": { "windupSec": 1.04, "releaseSec": 1.22, "landSec": 1.75, "spawnSec": 1.9 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1_eq_milotic",
+      "type": "move",
+      "phaseLabel": "Turn 1: Earthquake",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Earthquake",
+      "vfx": "ground_slam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 7.35,
+        "endSec": 8.05,
+        "text": "Garchomp, shake the hall! Earthquake!"
+      },
+      "jumpSec": 8.12,
+      "slamSec": 8.44,
+      "endSec": 9.75,
+      "hits": [
+        {
+          "hitSec": 8.68,
+          "damage": 180,
+          "hpAfter": 151,
+          "effectiveness": "normal",
+          "badgeText": "STAB EARTHQUAKE",
+          "badgeStyle": "ground",
+          "afterProc": {
+            "id": "t1_milotic_sitrus",
+            "side": "right",
+            "variant": "berry",
+            "color": "#4ade80",
+            "fxStart": 9.65,
+            "fxEnd": 11.45,
+            "healStart": 9.75,
+            "healEnd": 10.95,
+            "healAmount": 82,
+            "hpAfter": 233,
+            "toast": "✦ MILOTIC ATE ITS SITRUS BERRY! ✦",
+            "popupText": "+82 HP",
+            "badgeText": "SITRUS BERRY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1_ice_beam",
+      "type": "move",
+      "phaseLabel": "Turn 1: 4× Ice Beam",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 11.85,
+        "endSec": 12.55,
+        "text": "Freeze the champion! Ice Beam!"
+      },
+      "chargeSec": 12.65,
+      "fireSec": 12.95,
+      "endSec": 14.35,
+      "hits": [
+        {
+          "hitSec": 13.22,
+          "damage": 324,
+          "hpAfter": 33,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "flash": true,
+          "afterProc": {
+            "id": "t1_garchomp_sitrus",
+            "side": "left",
+            "variant": "berry",
+            "color": "#4ade80",
+            "fxStart": 14.35,
+            "fxEnd": 16.3,
+            "healStart": 14.45,
+            "healEnd": 15.65,
+            "healAmount": 89,
+            "hpAfter": 122,
+            "toast": "✦ GARCHOMP ATE ITS SITRUS BERRY! ✦",
+            "popupText": "+89 HP",
+            "badgeText": "SITRUS BERRY",
+            "freezeCallout": {
+              "startSec": 14.15,
+              "endSec": 16.8,
+              "tag": "DAMAGE CALC BREAKDOWN",
+              "title": "GARCHOMP SURVIVES 4× ICE BEAM AT 33 HP!",
+              "formula": "357 − 324 = 33 HP  →  SITRUS +89  →  122 HP",
+              "note": "Milotic sits at 233 HP — can one more Earthquake break through?",
+              "accent": "#38bdf8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2_eq_survive",
+      "type": "move",
+      "phaseLabel": "Turn 2: Earthquake (53 HP Left)",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Earthquake",
+      "vfx": "ground_slam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 17.3,
+        "endSec": 18.0,
+        "text": "One more push! Earthquake!"
+      },
+      "jumpSec": 18.08,
+      "slamSec": 18.4,
+      "endSec": 19.75,
+      "hits": [
+        {
+          "hitSec": 18.64,
+          "damage": 180,
+          "hpAfter": 53,
+          "effectiveness": "normal",
+          "badgeText": "MILOTIC SURVIVES AT 53 HP!",
+          "badgeStyle": "ground"
+        }
+      ]
+    },
+    {
+      "id": "t2_ice_beam_ko",
+      "type": "move",
+      "phaseLabel": "Turn 2: Ice Beam KO",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#e0f2fe",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 21.1,
+        "endSec": 21.85,
+        "text": "An elegant finale, Milotic! Ice Beam!"
+      },
+      "cutin": {
+        "startSec": 21.95,
+        "endSec": 22.85,
+        "title": "ICE BEAM!",
+        "subtitle": "CHAMPION FINISHER",
+        "color": "#06b6d4",
+        "bg": "linear-gradient(180deg,#041326,#0369a1 36%,#22d3ee 52%,#0284c7 74%,#041326)",
+        "trainerBg": "linear-gradient(180deg,#0f172a,#0c4a6e 55%,#1e293b)",
+        "glow": "rgba(34,211,238,0.95)"
+      },
+      "chargeSec": 22.92,
+      "fireSec": 23.22,
+      "endSec": 24.85,
+      "hits": [
+        {
+          "hitSec": 23.5,
+          "damage": 324,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 24.5,
+          "faintDoneSec": 25.25,
+          "toast": "GARCHOMP FAINTED!"
+        }
+      ]
+    }
+  ]
+}

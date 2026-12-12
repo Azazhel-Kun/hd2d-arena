@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { compileBattle } from './src/timeline.js';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((arg) => {
@@ -11,14 +12,26 @@ const args = Object.fromEntries(
   })
 );
 
+const ROOT_DIR = process.cwd();
+const BATTLE_ARG = args.battle || 'battles/qf4_garchomp_vs_haxorus.json';
+const BATTLE_FULL = path.resolve(ROOT_DIR, BATTLE_ARG);
+if (!fs.existsSync(BATTLE_FULL)) {
+  console.error(`Battle JSON not found: ${BATTLE_FULL}`);
+  process.exit(1);
+}
+
+const rawBattle = JSON.parse(fs.readFileSync(BATTLE_FULL, 'utf8'));
+const compiledBattle = compileBattle(rawBattle);
+const BATTLE_REL = path.relative(ROOT_DIR, BATTLE_FULL).split(path.sep).join('/');
+
 const ASPECT = args.aspect || '16:9';
 const FPS = Number(args.fps || 60);
-const DURATION = Number(args.duration || 25);
+const DURATION = Number(args.duration || compiledBattle.durationSec || 25);
 const TOTAL_FRAMES = Math.round(FPS * DURATION);
-const OUT_FILE = path.resolve(args.out || 'output/arena_sweep_v9_2.mp4');
+const OUT_FILE = path.resolve(args.out || `output/${compiledBattle.id}.mp4`);
 const NO_BGM = args['no-bgm'] === 'true';
 const BGM_VOLUME = Number(args['bgm-vol'] || 0.34);
-const ROOT_DIR = process.cwd();
+
 const SFX_DIRS = [
   path.resolve(ROOT_DIR, 'assets/audio/sfx'),
   path.resolve(ROOT_DIR, 'assets/audio'),
@@ -28,14 +41,22 @@ const { width, height } =
   ASPECT === '9:16' ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
 
 const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif',
-  '.webp': 'image/webp', '.json': 'application/json',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.json': 'application/json; charset=utf-8',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
 };
 
 // =========================================================================
-// EXACT FILENAME MAPPING TO YOUR sfx.zip PACK
+// EXACT FILENAME MAPPING TO LOCAL sfx PACK
 // =========================================================================
 const SFX_FILE_MAP = {
   ball_throw:    ['Battle throw.wav', 'ball_throw.mp3', 'ball_throw.wav'],
@@ -44,81 +65,36 @@ const SFX_FILE_MAP = {
   cry_garchomp:  ['cry_garchomp.ogg', 'cry_garchomp.wav'],
   cry_empoleon:  ['cry_empoleon.ogg', 'cry_empoleon.wav'],
   cry_staraptor: ['cry_staraptor.ogg', 'cry_staraptor.wav', 'cry_staravia.ogg'],
+  cry_haxorus:   ['cry_haxorus.ogg', 'cry_haxorus.wav'],
+  cry_milotic:   ['cry_milotic.ogg', 'cry_milotic.wav'],
   ui_cursor:     ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
   ui_confirm:    ['GUI sel decision.wav', 'se_gui_choose.wav'],
   cutin:         ['se_gui_battle_swoosh.wav', 'Cut.wav'],
   rock_smash:    ['Rock Smash.wav'],
   ice_beam:      ['ice_beam.wav', 'ice_beam.mp3', 'ice_beam.ogg'],
+  hit_normal:    ['Battle damage nor.wav'],
   hit_super:     ['Battle damage super.wav'],
   hit_crit:      ['Cut.wav', 'Battle damage nor.wav'],
   faint:         ['Pkmn faint.wav'],
   potion:        ['Pkmn healing.wav'],
+  stat_up:       ['Pkmn exp full.wav', 'se_gui_battle_ready.wav'],
+  sash_proc:     ['se_gui_battle_ready.wav', 'Item get.wav'],
   intimidate:    ['se_gui_battle_ready.wav', 'Battle damage weak.wav'],
   stat_drop:     ['Battle damage weak.wav', 'GUI sel cancel.wav'],
   low_hp:        ['low_hp.wav', 'low_hp.mp3', 'low_hp.ogg'],
 };
 
-// =========================================================================
-// EXACT V9.2 TIMELINE CUES (Synced 1:1 with index.html CONFIG)
-// =========================================================================
-const SFX_CUES = [
-  // Phase 1: Staggered Throws (Cynthia Ultra Ball, then Lucas Poké Ball)
-  { slot: 'ball_throw',    t: 0.55,  pan:  0.55, vol: 0.90, maxDur: 0.65 },
-  { slot: 'ball_bounce',   t: 1.08,  pan:  0.45, vol: 0.85, maxDur: 0.45 },
-  { slot: 'ball_open',     t: 1.22,  pan:  0.45, vol: 0.95, maxDur: 0.70 },
-  { slot: 'cry_garchomp',  t: 1.32,  pan:  0.45, vol: 1.00, maxDur: 1.30 },
-
-  { slot: 'ball_throw',    t: 1.30,  pan: -0.55, vol: 0.90, maxDur: 0.65 },
-  { slot: 'ball_bounce',   t: 1.83,  pan: -0.45, vol: 0.85, maxDur: 0.45 },
-  { slot: 'ball_open',     t: 1.97,  pan: -0.45, vol: 0.95, maxDur: 0.70 },
-  { slot: 'cry_empoleon',  t: 2.08,  pan: -0.45, vol: 1.00, maxDur: 1.30 },
-
-  // Phase 3: HP Bars & Moveset Scan
-  { slot: 'ui_cursor',     t: 5.40,  pan:  0.00, vol: 0.75, maxDur: 0.30 },
-  { slot: 'ui_cursor',     t: 6.15,  pan:  0.00, vol: 0.70, maxDur: 0.25 },
-  { slot: 'ui_cursor',     t: 6.85,  pan: -0.25, vol: 0.65, maxDur: 0.20 },
-  { slot: 'ui_cursor',     t: 6.98,  pan: -0.08, vol: 0.65, maxDur: 0.20 },
-  { slot: 'ui_cursor',     t: 7.11,  pan:  0.08, vol: 0.65, maxDur: 0.20 },
-  { slot: 'ui_cursor',     t: 7.24,  pan:  0.25, vol: 0.65, maxDur: 0.20 },
-  { slot: 'ui_confirm',    t: 7.37,  pan:  0.00, vol: 0.88, maxDur: 0.45 },
-
-  // Phase 4 (Turn 1): Garchomp Strikes First — Earthquake #1
-  { slot: 'cutin',         t: 8.50,  pan:  0.30, vol: 0.95, maxDur: 0.85 },
-  { slot: 'rock_smash',    t: 9.62,  pan:  0.15, vol: 1.05, maxDur: 0.95 },
-  { slot: 'hit_super',     t: 9.88,  pan: -0.45, vol: 1.00, maxDur: 0.95 },
-  { slot: 'low_hp',        t: 10.55, pan: -0.35, vol: 0.48, maxDur: 0.85 },
-
-  // Phase 5 (Turn 2): Empoleon Counterattacks — CRITICAL Ice Beam!
-  { slot: 'cutin',         t: 12.35, pan: -0.30, vol: 0.95, maxDur: 0.85 },
-  { slot: 'ice_beam',      t: 13.45, pan:  0.00, vol: 0.95, maxDur: 1.55 },
-  { slot: 'hit_super',     t: 13.70, pan:  0.45, vol: 1.05, maxDur: 0.95 },
-  { slot: 'hit_crit',      t: 13.72, pan:  0.45, vol: 0.95, maxDur: 0.75 },
-  { slot: 'low_hp',        t: 14.38, pan:  0.35, vol: 0.48, maxDur: 0.85 },
-
-  // Phase 6 (Turn 3): Garchomp Finishes Empoleon — Earthquake #2 KO!
-  { slot: 'cutin',         t: 16.30, pan:  0.30, vol: 1.00, maxDur: 0.85 },
-  { slot: 'rock_smash',    t: 17.35, pan:  0.15, vol: 1.10, maxDur: 0.95 },
-  { slot: 'hit_super',     t: 17.60, pan: -0.45, vol: 1.05, maxDur: 0.95 },
-  { slot: 'hit_crit',      t: 17.62, pan: -0.45, vol: 0.95, maxDur: 0.75 },
-  { slot: 'cry_empoleon',  t: 18.08, pan: -0.45, vol: 0.82, maxDur: 0.95, pitchDown: true },
-  { slot: 'faint',         t: 18.22, pan: -0.45, vol: 1.00, maxDur: 1.05 },
-
-  // Phase 7: Cynthia Uses Hyper Potion on Garchomp
-  { slot: 'potion',        t: 19.45, pan:  0.45, vol: 0.95, maxDur: 1.85 },
-
-  // Phase 8: Lucas Sends Out Staraptor + Intimidate!
-  { slot: 'ball_throw',    t: 21.85, pan: -0.55, vol: 0.90, maxDur: 0.65 },
-  { slot: 'ball_bounce',   t: 22.35, pan: -0.45, vol: 0.85, maxDur: 0.45 },
-  { slot: 'ball_open',     t: 22.48, pan: -0.45, vol: 0.95, maxDur: 0.70 },
-  { slot: 'cry_staraptor', t: 22.58, pan: -0.45, vol: 1.00, maxDur: 1.25 },
-  { slot: 'intimidate',    t: 23.05, pan: -0.20, vol: 0.90, maxDur: 0.75 },
-  { slot: 'stat_drop',     t: 23.32, pan:  0.45, vol: 0.85, maxDur: 0.75 },
-];
+// Automatically derived 1:1 from the battle JSON via src/timeline.js!
+const SFX_CUES = compiledBattle.sfxCues;
+const CUTIN_DUCK_WINDOWS = compiledBattle.cutinDuckWindows;
+const RUMBLE_TIMES = compiledBattle.rumbleTimes;
 
 function findExternalBgm() {
   if (NO_BGM) return null;
   const candidates = [
     args.bgm,
+    compiledBattle.bgmFile ? `assets/audio/${compiledBattle.bgmFile}` : null,
+    compiledBattle.bgmFile ? `assets/audio/sfx/${compiledBattle.bgmFile}` : null,
     'assets/audio/cynthia_theme.mp3',
     'assets/audio/cynthia_theme.wav',
     'assets/audio/cynthia_theme.ogg',
@@ -144,10 +120,16 @@ function findGameSfxFile(slot) {
   return null;
 }
 
+function buildDuckExpr(baseVol, windows) {
+  if (!windows || windows.length === 0) return String(baseVol);
+  const terms = windows.map(([s, e]) => `between(t,${s.toFixed(2)},${e.toFixed(2)})`).join('+');
+  return `${baseVol}*(1-0.42*min(1,${terms}))`;
+}
+
 // =========================================================================
-// SUB-RUMBLE + FALLBACK BED (Layers seismic bass on EQ & fills any missing cue)
+// SUB-RUMBLE + FALLBACK BED (Layers seismic bass on slams & fills missing cues)
 // =========================================================================
-function generateAccentBedWav(wavPath, durationSec, missingCues) {
+function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes) {
   const SR = 48000;
   const totalSamples = Math.ceil(durationSec * SR);
   const L = new Float32Array(totalSamples);
@@ -174,8 +156,10 @@ function generateAccentBedWav(wavPath, durationSec, missingCues) {
     return Math.sin(p * Math.PI * 2);
   };
   const addTone = (t0, dur, f0, f1, amp, wave = 'sine', pan = 0, atk = 0.005, rel = 0.05) => {
-    const i0 = Math.floor(t0 * SR), len = Math.floor(dur * SR);
-    const aN = Math.max(1, Math.floor(atk * SR)), rN = Math.max(1, Math.floor(rel * SR));
+    const i0 = Math.floor(t0 * SR);
+    const len = Math.floor(dur * SR);
+    const aN = Math.max(1, Math.floor(atk * SR));
+    const rN = Math.max(1, Math.floor(rel * SR));
     let ph = 0;
     for (let i = 0; i < len; i++) {
       ph += (f0 * Math.pow(Math.max(1, f1) / Math.max(1, f0), i / len)) / SR;
@@ -184,23 +168,25 @@ function generateAccentBedWav(wavPath, durationSec, missingCues) {
     }
   };
   const addNoise = (t0, dur, amp, pan = 0, lp = 0.25, atk = 0.005, rel = 0.08) => {
-    const i0 = Math.floor(t0 * SR), len = Math.floor(dur * SR);
-    const aN = Math.max(1, Math.floor(atk * SR)), rN = Math.max(1, Math.floor(rel * SR));
+    const i0 = Math.floor(t0 * SR);
+    const len = Math.floor(dur * SR);
+    const aN = Math.max(1, Math.floor(atk * SR));
+    const rN = Math.max(1, Math.floor(rel * SR));
     let prev = 0;
     for (let i = 0; i < len; i++) {
-      prev += lp * ((rand() * 2 - 1) - prev);
+      prev += lp * (rand() * 2 - 1 - prev);
       const env = i < aN ? i / aN : i > len - rN ? Math.max(0, (len - i) / rN) : 1;
       mix(i0 + i, prev * amp * env, pan);
     }
   };
 
-  // Subtle low-end seismic sub-rumble layered under Rock Smash.wav for both Earthquakes
-  for (const slamT of [9.62, 17.35]) {
-    addTone(slamT, 0.72, 95, 26, 0.42, 'sine', 0, 0.004, 0.52);
-    addNoise(slamT, 1.05, 0.30, 0, 0.07, 0.01, 0.55);
+  for (const slamT of rumbleTimes) {
+    if (slamT < durationSec) {
+      addTone(slamT, 0.72, 95, 26, 0.42, 'sine', 0, 0.004, 0.52);
+      addNoise(slamT, 1.05, 0.3, 0, 0.07, 0.01, 0.55);
+    }
   }
 
-  // Fill only missing slots (like ice_beam and low_hp)
   for (const c of missingCues) {
     if (c.slot === 'ice_beam') {
       for (let k = 0; k < 5; k++) addTone(c.t - 0.28 + k * 0.05, 0.22, 920 + k * 240, 1480 + k * 260, 0.11, 'sine', -0.4, 0.005, 0.14);
@@ -210,8 +196,8 @@ function generateAccentBedWav(wavPath, durationSec, missingCues) {
       [1318.5, 1760, 2093, 2637].forEach((f, idx) => addTone(c.t + 0.25 + idx * 0.022, 0.42, f, f * 0.96, 0.12, 'triangle', 0.4, 0.003, 0.32));
     } else if (c.slot === 'low_hp') {
       for (let k = 0; k < 2; k++) {
-        addTone(c.t + k * 0.40, 0.10, 1046.5, 1046.5, 0.11, 'square', c.pan, 0.003, 0.015);
-        addTone(c.t + k * 0.40 + 0.12, 0.10, 880.0, 880.0, 0.11, 'square', c.pan, 0.003, 0.015);
+        addTone(c.t + k * 0.4, 0.1, 1046.5, 1046.5, 0.11, 'square', c.pan, 0.003, 0.015);
+        addTone(c.t + k * 0.4 + 0.12, 0.1, 880.0, 880.0, 0.11, 'square', c.pan, 0.003, 0.015);
       }
     }
   }
@@ -232,10 +218,14 @@ function generateAccentBedWav(wavPath, durationSec, missingCues) {
 function startStaticServer(rootDir) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
-      const cleanUrl = (req.url || '/').split('?')[0];
+      const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
       const relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
       const fullPath = path.resolve(rootDir, relPath);
-      if (!fullPath.startsWith(rootDir) || !fs.existsSync(fullPath)) { res.writeHead(404); res.end('Not found'); return; }
+      if (!fullPath.startsWith(rootDir) || !fs.existsSync(fullPath)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
       const ext = path.extname(fullPath).toLowerCase();
       res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
       fs.createReadStream(fullPath).pipe(res);
@@ -247,8 +237,15 @@ function startStaticServer(rootDir) {
 function writeFrame(stream, buffer) {
   return new Promise((resolve, reject) => {
     stream.once('error', reject);
-    if (stream.write(buffer)) { stream.off('error', reject); resolve(); }
-    else stream.once('drain', () => { stream.off('error', reject); resolve(); });
+    if (stream.write(buffer)) {
+      stream.off('error', reject);
+      resolve();
+    } else {
+      stream.once('drain', () => {
+        stream.off('error', reject);
+        resolve();
+      });
+    }
   });
 }
 
@@ -256,7 +253,10 @@ async function main() {
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 
   const externalBgm = findExternalBgm();
-  const realCues = [], missingCues = [], foundMap = new Map(), missingSlots = new Set();
+  const realCues = [];
+  const missingCues = [];
+  const foundMap = new Map();
+  const missingSlots = new Set();
 
   for (const cue of SFX_CUES) {
     if (cue.t >= DURATION) continue;
@@ -270,26 +270,34 @@ async function main() {
     }
   }
 
-  console.log('--- V9.2 Audio Plan ---');
-  console.log(`BGM: ${externalBgm ? path.relative(ROOT_DIR, externalBgm) : 'None found (drop dpp_bgm.mp3 or cynthia_theme.mp3 in assets/audio/)'}`);
+  console.log(`--- Tournament Battle Render Plan: ${compiledBattle.title} ---`);
+  console.log(`Battle JSON: ${BATTLE_REL} (${DURATION}s @ ${FPS}fps, ${SFX_CUES.length} cues, ${CUTIN_DUCK_WINDOWS.length} cut-in duck windows)`);
+  console.log(`BGM: ${externalBgm ? path.relative(ROOT_DIR, externalBgm) : 'None found'}`);
   console.log(`Real Game SFX (${foundMap.size} slots): ${[...foundMap.entries()].map(([k, v]) => `${k}=${v}`).join(', ')}`);
   if (missingSlots.size > 0) console.log(`Synth Accent Slots (${missingSlots.size}): ${[...missingSlots].join(', ')}`);
 
-  const tempWav = path.resolve(path.dirname(OUT_FILE), '_v9_2_bed.wav');
-  generateAccentBedWav(tempWav, DURATION, missingCues);
+  if (args['dry-run'] === 'true') {
+    console.log(`Dry run complete. Target URL query: ?battle=${encodeURIComponent(BATTLE_REL)}`);
+    return;
+  }
+
+  const tempWav = path.resolve(path.dirname(OUT_FILE), `_${compiledBattle.id}_bed.wav`);
+  generateAccentBedWav(tempWav, DURATION, missingCues, RUMBLE_TIMES);
 
   const { server, url } = await startStaticServer(ROOT_DIR);
-  console.log(`Rendering ${TOTAL_FRAMES} frames (${width}x${height} @ ${FPS}fps) -> ${OUT_FILE}`);
+  const targetUrl = `${url}?battle=${encodeURIComponent(BATTLE_REL)}`;
+  console.log(`Rendering ${TOTAL_FRAMES} frames (${width}x${height} @ ${FPS}fps) from ${targetUrl} -> ${OUT_FILE}`);
 
   const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', 'png', '-framerate', String(FPS), '-i', '-', '-i', tempWav];
-  const filterParts = [], mixInputs = ['[1:a]'];
+  const filterParts = [];
+  const mixInputs = ['[1:a]'];
   let nextIdx = 2;
 
   if (externalBgm) {
     const fadeStart = Math.max(0, DURATION - 1.3).toFixed(2);
     ffmpegArgs.push('-stream_loop', '-1', '-i', externalBgm);
     const bgmIdx = nextIdx++;
-    const duckExpr = `${BGM_VOLUME}*(1-0.42*(between(t,8.45,9.40)+between(t,12.30,13.25)+between(t,16.25,17.15)))`;
+    const duckExpr = buildDuckExpr(BGM_VOLUME, CUTIN_DUCK_WINDOWS);
     filterParts.push(
       `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${DURATION},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame,afade=t=in:st=0:d=0.25,afade=t=out:st=${fadeStart}:d=1.3[bgm]`
     );
@@ -331,7 +339,8 @@ async function main() {
   });
 
   const browser = await chromium.launch({
-    channel: 'chromium', headless: true,
+    channel: 'chromium',
+    headless: true,
     args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'],
   });
 
@@ -340,12 +349,15 @@ async function main() {
     page.on('pageerror', (err) => { throw new Error(`Browser pageerror: ${err.message}`); });
     page.on('console', (msg) => { if (msg.type() === 'error') console.error(`[browser] ${msg.text()}`); });
 
-    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.goto(targetUrl, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => typeof window.__renderFrame === 'function', { timeout: 30000 });
 
     const startTime = Date.now();
     for (let i = 0; i < TOTAL_FRAMES; i++) {
-      await page.evaluate(([f, tot]) => new Promise((r) => { window.__renderFrame(f, tot); requestAnimationFrame(() => r()); }), [i, TOTAL_FRAMES]);
+      await page.evaluate(
+        ([f, tot]) => new Promise((r) => { window.__renderFrame(f, tot); requestAnimationFrame(() => r()); }),
+        [i, TOTAL_FRAMES]
+      );
       await writeFrame(ffmpeg.stdin, await page.screenshot({ type: 'png' }));
       if ((i + 1) % 30 === 0 || i === TOTAL_FRAMES - 1) {
         process.stdout.write(`\rProgress: ${i + 1}/${TOTAL_FRAMES} (${(((i + 1) / TOTAL_FRAMES) * 100).toFixed(0)}%) - ${((Date.now() - startTime) / 1000).toFixed(1)}s`);
