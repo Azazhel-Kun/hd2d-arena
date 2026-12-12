@@ -103,6 +103,12 @@ function makeToastIconSvg(kind) {
   if (kind === 'faint') {
     return `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#ef4444" stroke="#450a0a" stroke-width="1.4"/><path d="M6.2 6.2L13.8 13.8M13.8 6.2L6.2 13.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   }
+  if (kind === 'bolt') {
+    return `<svg viewBox="0 0 20 20"><path d="M11.6 1.5L3.8 11.2H9.6L8.2 18.5L16.2 8.8H10.4L11.6 1.5Z" fill="#facc15" stroke="#451a03" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  }
+  if (kind === 'warn') {
+    return `<svg viewBox="0 0 20 20"><path d="M10 2.2L18 16.8H2L10 2.2Z" fill="#f59e0b" stroke="#451a03" stroke-width="1.3" stroke-linejoin="round"/><rect x="9.1" y="7.2" width="1.8" height="4.8" rx="0.8" fill="#090d16"/><circle cx="10" cy="14.2" r="1.1" fill="#090d16"/></svg>`;
+  }
   return `<svg viewBox="0 0 20 20"><path d="M10 2L12.1 7.2L17.8 7.8L13.4 11.5L14.8 17L10 14L5.2 17L6.6 11.5L2.2 7.8L7.9 7.2L10 2Z" fill="#4ade80" stroke="#052e16" stroke-width="1.2"/></svg>`;
 }
 
@@ -464,8 +470,10 @@ export function createBattleHud(compiled) {
     cutinRefs.overlay.style.setProperty('--cutin-trainer-bg', trBg);
     cutinRefs.overlay.style.setProperty('--cutin-glow', glow);
 
+    const insetPct = ((1 - slashX) * 50).toFixed(2);
     cutinRefs.stage.className = `cutin-stage side-${active.actor}`;
-    cutinRefs.stage.style.transform = `skewX(-10deg) scaleX(${slashX.toFixed(4)})`;
+    cutinRefs.stage.style.transform = 'skewX(-10deg)';
+    cutinRefs.stage.style.clipPath = `inset(0 ${insetPct}% 0 ${insetPct}%)`;
     cutinRefs.rays.style.transform = `rotate(${(u * 52).toFixed(1)}deg) scale(${(1.06 + u * 0.24).toFixed(3)})`;
     if (cutinRefs.streaksTr) cutinRefs.streaksTr.style.backgroundPosition = `0px ${Math.round(u * 760)}px`;
     if (cutinRefs.streaksPk) cutinRefs.streaksPk.style.backgroundPosition = `0px ${Math.round(-u * 880)}px`;

@@ -1394,8 +1394,9 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     p.light.position.set(targetPos.x, 1.85, targetPos.z);
     p.light.intensity = env * 13;
 
-    // Item icon pop above target
-    p.icon.pivot.visible = u < 0.85;
+    // Item icon pop above target (hidden for move heals like Recover)
+    const showItemIcon = ev.hideIcon !== true && ev.variant !== 'move_heal';
+    p.icon.pivot.visible = showItemIcon && u < 0.85;
     if (p.icon.pivot.visible) {
       p.icon.mat.map = isSash ? tex.focusSashTex : tex.sitrusBerryTex;
       const iu = clamp01(u / 0.25);

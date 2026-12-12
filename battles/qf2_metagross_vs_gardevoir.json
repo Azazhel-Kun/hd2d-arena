@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 2,
+  "id": "qf2_metagross_vs_gardevoir",
+  "title": "QF2 — Metagross vs. Gardevoir",
+  "roundLabel": "QUARTERFINAL 2 • CHAMPION ACE TOURNAMENT",
+  "durationSec": 32.0,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
+    "moveset": {
+      "side": "right",
+      "pokemonId": "gardevoir",
+      "inSec": 6.2,
+      "scanStartSec": 7.1,
+      "stepSec": 0.28,
+      "outSec": 9.75,
+      "highlightIndex": 2,
+      "headerLabel": "CANONICAL CHAMPION BUILD",
+      "subtitle": "KALOS CHAMPION MOVESET",
+      "moves": [
+        { "name": "Moonblast", "type": "Fairy", "category": "Special", "power": "95 BP" },
+        { "name": "Psychic", "type": "Psychic", "category": "Special", "power": "90 BP" },
+        { "name": "Shadow Ball", "type": "Ghost", "category": "Special", "power": "80 BP" },
+        { "name": "Thunderbolt", "type": "Electric", "category": "Special", "power": "90 BP" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "steven",
+        "name": "CHAMPION STEVEN",
+        "ballType": "ultraball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": [
+          "./assets/sprites/steven.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/steven.png"
+        ],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.75,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "metagross",
+        "name": "Metagross",
+        "ability": "Clear Body",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "itemKind": "berry",
+        "gender": "",
+        "level": 100,
+        "maxHp": 301,
+        "types": ["Steel", "Psychic"],
+        "ballType": "ultraball",
+        "crySlot": "cry_metagross",
+        "sources": [
+          "./assets/sprites/metagross_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/376.gif"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 2.95,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.48,
+        "flashColor": "#cbd5e1",
+        "hudOffsetY": 3.7,
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "diantha",
+        "name": "CHAMPION DIANTHA",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/diantha.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/diantha.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.7,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.8, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "gardevoir",
+        "name": "Gardevoir",
+        "ability": "Trace",
+        "role": "",
+        "item": "",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 277,
+        "types": ["Psychic", "Fairy"],
+        "ballType": "pokeball",
+        "crySlot": "cry_gardevoir",
+        "sources": [
+          "./assets/sprites/gardevoir_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/282.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 3.05,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.35,
+        "flashColor": "#f472b6",
+        "hudOffsetY": 3.78,
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1a_shadow_ball",
+      "type": "move",
+      "phaseLabel": "Turn 1: Shadow Ball",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Shadow Ball",
+      "moveType": "Ghost",
+      "power": "80 BP",
+      "vfx": "projectile_burst",
+      "color": "#6d28d9",
+      "accentColor": "#c084fc",
+      "shout": {
+        "startSec": 10.4,
+        "endSec": 11.9,
+        "text": "Strike first, Gardevoir! Shadow Ball!"
+      },
+      "calloutStartSec": 11.95,
+      "calloutEndSec": 12.9,
+      "fireSec": 12.15,
+      "endSec": 13.5,
+      "hits": [
+        {
+          "hitSec": 12.6,
+          "damage": 166,
+          "hpAfter": 135,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "dragon",
+          "afterProc": {
+            "id": "t1a_metagross_sitrus",
+            "side": "left",
+            "variant": "berry",
+            "icon": "berry",
+            "color": "#4ade80",
+            "fxStart": 14.05,
+            "fxEnd": 16.05,
+            "healStart": 14.2,
+            "healEnd": 15.4,
+            "healAmount": 75,
+            "hpAfter": 210,
+            "toast": "METAGROSS ATE ITS SITRUS BERRY!",
+            "popupText": "+75 HP",
+            "badgeText": "SITRUS BERRY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1_type_chart_calc",
+      "type": "freeze_callout",
+      "startSec": 18.6,
+      "endSec": 22.6,
+      "tag": "GEN 6 MATCHUP MATH",
+      "title": "GEN 6 TYPE CHART REWRITE!",
+      "chips": [
+        { "label": "GARDEVOIR", "value": "65 BASE DEF", "tone": "neutral" },
+        { "label": "FAIRY TYPING", "value": "2× STEEL WEAK", "tone": "warn" },
+        { "label": "METEOR MASH", "value": "MIN ROLL: 356", "tone": "damage" },
+        { "label": "GUARANTEED", "value": "> 277 HP OHKO", "tone": "final" }
+      ],
+      "note": "Steel lost Ghost resistance in Gen 6 — but Gardevoir's new Fairy typing turned Meteor Mash into a guaranteed OHKO!",
+      "accent": "#94a3b8"
+    },
+    {
+      "id": "t1b_meteor_mash_ko",
+      "type": "move",
+      "phaseLabel": "Turn 1: Meteor Mash KO",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Meteor Mash",
+      "moveType": "Steel",
+      "power": "90 BP",
+      "vfx": "slash_flurry",
+      "color": "#94a3b8",
+      "accentColor": "#e2e8f0",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 23.0,
+        "endSec": 24.5,
+        "text": "Show them the weight of Steel! Meteor Mash!"
+      },
+      "cutin": {
+        "startSec": 24.58,
+        "endSec": 25.93,
+        "eyebrow": "FINAL BLOW",
+        "title": "METEOR MASH!",
+        "subtitle": "CHAMPION FINISHER",
+        "color": "#94a3b8",
+        "bg": "linear-gradient(180deg,#0b1120,#475569 34%,#cbd5e1 52%,#334155 74%,#0b1120)",
+        "trainerBg": "linear-gradient(180deg,#0f172a,#334155 48%,#1e293b)",
+        "glow": "rgba(203,213,225,0.96)"
+      },
+      "startSec": 26.0,
+      "endSec": 28.2,
+      "hits": [
+        {
+          "hitSec": 26.35,
+          "slashStart": 26.0,
+          "slashEnd": 27.15,
+          "damage": 390,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE! — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 27.35,
+          "faintDoneSec": 28.1,
+          "toast": "GARDEVOIR FAINTED!"
+        }
+      ]
+    }
+  ],
+  "winnerBanner": {
+    "side": "left",
+    "startSec": 28.4,
+    "subtitle": "QUARTERFINAL 2 COMPLETE • SINNOH ARENA",
+    "title": "QF2 WINNER — STEVEN'S METAGROSS",
+    "detail": "ADVANCES TO SEMIFINALS • TURN-1 OHKO",
+    "accent": "#facc15"
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 2,
+  "id": "sf1_milotic_vs_metagross",
+  "title": "SF1 — Milotic vs. Metagross",
+  "roundLabel": "SEMIFINAL 1 • HOENN CIVIL WAR",
+  "durationSec": 48.0,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
+    "moveset": {
+      "side": "left",
+      "pokemonId": "milotic",
+      "inSec": 6.2,
+      "scanStartSec": 7.1,
+      "stepSec": 0.28,
+      "outSec": 9.75,
+      "highlightIndex": 0,
+      "headerLabel": "CANONICAL CHAMPION BUILD",
+      "subtitle": "HOENN CHAMPION MOVESET",
+      "moves": [
+        { "name": "Surf", "type": "Water", "category": "Special", "power": "90 BP" },
+        { "name": "Ice Beam", "type": "Ice", "category": "Special", "power": "90 BP" },
+        { "name": "Recover", "type": "Normal", "category": "Status", "power": "—" },
+        { "name": "Toxic", "type": "Poison", "category": "Status", "power": "—" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "wallace",
+        "name": "CHAMPION WALLACE",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": [
+          "./assets/sprites/wallace.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/wallace.png"
+        ],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.7,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.8, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "milotic",
+        "name": "Milotic",
+        "ability": "Marvel Scale",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "itemKind": "berry",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 331,
+        "types": ["Water"],
+        "ballType": "pokeball",
+        "crySlot": "cry_milotic",
+        "sources": [
+          "./assets/sprites/milotic_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/350.gif"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 3.15,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.42,
+        "flashColor": "#67e8f9",
+        "hudOffsetY": 3.82,
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "steven",
+        "name": "CHAMPION STEVEN",
+        "ballType": "ultraball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/steven.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/steven.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.75,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "metagross",
+        "name": "Metagross",
+        "ability": "Clear Body",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "itemKind": "berry",
+        "gender": "",
+        "level": 100,
+        "maxHp": 301,
+        "types": ["Steel", "Psychic"],
+        "ballType": "ultraball",
+        "crySlot": "cry_metagross",
+        "sources": [
+          "./assets/sprites/metagross_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/376.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 2.95,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.48,
+        "flashColor": "#cbd5e1",
+        "hudOffsetY": 3.7,
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1a_surf",
+      "type": "move",
+      "phaseLabel": "Turn 1: Surf",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#0284c7",
+      "accentColor": "#7dd3fc",
+      "calloutStartSec": 10.4,
+      "calloutEndSec": 11.35,
+      "fireSec": 10.6,
+      "endSec": 12.1,
+      "hits": [
+        {
+          "hitSec": 11.05,
+          "damage": 117,
+          "hpAfter": 184,
+          "effectiveness": "normal",
+          "badgeText": "STAB SURF",
+          "badgeStyle": "ice"
+        }
+      ]
+    },
+    {
+      "id": "t1b_earthquake",
+      "type": "move",
+      "phaseLabel": "Turn 1: Earthquake",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Earthquake",
+      "moveType": "Ground",
+      "power": "100 BP",
+      "vfx": "ground_slam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "calloutStartSec": 13.4,
+      "calloutEndSec": 14.35,
+      "jumpSec": 13.6,
+      "slamSec": 13.95,
+      "endSec": 15.8,
+      "hits": [
+        {
+          "hitSec": 14.2,
+          "damage": 124,
+          "hpAfter": 207,
+          "effectiveness": "normal",
+          "badgeText": "EARTHQUAKE",
+          "badgeStyle": "ground"
+        }
+      ]
+    },
+    {
+      "id": "t2a_surf",
+      "type": "move",
+      "phaseLabel": "Turn 2: Surf & Sitrus Berry",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#0284c7",
+      "accentColor": "#7dd3fc",
+      "calloutStartSec": 17.2,
+      "calloutEndSec": 18.15,
+      "fireSec": 17.4,
+      "endSec": 18.85,
+      "hits": [
+        {
+          "hitSec": 17.85,
+          "damage": 117,
+          "hpAfter": 67,
+          "effectiveness": "normal",
+          "badgeText": "STAB SURF",
+          "badgeStyle": "ice",
+          "suppressLowHp": true,
+          "afterProc": {
+            "id": "t2a_metagross_sitrus",
+            "side": "right",
+            "variant": "berry",
+            "icon": "berry",
+            "color": "#4ade80",
+            "fxStart": 19.15,
+            "fxEnd": 20.85,
+            "healStart": 19.25,
+            "healEnd": 20.35,
+            "healAmount": 75,
+            "hpAfter": 142,
+            "toast": "METAGROSS ATE ITS SITRUS BERRY!",
+            "toastStart": 19.1,
+            "toastEnd": 20.9,
+            "popupText": "+75 HP",
+            "badgeText": "SITRUS BERRY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2b_earthquake",
+      "type": "move",
+      "phaseLabel": "Turn 2: Earthquake & Sitrus Berry",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Earthquake",
+      "moveType": "Ground",
+      "power": "100 BP",
+      "vfx": "ground_slam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "calloutStartSec": 21.1,
+      "calloutEndSec": 22.05,
+      "jumpSec": 21.3,
+      "slamSec": 21.65,
+      "endSec": 23.15,
+      "hits": [
+        {
+          "hitSec": 21.9,
+          "damage": 124,
+          "hpAfter": 83,
+          "effectiveness": "normal",
+          "badgeText": "EARTHQUAKE",
+          "badgeStyle": "ground",
+          "suppressLowHp": true,
+          "afterProc": {
+            "id": "t2b_milotic_sitrus",
+            "side": "left",
+            "variant": "berry",
+            "icon": "berry",
+            "color": "#4ade80",
+            "fxStart": 23.22,
+            "fxEnd": 25.05,
+            "healStart": 23.35,
+            "healEnd": 24.45,
+            "healAmount": 82,
+            "hpAfter": 165,
+            "toast": "MILOTIC ATE ITS SITRUS BERRY!",
+            "toastStart": 23.18,
+            "toastEnd": 25.1,
+            "popupText": "+82 HP",
+            "badgeText": "SITRUS BERRY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3a_recover",
+      "type": "move",
+      "phaseLabel": "Turn 3: Recover",
+      "actor": "left",
+      "target": "left",
+      "moveName": "Recover",
+      "moveType": "Normal",
+      "power": "STATUS",
+      "vfx": "heal_or_sash",
+      "variant": "move_heal",
+      "hideIcon": true,
+      "consumesItem": false,
+      "color": "#22d3ee",
+      "shout": {
+        "startSec": 25.6,
+        "endSec": 27.1,
+        "text": "Elegance endures! Use Recover!"
+      },
+      "calloutStartSec": 27.15,
+      "calloutEndSec": 28.1,
+      "fxStart": 27.3,
+      "fxEnd": 29.0,
+      "healStart": 27.45,
+      "healEnd": 28.65,
+      "healAmount": 165,
+      "hpAfter": 330,
+      "popupText": "+165 HP",
+      "badgeText": "RECOVER",
+      "afterFreezeCallout": {
+        "startSec": 29.6,
+        "endSec": 33.6,
+        "tag": "HOENN RECOVERY MATH",
+        "title": "RECOVER BREAKS THE HOENN STALEMATE!",
+        "chips": [
+          { "label": "BEFORE", "value": "165 HP", "tone": "neutral" },
+          { "label": "RECOVER", "value": "+165 HP", "tone": "heal" },
+          { "label": "RESTORED", "value": "330 HP", "tone": "final" },
+          { "label": "WIN CONDITION", "value": "OUTHEALS EQ & BEAM", "tone": "warn" }
+        ],
+        "note": "Instant 50% recovery resets Milotic to 330 / 331 HP — forcing Metagross into a desperate Hyper Beam!",
+        "accent": "#22d3ee"
+      }
+    },
+    {
+      "id": "t3b_hyper_beam",
+      "type": "move",
+      "phaseLabel": "Turn 3: Hyper Beam",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Hyper Beam",
+      "moveType": "Normal",
+      "power": "150 BP",
+      "vfx": "beam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 34.0,
+        "endSec": 35.3,
+        "text": "Break through it! Hyper Beam!"
+      },
+      "calloutStartSec": 35.35,
+      "calloutEndSec": 36.25,
+      "chargeSec": 35.45,
+      "fireSec": 35.7,
+      "endSec": 37.1,
+      "toast": "METAGROSS MUST RECHARGE!",
+      "toastStart": 36.35,
+      "toastEnd": 37.75,
+      "toastColor": "#f59e0b",
+      "toastIcon": "warn",
+      "hits": [
+        {
+          "hitSec": 35.98,
+          "damage": 185,
+          "hpAfter": 145,
+          "effectiveness": "normal",
+          "badgeText": "MILOTIC TANKS IT • 145 HP",
+          "badgeStyle": "gold",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "id": "t4_surf_punish",
+      "type": "move",
+      "phaseLabel": "Turn 4: Surf (Recharge Turn)",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#0284c7",
+      "accentColor": "#7dd3fc",
+      "calloutStartSec": 38.0,
+      "calloutEndSec": 38.95,
+      "fireSec": 38.2,
+      "endSec": 39.85,
+      "hits": [
+        {
+          "hitSec": 38.65,
+          "damage": 117,
+          "hpAfter": 25,
+          "effectiveness": "normal",
+          "badgeText": "FREE TURN • 25 HP LEFT",
+          "badgeStyle": "ice"
+        }
+      ]
+    },
+    {
+      "id": "t5_surf_ko",
+      "type": "move",
+      "phaseLabel": "Turn 5: Surf KO",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#0284c7",
+      "accentColor": "#7dd3fc",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 40.6,
+        "endSec": 41.8,
+        "text": "Claim the Grand Final! Surf!"
+      },
+      "cutin": {
+        "startSec": 41.85,
+        "endSec": 43.2,
+        "eyebrow": "FINAL BLOW",
+        "title": "SURF!",
+        "subtitle": "SEMIFINAL FINISHER",
+        "color": "#0284c7",
+        "bg": "linear-gradient(180deg,#041326,#0369a1 34%,#38bdf8 52%,#1d4ed8 74%,#041326)",
+        "trainerBg": "linear-gradient(180deg,#041b30,#0369a1 48%,#082f49)",
+        "glow": "rgba(56,189,248,0.96)"
+      },
+      "fireSec": 43.25,
+      "endSec": 44.75,
+      "hits": [
+        {
+          "hitSec": 43.55,
+          "damage": 117,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "STAB SURF — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 44.15,
+          "faintDoneSec": 44.72,
+          "toast": "METAGROSS FAINTED!"
+        }
+      ]
+    }
+  ],
+  "winnerBanner": {
+    "side": "left",
+    "startSec": 44.78,
+    "subtitle": "SEMIFINAL 1 COMPLETE • HOENN CIVIL WAR",
+    "title": "SF1 WINNER — WALLACE'S MILOTIC",
+    "detail": "ADVANCES TO GRAND FINAL • SURVIVED AT 145 HP",
+    "accent": "#facc15"
+  }
+}

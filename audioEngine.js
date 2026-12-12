@@ -7,6 +7,11 @@ export const SFX_FILE_MAP = {
   cry_staraptor: 'cry_staraptor.ogg',
   cry_haxorus: 'cry_haxorus.ogg',
   cry_milotic: 'cry_milotic.ogg',
+  cry_dragonite: 'cry_dragonite.ogg',
+  cry_metagross: 'cry_metagross.ogg',
+  cry_gardevoir: 'cry_gardevoir.ogg',
+  cry_charizard: 'cry_charizard.ogg',
+  cry_volcarona: 'cry_volcarona.ogg',
   ui_cursor: 'GUI sel cursor.wav',
   ui_confirm: 'GUI sel decision.wav',
   cutin: 'se_gui_battle_swoosh.wav',
@@ -23,6 +28,8 @@ export const SFX_FILE_MAP = {
   stat_drop: 'Battle damage weak.wav',
   victory_chime: 'Evolution success.wav',
 };
+
+export const OPTIONAL_SFX_FILE_MAP = {};
 
 export const BGM_FILE = 'dpp_bgm.mp3';
 export const BGM_BASE_VOLUME = 0.34;
@@ -43,9 +50,9 @@ export function getBgmGainAt(sec, durationSec = 25.0, baseVol = BGM_BASE_VOLUME,
   if (inCutIn) gain *= 0.58;
   if (sec < 0.25) gain *= Math.max(0, sec / 0.25);
   if (sec >= durationSec) return 0;
-  const fadeStart = Math.max(0, durationSec - 1.3);
+  const fadeStart = Math.max(0, durationSec - 1.5);
   if (sec > fadeStart) {
-    gain *= Math.max(0, 1 - (sec - fadeStart) / 1.3);
+    gain *= Math.max(0, 1 - (sec - fadeStart) / 1.5);
   }
   return gain;
 }
@@ -65,8 +72,9 @@ export function createBattleAudioEngine(configOrDuration = 25.0) {
   const duckWindows = Array.isArray(cfg.cutinDuckWindows) ? cfg.cutinDuckWindows : CUTIN_DUCK_WINDOWS;
   const bgmFile = cfg.bgmFile || BGM_FILE;
 
+  const allSfxMap = { ...SFX_FILE_MAP, ...OPTIONAL_SFX_FILE_MAP };
   // Only preload slots referenced by this battle (plus core UI/ball slots)
-  const activeSlots = [...new Set(sfxCues.map((c) => c.slot).filter((s) => Boolean(SFX_FILE_MAP[s])))];
+  const activeSlots = [...new Set(sfxCues.map((c) => c.slot).filter((s) => Boolean(allSfxMap[s])))];
 
   let ctx = null;
   let masterGain = null;
@@ -92,7 +100,7 @@ export function createBattleAudioEngine(configOrDuration = 25.0) {
     prefetchPromise = (async () => {
       await Promise.all([
         ...activeSlots.map(async (slot) => {
-          const fname = SFX_FILE_MAP[slot];
+          const fname = allSfxMap[slot];
           if (!fname) return;
           try {
             const resp = await fetch(sfxUrl(fname));
@@ -144,7 +152,7 @@ export function createBattleAudioEngine(configOrDuration = 25.0) {
       await prefetch();
       await Promise.all(
         activeSlots.map(async (slot) => {
-          const fname = SFX_FILE_MAP[slot];
+          const fname = allSfxMap[slot];
           if (!fname) return;
           try {
             let arr = rawSfxBuffers.get(slot);

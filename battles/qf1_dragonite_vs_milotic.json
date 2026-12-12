@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 2,
+  "id": "qf1_dragonite_vs_milotic",
+  "title": "QF1 — Dragonite vs. Milotic",
+  "roundLabel": "QUARTERFINAL 1 • CHAMPION ACE TOURNAMENT",
+  "durationSec": 36.0,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
+    "moveset": {
+      "side": "right",
+      "pokemonId": "milotic",
+      "inSec": 6.2,
+      "scanStartSec": 7.1,
+      "stepSec": 0.28,
+      "outSec": 9.75,
+      "highlightIndex": 1,
+      "headerLabel": "CANONICAL CHAMPION BUILD",
+      "subtitle": "HOENN CHAMPION MOVESET",
+      "moves": [
+        { "name": "Surf", "type": "Water", "category": "Special", "power": "90 BP" },
+        { "name": "Ice Beam", "type": "Ice", "category": "Special", "power": "90 BP" },
+        { "name": "Recover", "type": "Normal", "category": "Status", "power": "—" },
+        { "name": "Toxic", "type": "Poison", "category": "Status", "power": "—" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "lance",
+        "name": "CHAMPION LANCE",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": [
+          "./assets/sprites/lance.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/lance.png"
+        ],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.75,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "dragonite",
+        "name": "Dragonite",
+        "ability": "Inner Focus",
+        "role": "",
+        "item": "",
+        "gender": "M",
+        "level": 100,
+        "maxHp": 323,
+        "types": ["Dragon", "Flying"],
+        "ballType": "pokeball",
+        "crySlot": "cry_dragonite",
+        "sources": [
+          "./assets/sprites/dragonite_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 3.15,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.45,
+        "flashColor": "#fb923c",
+        "hudOffsetY": 3.85,
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "wallace",
+        "name": "CHAMPION WALLACE",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/wallace.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/wallace.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.7,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.8, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "milotic",
+        "name": "Milotic",
+        "ability": "Marvel Scale",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "itemKind": "berry",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 331,
+        "types": ["Water"],
+        "ballType": "pokeball",
+        "crySlot": "cry_milotic",
+        "sources": [
+          "./assets/sprites/milotic_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/350.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 3.15,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.42,
+        "flashColor": "#67e8f9",
+        "hudOffsetY": 3.82,
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1a_ice_beam",
+      "type": "move",
+      "phaseLabel": "Turn 1: 4× Ice Beam",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 10.4,
+        "endSec": 11.9,
+        "text": "Speed wins this, Milotic! Ice Beam!"
+      },
+      "calloutStartSec": 11.95,
+      "calloutEndSec": 12.9,
+      "chargeSec": 12.15,
+      "fireSec": 12.45,
+      "endSec": 13.75,
+      "hits": [
+        {
+          "hitSec": 12.75,
+          "damage": 284,
+          "hpAfter": 39,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "flash": true,
+          "afterFreezeCallout": {
+            "startSec": 13.5,
+            "endSec": 17.5,
+            "tag": "SPEED TIER ANALYSIS",
+            "title": "1-POINT BASE SPEED EDGE!",
+            "chips": [
+              { "label": "MILOTIC", "value": "198 SPE", "tone": "neutral" },
+              { "label": "DRAGONITE", "value": "196 SPE", "tone": "warn" },
+              { "label": "4× ICE BEAM", "value": "−284 DMG", "tone": "damage" },
+              { "label": "REMAINING", "value": "39 HP LEFT", "tone": "final" }
+            ],
+            "note": "Milotic's 81 Base Speed edges out Dragonite's 80 Base Speed by just 1 point — seizing first strike!",
+            "accent": "#38bdf8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1b_outrage",
+      "type": "move",
+      "phaseLabel": "Turn 1: Outrage",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Outrage",
+      "moveType": "Dragon",
+      "power": "120 BP",
+      "vfx": "slash_flurry",
+      "color": "#dc2626",
+      "accentColor": "#fb7185",
+      "shout": {
+        "startSec": 18.0,
+        "endSec": 19.5,
+        "text": "Hold on, Dragonite! Tear through with Outrage!"
+      },
+      "calloutStartSec": 19.55,
+      "calloutEndSec": 20.5,
+      "startSec": 19.9,
+      "endSec": 21.1,
+      "hits": [
+        {
+          "hitSec": 20.2,
+          "slashStart": 19.9,
+          "slashEnd": 20.9,
+          "damage": 220,
+          "hpAfter": 111,
+          "effectiveness": "normal",
+          "badgeText": "STAB OUTRAGE",
+          "badgeStyle": "ko",
+          "afterProc": {
+            "id": "t1b_milotic_sitrus",
+            "side": "right",
+            "variant": "berry",
+            "icon": "berry",
+            "color": "#4ade80",
+            "fxStart": 21.65,
+            "fxEnd": 23.65,
+            "healStart": 21.8,
+            "healEnd": 23.0,
+            "healAmount": 82,
+            "hpAfter": 193,
+            "toast": "MILOTIC ATE ITS SITRUS BERRY!",
+            "popupText": "+82 HP",
+            "badgeText": "SITRUS BERRY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2_ice_beam_ko",
+      "type": "move",
+      "phaseLabel": "Turn 2: Ice Beam KO",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#e0f2fe",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 27.4,
+        "endSec": 28.9,
+        "text": "End it before he moves! Ice Beam!"
+      },
+      "cutin": {
+        "startSec": 28.98,
+        "endSec": 30.33,
+        "eyebrow": "FINAL BLOW",
+        "title": "ICE BEAM!",
+        "subtitle": "CHAMPION FINISHER",
+        "color": "#06b6d4",
+        "bg": "linear-gradient(180deg,#041326,#0369a1 34%,#22d3ee 52%,#0284c7 74%,#041326)",
+        "trainerBg": "linear-gradient(180deg,#041b30,#0369a1 48%,#082f49)",
+        "glow": "rgba(34,211,238,0.96)"
+      },
+      "chargeSec": 30.38,
+      "fireSec": 30.65,
+      "endSec": 32.7,
+      "hits": [
+        {
+          "hitSec": 30.95,
+          "damage": 284,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE! — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 31.95,
+          "faintDoneSec": 32.68,
+          "toast": "DRAGONITE FAINTED!"
+        }
+      ]
+    }
+  ],
+  "winnerBanner": {
+    "side": "right",
+    "startSec": 32.75,
+    "subtitle": "QUARTERFINAL 1 COMPLETE • SINNOH ARENA",
+    "title": "QF1 WINNER — WALLACE'S MILOTIC",
+    "detail": "ADVANCES TO SEMIFINALS • SURVIVED AT 193 HP",
+    "accent": "#facc15"
+  }
+}

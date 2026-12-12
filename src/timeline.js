@@ -254,6 +254,7 @@ export function compileBattle(raw) {
         endSec: ev.endSec,
         text: ev.text,
         color: ev.color || '#38bdf8',
+        icon: ev.icon || 'berry',
       });
       continue;
     }
@@ -374,7 +375,7 @@ export function compileBattle(raw) {
             delta: sc.delta,
           });
         }
-        const label = ev.statChanges
+        const label = ev.popupText || ev.statChanges
           .map((sc) => `${sc.delta >= 0 ? '▲' : '▼'} ${sc.stat}`)
           .join('  ');
         popups.push({
@@ -388,6 +389,34 @@ export function compileBattle(raw) {
           crit: false,
         });
       }
+      if (ev.toast) {
+        toasts.push({
+          startSec: ev.toastStart ?? fxStart + 0.1,
+          endSec: ev.toastEnd ?? (ev.fxEnd ?? fxStart + 1.65) + 0.2,
+          text: ev.toast,
+          color: ev.toastColor || ev.color || '#facc15',
+          icon: ev.toastIcon || 'berry',
+        });
+      }
+    } else if (ev.vfx === 'heal_or_sash') {
+      registerItemProc({
+        ...ev,
+        side: target,
+        consumesItem: ev.consumesItem === true,
+      });
+      if (ev.afterFreezeCallout) {
+        registerFreezeCallout(ev.afterFreezeCallout);
+      }
+    }
+
+    if (ev.toast && ev.vfx !== 'stat_boost' && ev.vfx !== 'heal_or_sash') {
+      toasts.push({
+        startSec: ev.toastStart ?? (ev.endSec ?? ev.startSec ?? 0) - 0.15,
+        endSec: ev.toastEnd ?? (ev.endSec ?? ev.startSec ?? 0) + 1.35,
+        text: ev.toast,
+        color: ev.toastColor || '#f59e0b',
+        icon: ev.toastIcon || 'warn',
+      });
     }
 
     // Process hits (single hit or multi-hit array like Dual Chop)

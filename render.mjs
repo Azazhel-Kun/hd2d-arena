@@ -67,6 +67,11 @@ const SFX_FILE_MAP = {
   cry_staraptor: ['cry_staraptor.ogg', 'cry_staraptor.wav', 'cry_staravia.ogg'],
   cry_haxorus:   ['cry_haxorus.ogg', 'cry_haxorus.wav'],
   cry_milotic:   ['cry_milotic.ogg', 'cry_milotic.wav'],
+  cry_dragonite: ['cry_dragonite.ogg', 'cry_dragonite.wav'],
+  cry_metagross: ['cry_metagross.ogg', 'cry_metagross.wav'],
+  cry_gardevoir: ['cry_gardevoir.ogg', 'cry_gardevoir.wav'],
+  cry_charizard: ['cry_charizard.ogg', 'cry_charizard.wav'],
+  cry_volcarona: ['cry_volcarona.ogg', 'cry_volcarona.wav'],
   ui_cursor:     ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
   ui_confirm:    ['GUI sel decision.wav', 'se_gui_choose.wav'],
   cutin:         ['se_gui_battle_swoosh.wav', 'Cut.wav'],
@@ -296,12 +301,12 @@ async function main() {
   let nextIdx = 2;
 
   if (externalBgm) {
-    const fadeStart = Math.max(0, DURATION - 1.3).toFixed(2);
+    const fadeStart = Math.max(0, DURATION - 1.5).toFixed(2);
     ffmpegArgs.push('-stream_loop', '-1', '-i', externalBgm);
     const bgmIdx = nextIdx++;
     const duckExpr = buildDuckExpr(BGM_VOLUME, CUTIN_DUCK_WINDOWS);
     filterParts.push(
-      `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${DURATION},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame,afade=t=in:st=0:d=0.25,afade=t=out:st=${fadeStart}:d=1.3[bgm]`
+      `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${DURATION},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame,afade=t=in:st=0:d=0.25,afade=t=out:st=${fadeStart}:d=1.5[bgm]`
     );
     mixInputs.push('[bgm]');
   }

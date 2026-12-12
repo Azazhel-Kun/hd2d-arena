@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "id": "sf2_garchomp_vs_charizard",
+  "title": "SF2 — Garchomp vs. Charizard",
+  "roundLabel": "SEMIFINAL 2 • SINNOH VS. GALAR",
+  "durationSec": 36.0,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
+    "moveset": {
+      "side": "left",
+      "pokemonId": "garchomp",
+      "inSec": 6.2,
+      "scanStartSec": 7.1,
+      "stepSec": 0.28,
+      "outSec": 9.75,
+      "highlightIndex": 0,
+      "headerLabel": "CANONICAL PLATINUM BUILD",
+      "subtitle": "SINNOH CHAMPION MOVESET",
+      "moves": [
+        { "name": "Dragon Rush", "type": "Dragon", "category": "Physical", "power": "100 BP" },
+        { "name": "Earthquake", "type": "Ground", "category": "Physical", "power": "100 BP" },
+        { "name": "Flamethrower", "type": "Fire", "category": "Special", "power": "90 BP" },
+        { "name": "Giga Impact", "type": "Normal", "category": "Physical", "power": "150 BP" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "cynthia",
+        "name": "CHAMPION CYNTHIA",
+        "ballType": "ultraball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": [
+          "./assets/sprites/cynthia.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/cynthia.png"
+        ],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.75,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "garchomp",
+        "name": "Garchomp",
+        "ability": "Sand Veil",
+        "role": "SITRUS BERRY",
+        "item": "Sitrus Berry",
+        "itemKind": "berry",
+        "gender": "F",
+        "level": 100,
+        "maxHp": 357,
+        "types": ["Dragon", "Ground"],
+        "ballType": "ultraball",
+        "crySlot": "cry_garchomp",
+        "sources": [
+          "./assets/sprites/garchomp_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/445.gif",
+          "./assets/sprites/garchomp.png"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 3.15,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.45,
+        "flashColor": "#7dd3fc",
+        "hudOffsetY": 3.85,
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "leon",
+        "name": "CHAMPION LEON",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/leon.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/leon.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.75,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "charizard",
+        "name": "Charizard",
+        "ability": "Blaze",
+        "role": "",
+        "item": "",
+        "gender": "M",
+        "level": 100,
+        "maxHp": 297,
+        "types": ["Fire", "Flying"],
+        "ballType": "pokeball",
+        "crySlot": "cry_charizard",
+        "sources": [
+          "./assets/sprites/charizard_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 3.1,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.45,
+        "flashColor": "#fb923c",
+        "hudOffsetY": 3.82,
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1a_dragon_rush",
+      "type": "move",
+      "phaseLabel": "Turn 1: Dragon Rush",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#f43f5e",
+      "shout": {
+        "startSec": 10.4,
+        "endSec": 11.9,
+        "text": "Outpace him, Garchomp! Dragon Rush!"
+      },
+      "calloutStartSec": 11.95,
+      "calloutEndSec": 12.9,
+      "rushSec": 12.2,
+      "endSec": 13.7,
+      "hits": [
+        {
+          "hitSec": 12.58,
+          "damage": 181,
+          "hpAfter": 116,
+          "effectiveness": "normal",
+          "badgeText": "STAB DRAGON RUSH",
+          "badgeStyle": "dragon",
+          "flash": true,
+          "afterFreezeCallout": {
+            "startSec": 13.6,
+            "endSec": 17.6,
+            "tag": "SPEED TIER ADVANTAGE",
+            "title": "102 BASE SPEED ADVANTAGE!",
+            "chips": [
+              { "label": "GARCHOMP", "value": "240 SPE", "tone": "neutral" },
+              { "label": "CHARIZARD", "value": "236 SPE", "tone": "warn" },
+              { "label": "DRAGON RUSH", "value": "−181 DMG", "tone": "damage" },
+              { "label": "MATCHUP", "value": "NO ICE / DRAGON", "tone": "final" }
+            ],
+            "note": "Garchomp's iconic 102 Base Speed clears the 100-speed bracket cleanly while Charizard lacks Ice or Dragon coverage!",
+            "accent": "#818cf8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1b_air_slash",
+      "type": "move",
+      "phaseLabel": "Turn 1: Air Slash",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Air Slash",
+      "moveType": "Flying",
+      "power": "75 BP",
+      "vfx": "projectile_burst",
+      "color": "#38bdf8",
+      "accentColor": "#e0f2fe",
+      "shout": {
+        "startSec": 18.2,
+        "endSec": 19.7,
+        "text": "Don't back down, Charizard! Air Slash!"
+      },
+      "calloutStartSec": 19.75,
+      "calloutEndSec": 20.7,
+      "fireSec": 20.0,
+      "endSec": 21.55,
+      "hits": [
+        {
+          "hitSec": 20.45,
+          "damage": 109,
+          "hpAfter": 248,
+          "effectiveness": "normal",
+          "badgeText": "STAB AIR SLASH",
+          "badgeStyle": "ice"
+        }
+      ]
+    },
+    {
+      "id": "t2_dragon_rush_ko",
+      "type": "move",
+      "phaseLabel": "Turn 2: Dragon Rush KO",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#f43f5e",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 26.2,
+        "endSec": 27.7,
+        "text": "Onto the Grand Final! Dragon Rush!"
+      },
+      "cutin": {
+        "startSec": 27.78,
+        "endSec": 29.13,
+        "eyebrow": "FINAL BLOW",
+        "title": "DRAGON RUSH!",
+        "subtitle": "SEMIFINAL FINISHER",
+        "color": "#6366f1",
+        "bg": "linear-gradient(180deg,#1a0633,#4f46e5 34%,#c026d3 52%,#881337 74%,#120422)",
+        "trainerBg": "linear-gradient(180deg,#1b0a33,#4338ca 48%,#311042)",
+        "glow": "rgba(168,85,247,0.96)"
+      },
+      "rushSec": 29.2,
+      "endSec": 31.5,
+      "hits": [
+        {
+          "hitSec": 29.58,
+          "damage": 181,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "STAB DRAGON RUSH — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 30.6,
+          "faintDoneSec": 31.35,
+          "toast": "CHARIZARD FAINTED!"
+        }
+      ]
+    }
+  ],
+  "winnerBanner": {
+    "side": "left",
+    "startSec": 31.6,
+    "subtitle": "SEMIFINAL 2 COMPLETE • SINNOH VS. GALAR",
+    "title": "SF2 WINNER — CYNTHIA'S GARCHOMP",
+    "detail": "ADVANCES TO GRAND FINAL • SURVIVED AT 248 HP",
+    "accent": "#facc15"
+  }
+}

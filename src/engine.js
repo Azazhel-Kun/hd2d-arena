@@ -9,7 +9,12 @@ import { createBattleAudioEngine } from '../audioEngine.js';
 
 const DEFAULT_BATTLE_PATH = 'battles/qf4_garchomp_vs_haxorus.json';
 const KNOWN_BATTLES = [
+  { path: 'battles/qf1_dragonite_vs_milotic.json', label: 'QF1: Dragonite vs. Milotic' },
+  { path: 'battles/qf2_metagross_vs_gardevoir.json', label: 'QF2: Metagross vs. Gardevoir' },
+  { path: 'battles/qf3_charizard_vs_volcarona.json', label: 'QF3: Charizard vs. Volcarona' },
   { path: 'battles/qf4_garchomp_vs_haxorus.json', label: 'QF4: Garchomp vs. Haxorus' },
+  { path: 'battles/sf1_milotic_vs_metagross.json', label: 'SF1: Milotic vs. Metagross' },
+  { path: 'battles/sf2_garchomp_vs_charizard.json', label: 'SF2: Garchomp vs. Charizard' },
   { path: 'battles/final_garchomp_vs_milotic.json', label: 'FINAL: Garchomp vs. Milotic' },
 ];
 
@@ -247,6 +252,14 @@ async function boot() {
             oy += Math.abs(Math.sin(u * Math.PI * 3)) * 0.24 * Math.sin(u * Math.PI);
             emH = hexToInt(ev.color, 0xf59e0b);
             emP = Math.max(emP, Math.sin(u * Math.PI) * 1.15);
+          }
+        } else if (ev.vfx === 'heal_or_sash') {
+          const fS = ev.fxStart ?? ev.startSec;
+          const fE = ev.fxEnd ?? fS + 1.55;
+          if (sec >= fS && sec <= fE) {
+            const u = clamp01((sec - fS) / Math.max(0.05, fE - fS));
+            emH = hexToInt(ev.color, 0x22d3ee);
+            emP = Math.max(emP, Math.sin(u * Math.PI) * (1.05 + Math.sin(sec * 20) * 0.3));
           }
         }
       }

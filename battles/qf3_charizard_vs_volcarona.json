@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 2,
+  "id": "qf3_charizard_vs_volcarona",
+  "title": "QF3 — Charizard vs. Volcarona",
+  "roundLabel": "QUARTERFINAL 3 • CHAMPION ACE TOURNAMENT",
+  "durationSec": 42.0,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 3.0,
+    "sweepEndSec": 6.0,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 6.0,
+    "typeInSec": 6.35,
+    "moveset": {
+      "side": "left",
+      "pokemonId": "charizard",
+      "inSec": 6.2,
+      "scanStartSec": 7.1,
+      "stepSec": 0.28,
+      "outSec": 9.75,
+      "highlightIndex": 3,
+      "headerLabel": "CANONICAL CHAMPION BUILD",
+      "subtitle": "GALAR CHAMPION MOVESET",
+      "moves": [
+        { "name": "Fire Blast", "type": "Fire", "category": "Special", "power": "110 BP" },
+        { "name": "Air Slash", "type": "Flying", "category": "Special", "power": "75 BP" },
+        { "name": "Solar Beam", "type": "Grass", "category": "Special", "power": "120 BP" },
+        { "name": "Ancient Power", "type": "Rock", "category": "Special", "power": "60 BP" }
+      ]
+    }
+  },
+  "sides": {
+    "left": {
+      "trainer": {
+        "id": "leon",
+        "name": "CHAMPION LEON",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "ally",
+        "sources": [
+          "./assets/sprites/leon.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/leon.png"
+        ],
+        "x": -5.5,
+        "y": 0.03,
+        "z": -1.4,
+        "moveTo": { "x": -5.45, "z": 1.9 },
+        "walkBob": 0.14,
+        "walkSteps": 7,
+        "height": 2.75,
+        "flipX": true,
+        "throwDir": 1,
+        "handOffset": { "x": 0.45, "y": 1.85, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "charizard",
+        "name": "Charizard",
+        "ability": "Blaze",
+        "role": "",
+        "item": "",
+        "gender": "M",
+        "level": 100,
+        "maxHp": 297,
+        "types": ["Fire", "Flying"],
+        "ballType": "pokeball",
+        "crySlot": "cry_charizard",
+        "sources": [
+          "./assets/sprites/charizard_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif"
+        ],
+        "x": -2.8,
+        "z": 0.5,
+        "height": 3.1,
+        "flipX": true,
+        "animOffsetMs": 0,
+        "ringColor": "#38bdf8",
+        "ringRadius": 1.45,
+        "flashColor": "#fb923c",
+        "hudOffsetY": 3.82,
+        "throw": { "windupSec": 0.35, "releaseSec": 0.55, "landSec": 1.12, "spawnSec": 1.28 }
+      }
+    },
+    "right": {
+      "trainer": {
+        "id": "alder",
+        "name": "CHAMPION ALDER",
+        "ballType": "pokeball",
+        "partyCount": 6,
+        "accent": "enemy",
+        "sources": [
+          "./assets/sprites/alder.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/alder.png"
+        ],
+        "x": 5.4,
+        "y": 0.03,
+        "z": -1.6,
+        "height": 2.75,
+        "flipX": false,
+        "throwDir": -1,
+        "handOffset": { "x": -0.45, "y": 1.8, "z": 0.15 }
+      },
+      "pokemon": {
+        "id": "volcarona",
+        "name": "Volcarona",
+        "ability": "Flame Body",
+        "role": "",
+        "item": "",
+        "gender": "M",
+        "level": 100,
+        "maxHp": 311,
+        "types": ["Bug", "Fire"],
+        "ballType": "pokeball",
+        "crySlot": "cry_volcarona",
+        "sources": [
+          "./assets/sprites/volcarona_anim.gif",
+          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/637.gif"
+        ],
+        "x": 2.8,
+        "z": 0.4,
+        "height": 3.05,
+        "flipX": false,
+        "animOffsetMs": 140,
+        "ringColor": "#f59e0b",
+        "ringRadius": 1.42,
+        "flashColor": "#facc15",
+        "hudOffsetY": 3.78,
+        "throw": { "windupSec": 1.35, "releaseSec": 1.55, "landSec": 2.12, "spawnSec": 2.28 }
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "t1_speed_tie_toast",
+      "type": "toast",
+      "startSec": 10.35,
+      "endSec": 12.25,
+      "text": "⚡ SPEED TIE (236 vs 236) — LEON WINS TURN 1!",
+      "color": "#facc15",
+      "icon": "bolt"
+    },
+    {
+      "id": "t1a_ancient_power",
+      "type": "move",
+      "phaseLabel": "Turn 1: Ancient Power",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Ancient Power",
+      "moveType": "Rock",
+      "power": "60 BP",
+      "vfx": "projectile_burst",
+      "color": "#d97706",
+      "accentColor": "#fde047",
+      "shout": {
+        "startSec": 10.6,
+        "endSec": 12.1,
+        "text": "We take the lead! Ancient Power!"
+      },
+      "calloutStartSec": 12.3,
+      "calloutEndSec": 13.25,
+      "fireSec": 12.55,
+      "endSec": 14.1,
+      "hits": [
+        {
+          "hitSec": 13.0,
+          "damage": 200,
+          "hpAfter": 111,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ground",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "id": "t1b_quiver_dance",
+      "type": "move",
+      "phaseLabel": "Turn 1: Quiver Dance",
+      "actor": "right",
+      "target": "right",
+      "moveName": "Quiver Dance",
+      "moveType": "Bug",
+      "power": "STATUS",
+      "vfx": "stat_boost",
+      "direction": "up",
+      "color": "#f59e0b",
+      "accentColor": "#fde047",
+      "shout": {
+        "startSec": 16.6,
+        "endSec": 18.1,
+        "text": "Rise through the flames! Quiver Dance!"
+      },
+      "calloutStartSec": 18.15,
+      "calloutEndSec": 19.1,
+      "fxStart": 18.3,
+      "fxEnd": 20.3,
+      "statTriggerSec": 18.85,
+      "popupText": "SPA ▲  SPD ▲  SPE ▲",
+      "badgeText": "QUIVER DANCE",
+      "toast": "VOLCARONA'S STATS ROSE!",
+      "toastStart": 19.15,
+      "toastEnd": 20.9,
+      "toastColor": "#facc15",
+      "toastIcon": "berry",
+      "statChanges": [
+        { "stat": "SPA", "delta": 1 },
+        { "stat": "SPD", "delta": 1 },
+        { "stat": "SPE", "delta": 1 }
+      ]
+    },
+    {
+      "id": "t2a_hyper_beam",
+      "type": "move",
+      "phaseLabel": "Turn 2: +1 Hyper Beam",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Hyper Beam",
+      "moveType": "Normal",
+      "power": "150 BP",
+      "vfx": "beam",
+      "color": "#f97316",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 21.4,
+        "endSec": 22.9,
+        "text": "Everything we have! Hyper Beam!"
+      },
+      "calloutStartSec": 22.95,
+      "calloutEndSec": 23.9,
+      "chargeSec": 23.2,
+      "fireSec": 23.5,
+      "endSec": 25.1,
+      "toast": "VOLCARONA MUST RECHARGE!",
+      "toastStart": 25.4,
+      "toastEnd": 27.9,
+      "toastColor": "#f59e0b",
+      "toastIcon": "warn",
+      "hits": [
+        {
+          "hitSec": 23.8,
+          "damage": 261,
+          "hpAfter": 36,
+          "effectiveness": "normal",
+          "badgeText": "+1 HYPER BEAM • 36 HP LEFT!",
+          "badgeStyle": "gold",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "id": "t2_hyper_beam_calc",
+      "type": "freeze_callout",
+      "startSec": 28.6,
+      "endSec": 32.8,
+      "tag": "+1 HYPER BEAM SURVIVAL",
+      "title": "CHARIZARD SURVIVES +1 HYPER BEAM!",
+      "chips": [
+        { "label": "START", "value": "297 HP", "tone": "neutral" },
+        { "label": "+1 HYPER BEAM", "value": "−261 DMG", "tone": "damage" },
+        { "label": "CEILING", "value": "MAX ROLL: 282", "tone": "warn" },
+        { "label": "FREE TURN", "value": "36 HP • RECHARGE", "tone": "final" }
+      ],
+      "note": "Even at +1 Special Attack, Hyper Beam caps at 282 DMG — leaving Volcarona trapped in recharge!",
+      "accent": "#f97316"
+    },
+    {
+      "id": "t2b_ancient_power_ko",
+      "type": "move",
+      "phaseLabel": "Turn 2: Ancient Power KO",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Ancient Power",
+      "moveType": "Rock",
+      "power": "60 BP",
+      "vfx": "projectile_burst",
+      "color": "#d97706",
+      "accentColor": "#fef08a",
+      "isFinisher": true,
+      "shout": {
+        "startSec": 33.2,
+        "endSec": 34.7,
+        "text": "Champion Time! Finish it with Ancient Power!"
+      },
+      "cutin": {
+        "startSec": 34.78,
+        "endSec": 36.13,
+        "eyebrow": "FINAL BLOW",
+        "title": "ANCIENT POWER!",
+        "subtitle": "CHAMPION FINISHER",
+        "color": "#d97706",
+        "bg": "linear-gradient(180deg,#260904,#b45309 34%,#f59e0b 52%,#7c2d12 74%,#1f0604)",
+        "trainerBg": "linear-gradient(180deg,#2b0904,#9a3412 48%,#450a0a)",
+        "glow": "rgba(245,158,11,0.96)"
+      },
+      "fireSec": 36.2,
+      "endSec": 38.45,
+      "hits": [
+        {
+          "hitSec": 36.65,
+          "damage": 200,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE! — KO!",
+          "badgeStyle": "ko",
+          "ko": true,
+          "faintStartSec": 37.65,
+          "faintDoneSec": 38.4,
+          "toast": "VOLCARONA FAINTED!"
+        }
+      ]
+    }
+  ],
+  "winnerBanner": {
+    "side": "left",
+    "startSec": 38.55,
+    "subtitle": "QUARTERFINAL 3 COMPLETE • SINNOH ARENA",
+    "title": "QF3 WINNER — LEON'S CHARIZARD",
+    "detail": "ADVANCES TO SEMIFINALS • SURVIVED AT 36 HP",
+    "accent": "#facc15"
+  }
+}
