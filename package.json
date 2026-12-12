@@ -1,0 +1,11 @@
+{
+  "name": "hd2d-arena-renderer",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs --aspect=9:16 --fps=60 --duration=5",
+    "render:wide": "node render.mjs --aspect=16:9 --fps=60 --duration=5"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
