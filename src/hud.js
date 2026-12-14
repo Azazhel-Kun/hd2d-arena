@@ -5,6 +5,15 @@ import {
   evaluateHpAt,
   evaluateStatsAt,
   evaluatePartyAt,
+  evaluateStatusAt,
+  evaluateBagAt,
+  getActiveSlotAt,
+  getSlotFaintInfo,
+  getActiveWeatherAt,
+  getTurnAt,
+  getActiveCubeActionAt,
+  getActiveTurnSideAt,
+  isVsIntroActiveAt,
   isCutInActiveAt,
   getActiveFreezeCalloutAt,
   getActiveMoveCalloutAt,
@@ -12,6 +21,13 @@ import {
 } from './timeline.js';
 
 let ballClipSeq = 0;
+
+function getShortTrainerName(name) {
+  return String(name || '')
+    .replace(/^champion\s+/i, '')
+    .trim()
+    .toUpperCase();
+}
 
 export function makeBallSvg(style, state) {
   const isMaster = style === 'masterball';
@@ -128,68 +144,196 @@ function formatCategoryBadge(category) {
   return { code: 'PHY', cls: 'cat-phy' };
 }
 
-/**
- * Mounts and deterministically updates the AAA HD-2D JRPG Broadcast HUD:
- * - Flush-top metallic Championship Crest (top: 0) + angled Icon-Badged Event Toasts (top: 54px)
- * - 440px sculpted metallic Corner HP Plates with proud 68x68 Silhouette-Breaking Portrait Medallions,
- *   full-width 16px glossy bevel HP bar + 20px header HP readout, low-HP crimson pulse,
- *   crisp "USED" item stamp, and 20x20 glowing open Pokéball dock
- * - 1080px Moveset Command Rail with dramatic lock-on contrast (locked lifted, others dimmed)
- * - Non-finisher Attack Callout Strip (elemental banner keeping 3D battle visible)
- * - Sculpted slanted Trainer Shout Banners (580px max-width) with protruding nameplate & mini bust
- * - 940px Tactical Math Breakdown Horizontal Equation Flow Bar
- * - Finisher-only Vertical Portrait Cut-In (speed streaks, elemental trainer tint, FINAL BLOW emblem)
- * - Full-width 100vw Championship Victory Splash with winner sprite medallion
- */
+function buildItemChipHtml(p) {
+  const itemName = p.item || p.role || '';
+  if (!itemName) return '';
+  return `<span class="item-chip" data-testid="item-${p.id}">
+    <span class="item-icon">${makeItemIconSvg(p.itemKind, itemName)}</span>
+    <span class="item-label">${itemName.toUpperCase()}</span>
+    <span class="item-used-stamp">USED</span>
+  </span>`;
+}
+
+function buildGenderHtml(gender) {
+  if (gender === 'M') return '<span class="gender-m">♂</span>';
+  if (gender === 'F') return '<span class="gender-f">♀</span>';
+  return '';
+}
+
+function buildTypePillsHtml(types) {
+  return (types || [])
+    .map((tp) => `<span class="type-pill" style="--tp-bg:${TYPE_COLORS[tp] || '#475569'}">${tp}</span>`)
+    .join('');
+}
+
+function buildCubeQuadrantsHtml(moves) {
+  const list = Array.isArray(moves) && moves.length > 0 ? moves.slice(0, 4) : [];
+  while (list.length < 4) {
+    list.push({ name: '—', type: 'Normal', category: 'Status', power: '' });
+  }
+  return list
+    .map((m, idx) => {
+      const col = TYPE_COLORS[m.type] || '#38bdf8';
+      const cat = formatCategoryBadge(m.category);
+      return `<div class="cube-quad" data-qidx="${idx}" style="--q-color:${col};--q-tint:${hexToCssRgba(col, 0.25)};--q-glow:${hexToCssRgba(col, 0.55)}">
+        <div class="cube-quad-top">
+          <span class="cube-q-type">${m.type || 'Normal'}</span>
+          <span class="cube-q-meta">
+            <span class="cat-badge ${cat.cls}">${cat.code}</span>
+            <span class="cube-q-power">${m.power || '—'}</span>
+          </span>
+        </div>
+        <div class="cube-q-name">${m.name || '—'}</div>
+      </div>`;
+    })
+    .join('');
+}
+
 export function createBattleHud(compiled) {
   const hudRoot = document.getElementById('battle-hud');
   hudRoot.innerHTML = '';
+  hudRoot.classList.toggle('has-dual-cubes', Boolean(compiled.hasDualCubes));
 
   const projVec = new THREE.Vector3();
+  const leftShortName = getShortTrainerName(compiled.sides.left.trainer.name);
+  const rightShortName = getShortTrainerName(compiled.sides.right.trainer.name);
 
-  // 1. Flush-Top Championship Crest (top: 0)
+  // 0. Opening Vertical Portrait "VS" Overlay Refs
+  const vsRefs = {
+    overlay: document.getElementById('vs-overlay'),
+    ribbon: document.getElementById('vs-top-ribbon'),
+    panelL: document.getElementById('vs-panel-left'),
+    panelR: document.getElementById('vs-panel-right'),
+    raysL: document.getElementById('vs-rays-left'),
+    raysR: document.getElementById('vs-rays-right'),
+    streaksL: document.getElementById('vs-streaks-left'),
+    streaksR: document.getElementById('vs-streaks-right'),
+    imgL: document.getElementById('vs-img-left'),
+    imgR: document.getElementById('vs-img-right'),
+    roleL: document.getElementById('vs-role-left'),
+    nameL: document.getElementById('vs-name-left'),
+    roleR: document.getElementById('vs-role-right'),
+    nameR: document.getElementById('vs-name-right'),
+    badge: document.getElementById('vs-badge-wrap'),
+    bound: false,
+  };
+
+  function bindVsAssets(portraitDataUrls) {
+    if (vsRefs.bound || !compiled.vsIntro || !vsRefs.overlay) return;
+    vsRefs.bound = true;
+    const v = compiled.vsIntro;
+    if (vsRefs.ribbon) vsRefs.ribbon.textContent = v.ribbon;
+    if (vsRefs.roleL) vsRefs.roleL.textContent = v.leftRole;
+    if (vsRefs.nameL) vsRefs.nameL.textContent = getShortTrainerName(v.leftName);
+    if (vsRefs.roleR) vsRefs.roleR.textContent = v.rightRole;
+    if (vsRefs.nameR) vsRefs.nameR.textContent = getShortTrainerName(v.rightName);
+
+    const leftFallback = portraitDataUrls[compiled.sides.left.trainer.id] || '';
+    const rightFallback = portraitDataUrls[compiled.sides.right.trainer.id] || '';
+    if (vsRefs.imgL) {
+      vsRefs.imgL.onerror = () => {
+        if (leftFallback && vsRefs.imgL.src !== leftFallback) vsRefs.imgL.src = leftFallback;
+      };
+      vsRefs.imgL.src = v.leftImage || leftFallback;
+    }
+    if (vsRefs.imgR) {
+      vsRefs.imgR.onerror = () => {
+        if (rightFallback && vsRefs.imgR.src !== rightFallback) vsRefs.imgR.src = rightFallback;
+      };
+      vsRefs.imgR.src = v.rightImage || rightFallback;
+    }
+  }
+
+  function updateVsIntro(sec, portraitDataUrls) {
+    if (!vsRefs.overlay || !compiled.vsIntro || !isVsIntroActiveAt(compiled, sec)) {
+      if (vsRefs.overlay) {
+        vsRefs.overlay.style.visibility = 'hidden';
+        vsRefs.overlay.style.opacity = '0';
+      }
+      return false;
+    }
+
+    bindVsAssets(portraitDataUrls);
+    const v = compiled.vsIntro;
+    const dur = Math.max(0.4, v.endSec - v.startSec);
+    const e = sec - v.startSec;
+    const u = clamp01(e / dur);
+
+    const inT = clamp01(e / 0.36);
+    const outT = clamp01((e - (dur - 0.28)) / 0.28);
+    const slamEase = easeOutCubic(inT);
+    const exitEase = easeInOutCubic(outT);
+    const alpha = Math.min(1, inT * 3) * (1 - exitEase);
+
+    vsRefs.overlay.style.visibility = 'visible';
+    vsRefs.overlay.style.opacity = String(alpha.toFixed(3));
+
+    const slideL = lerp(-115, 0, slamEase) - exitEase * 60;
+    const slideR = lerp(115, 0, slamEase) + exitEase * 60;
+    if (vsRefs.panelL) vsRefs.panelL.style.transform = `translateX(${slideL.toFixed(1)}%)`;
+    if (vsRefs.panelR) vsRefs.panelR.style.transform = `translateX(${slideR.toFixed(1)}%)`;
+
+    if (vsRefs.raysL) vsRefs.raysL.style.transform = `rotate(${(u * 40).toFixed(1)}deg)`;
+    if (vsRefs.raysR) vsRefs.raysR.style.transform = `rotate(${(-u * 40).toFixed(1)}deg)`;
+    if (vsRefs.streaksL) vsRefs.streaksL.style.backgroundPosition = `0px ${Math.round(u * 680)}px`;
+    if (vsRefs.streaksR) vsRefs.streaksR.style.backgroundPosition = `0px ${Math.round(-u * 680)}px`;
+
+    const badgePop = easeOutBack(clamp01((e - 0.14) / 0.32));
+    const badgeScale = lerp(0.18, 1.0, Math.min(1.12, badgePop)) * (1 + exitEase * 0.45);
+    if (vsRefs.badge) {
+      vsRefs.badge.style.transform = `translate(-50%, -50%) scale(${badgeScale.toFixed(3)})`;
+      vsRefs.badge.style.opacity = String((clamp01((e - 0.12) / 0.14) * (1 - exitEase)).toFixed(3));
+    }
+    return true;
+  }
+
+  // 1. Top Championship Crest (top: 0) + Turn Chip + Top Status Stack (Turn Owner + Weather)
   const roundEl = document.createElement('div');
   roundEl.id = 'round-banner';
   roundEl.dataset.testid = 'round-banner';
-  roundEl.innerHTML = `<span class="crest-shine"></span><span class="round-diamond"></span><span>${compiled.roundLabel || compiled.title}</span><span class="round-diamond"></span>`;
+  roundEl.innerHTML = `
+    <span class="crest-shine"></span>
+    <span class="round-diamond"></span>
+    <span>${compiled.roundLabel || compiled.title}</span>
+    <span class="turn-chip" id="turn-chip">TURN 01</span>
+    <span class="round-diamond"></span>`;
   hudRoot.appendChild(roundEl);
+  const turnChipEl = roundEl.querySelector('#turn-chip');
+  let lastTurnVal = null;
 
-  // 2. Corner-Docked 440px Metallic HP Plates + Proud 68x68 Portrait Medallions + 20x20 Glowing Party Dock
+  const topStatusStack = document.createElement('div');
+  topStatusStack.id = 'top-status-stack';
+  topStatusStack.innerHTML = `
+    <div id="turn-owner-pill" data-testid="turn-owner-pill"></div>
+    <div id="weather-pill"><span class="weather-dot"></span><span id="weather-pill-text">RAIN</span></div>`;
+  hudRoot.appendChild(topStatusStack);
+  const turnOwnerPill = topStatusStack.querySelector('#turn-owner-pill');
+  const weatherPill = topStatusStack.querySelector('#weather-pill');
+  const weatherPillText = topStatusStack.querySelector('#weather-pill-text');
+  let lastTurnOwnerSide = null;
+
+  // 2. Upscaled 520px Corner-Docked Metallic HP Plates
   const plateRefs = {};
   for (const sideKey of ['left', 'right']) {
-    const p = compiled.sides[sideKey].pokemon;
+    const p = compiled.sides[sideKey].team[0];
     const tr = compiled.sides[sideKey].trainer;
     const isLeft = sideKey === 'left';
     const sideClass = isLeft ? 'ally' : 'enemy';
     const primaryTypeColor = TYPE_COLORS[p.types?.[0]] || (isLeft ? '#38bdf8' : '#f59e0b');
+    const bagTotal = compiled.sides[sideKey].bagItems || 0;
 
     const dockEl = document.createElement('div');
     dockEl.id = `corner-dock-${sideKey}`;
     dockEl.className = `corner-dock ${sideClass}`;
 
-    const genderHtml =
-      p.gender === 'M'
-        ? '<span class="gender-m">♂</span>'
-        : p.gender === 'F'
-          ? '<span class="gender-f">♀</span>'
-          : '';
-
-    const typePills = (p.types || [])
-      .map((tp) => `<span class="type-pill" style="--tp-bg:${TYPE_COLORS[tp] || '#475569'}">${tp}</span>`)
-      .join('');
-
-    const itemName = p.item || p.role || '';
-    const itemHtml = itemName
-      ? `<span class="item-chip" data-testid="item-${p.id}">
-           <span class="item-icon">${makeItemIconSvg(p.itemKind, itemName)}</span>
-           <span class="item-label">${itemName.toUpperCase()}</span>
-           <span class="item-used-stamp">USED</span>
-         </span>`
-      : '';
+    const bagHtml =
+      bagTotal > 0
+        ? `<span class="bag-pill" data-testid="bag-${sideKey}"><span class="bag-icon">✚</span><span class="bag-count">FULL RESTORE ×${bagTotal}</span></span>`
+        : '';
 
     dockEl.innerHTML = `
       <div class="poke-plate ${sideClass}" id="plate-${sideKey}" data-testid="plate-${p.id}">
-        <div class="hp-plate-shell ${sideClass}" style="--poke-glow:${hexToCssRgba(primaryTypeColor, 0.42)};--poke-accent:${primaryTypeColor}">
+        <div class="hp-plate-shell ${sideClass}" style="--poke-glow:${hexToCssRgba(primaryTypeColor, 0.44)};--poke-accent:${primaryTypeColor}">
           <div class="hp-medallion ${sideClass}">
             <div class="hp-medallion-bg"></div>
             <img class="hp-portrait-img" alt="${p.name}" />
@@ -199,8 +343,10 @@ export function createBattleHud(compiled) {
             <div class="hp-main-col ${sideClass}">
               <div class="hp-header-row">
                 <div class="hp-identity">
-                  <div class="hp-name">${p.name} ${genderHtml}</div>
+                  <div class="hp-name">${p.name} ${buildGenderHtml(p.gender)}</div>
+                  <span class="poke-tag"></span>
                   <div class="hp-lv">Lv.${p.level}</div>
+                  <span class="status-pill" data-testid="status-${sideKey}"></span>
                 </div>
                 <div class="hp-nums">0 / ${p.maxHp}</div>
               </div>
@@ -212,9 +358,9 @@ export function createBattleHud(compiled) {
                 </div>
               </div>
               <div class="hp-meta-row">
-                <div class="type-pills-group">${typePills}</div>
-                ${itemHtml}
-                <div class="stat-badges-group" data-testid="stats-${p.id}"></div>
+                <div class="type-pills-group">${buildTypePillsHtml(p.types)}</div>
+                <div class="item-slot-wrap">${buildItemChipHtml(p)}</div>
+                <div class="stat-badges-group" data-testid="stats-${sideKey}"></div>
               </div>
             </div>
           </div>
@@ -224,6 +370,7 @@ export function createBattleHud(compiled) {
         <span class="party-trainer-tag">${tr.name}</span>
         <div class="party-balls"></div>
         <span class="party-count">${tr.partyCount || 6}/${tr.partyCount || 6}</span>
+        ${bagHtml}
       </div>`;
 
     hudRoot.appendChild(dockEl);
@@ -231,24 +378,66 @@ export function createBattleHud(compiled) {
     plateRefs[sideKey] = {
       dockEl,
       plateEl: dockEl.querySelector('.poke-plate'),
+      shellEl: dockEl.querySelector('.hp-plate-shell'),
       portraitImg: dockEl.querySelector('.hp-portrait-img'),
-      portraitBound: false,
+      nameEl: dockEl.querySelector('.hp-name'),
+      tagEl: dockEl.querySelector('.poke-tag'),
+      lvEl: dockEl.querySelector('.hp-lv'),
+      statusEl: dockEl.querySelector('.status-pill'),
       trackEl: dockEl.querySelector('.hp-track'),
       trailEl: dockEl.querySelector('.hp-trail'),
       fillEl: dockEl.querySelector('.hp-fill'),
       numsEl: dockEl.querySelector('.hp-nums'),
       metaRowEl: dockEl.querySelector('.hp-meta-row'),
+      typeGroupEl: dockEl.querySelector('.type-pills-group'),
+      itemSlotEl: dockEl.querySelector('.item-slot-wrap'),
       itemChipEl: dockEl.querySelector('.item-chip'),
       statsGroupEl: dockEl.querySelector('.stat-badges-group'),
       partyBarEl: dockEl.querySelector('.party-bar'),
       partyBallsEl: dockEl.querySelector('.party-balls'),
       partyCountEl: dockEl.querySelector('.party-count'),
+      bagPillEl: dockEl.querySelector('.bag-pill'),
+      bagCountEl: dockEl.querySelector('.bag-count'),
       ballStyle: tr.ballType || 'pokeball',
       partyTotal: tr.partyCount || 6,
+      lastSlotIdx: -1,
+      lastPortraitId: '',
       lastPartyKey: '',
       lastStatKey: '',
-      cfg: p,
+      lastStatusKey: '',
+      lastBagKey: '',
     };
+  }
+
+  function syncActivePokemonPlate(sideKey, activePoke, portraitDataUrls) {
+    const ref = plateRefs[sideKey];
+    const isLeft = sideKey === 'left';
+    const primaryTypeColor = TYPE_COLORS[activePoke.types?.[0]] || (isLeft ? '#38bdf8' : '#f59e0b');
+
+    if (ref.lastSlotIdx !== activePoke.slotIdx) {
+      ref.lastSlotIdx = activePoke.slotIdx;
+      ref.plateEl.dataset.testid = `plate-${activePoke.id}`;
+      ref.shellEl.style.setProperty('--poke-glow', hexToCssRgba(primaryTypeColor, 0.44));
+      ref.shellEl.style.setProperty('--poke-accent', primaryTypeColor);
+      ref.nameEl.innerHTML = `${activePoke.name} ${buildGenderHtml(activePoke.gender)}`;
+      ref.lvEl.textContent = `Lv.${activePoke.level}`;
+      if (activePoke.tag) {
+        ref.tagEl.textContent = activePoke.tag;
+        ref.tagEl.classList.add('active');
+      } else {
+        ref.tagEl.textContent = '';
+        ref.tagEl.classList.remove('active');
+      }
+      ref.typeGroupEl.innerHTML = buildTypePillsHtml(activePoke.types);
+      ref.itemSlotEl.innerHTML = buildItemChipHtml(activePoke);
+      ref.itemChipEl = ref.itemSlotEl.querySelector('.item-chip');
+      ref.portraitImg.alt = activePoke.name;
+    }
+
+    if (ref.lastPortraitId !== activePoke.id && portraitDataUrls[activePoke.id]) {
+      ref.portraitImg.src = portraitDataUrls[activePoke.id];
+      ref.lastPortraitId = activePoke.id;
+    }
   }
 
   function renderPartyStrip(sideKey, states) {
@@ -257,12 +446,127 @@ export function createBattleHud(compiled) {
     if (ref.lastPartyKey === key) return;
     ref.lastPartyKey = key;
     ref.partyBallsEl.innerHTML = states
-      .map((st) => `<div class="ball-slot ${st === 'open' ? 'is-open' : st === 'fainted' ? 'is-fainted' : ''}">${makeBallSvg(ref.ballStyle, st)}</div>`)
+      .map(
+        (st) =>
+          `<div class="ball-slot ${st === 'open' ? 'is-open' : st === 'fainted' ? 'is-fainted' : ''}">${makeBallSvg(ref.ballStyle, st)}</div>`
+      )
       .join('');
     ref.partyCountEl.textContent = `${states.filter((s) => s !== 'fainted').length}/${ref.partyTotal}`;
   }
 
-  // 3. Sculpted Slanted Trainer Shout Banners (580px max-width) with Protruding Nameplate & Mini Bust
+  // 3. Dual Left & Right 1-Column Vertical Moveset Rails (V7)
+  const cubeRefs = {};
+  if (compiled.hasDualCubes) {
+    for (const sideKey of ['left', 'right']) {
+      const sideClass = sideKey === 'left' ? 'ally' : 'enemy';
+      const leadPoke = compiled.sides[sideKey].team[0];
+      const dock = document.createElement('div');
+      dock.id = `move-cube-${sideKey}`;
+      dock.className = `move-cube-dock ${sideClass} is-idle`;
+      dock.innerHTML = `
+        <div class="move-cube-shell">
+          <div class="cube-header">
+            <div class="cube-owner"><span class="cube-owner-dot"></span><span class="cube-owner-name">${leadPoke.name.toUpperCase()}</span></div>
+            <div class="cube-status">STANDBY</div>
+          </div>
+          <div class="cube-grid-wrap">
+            <div class="cube-grid">${buildCubeQuadrantsHtml(leadPoke.moves)}</div>
+            <div class="cube-center-diamond"></div>
+            <div class="cube-action-overlay"></div>
+          </div>
+        </div>`;
+      hudRoot.appendChild(dock);
+      cubeRefs[sideKey] = {
+        dock,
+        ownerNameEl: dock.querySelector('.cube-owner-name'),
+        statusEl: dock.querySelector('.cube-status'),
+        gridEl: dock.querySelector('.cube-grid'),
+        overlayEl: dock.querySelector('.cube-action-overlay'),
+        quadEls: Array.from(dock.querySelectorAll('.cube-quad')),
+        lastSlotIdx: 0,
+      };
+    }
+  }
+
+  function updateDualCubes(sec, hiddenByOverlay) {
+    if (!compiled.hasDualCubes) return;
+    const cubeIntro = clamp01((sec - (compiled.intro.hpInSec + 0.25)) / 0.45);
+
+    for (const sideKey of ['left', 'right']) {
+      const ref = cubeRefs[sideKey];
+      if (!ref) continue;
+      if (cubeIntro <= 0.001 || hiddenByOverlay) {
+        ref.dock.style.visibility = 'hidden';
+        ref.dock.style.opacity = '0';
+        continue;
+      }
+
+      const activeSlot = getActiveSlotAt(compiled, sideKey, sec);
+      const p = activeSlot.pokemon;
+
+      if (ref.lastSlotIdx !== activeSlot.slotIdx) {
+        ref.lastSlotIdx = activeSlot.slotIdx;
+        const tagSuffix = p.tag ? ` ${p.tag}` : '';
+        ref.ownerNameEl.textContent = `${p.name.toUpperCase()}${tagSuffix}`;
+        ref.gridEl.innerHTML = buildCubeQuadrantsHtml(p.moves);
+        ref.quadEls = Array.from(ref.gridEl.querySelectorAll('.cube-quad'));
+      }
+
+      const isLeft = sideKey === 'left';
+      const swEase =
+        activeSlot.fromSlotIdx >= 0
+          ? easeOutCubic(clamp01((sec - activeSlot.spawnSec) / 0.38))
+          : easeOutCubic(cubeIntro);
+      const act = getActiveCubeActionAt(compiled, sideKey, sec);
+      const isActive = Boolean(act);
+
+      const idleTuck = isActive ? 0 : (isLeft ? -8 : 8);
+      const slideX = (isLeft ? -1 : 1) * (1 - swEase) * 86 + idleTuck;
+
+      ref.dock.classList.toggle('is-active', isActive);
+      ref.dock.classList.toggle('is-idle', !isActive);
+
+      const baseAlpha = isActive ? 1.0 : 0.6;
+      ref.dock.style.visibility = 'visible';
+      ref.dock.style.opacity = String((swEase * baseAlpha).toFixed(3));
+      ref.dock.style.transform = `translateX(${slideX.toFixed(1)}px) scale(${isActive ? 1.02 : 0.97})`;
+
+      ref.overlayEl.style.visibility = 'hidden';
+      ref.overlayEl.style.opacity = '0';
+      ref.quadEls.forEach((q) => {
+        q.classList.remove('scanning', 'locked', 'dimmed');
+      });
+
+      if (!act) {
+        ref.statusEl.textContent = 'STANDBY';
+      } else if (act.kind === 'switch' || act.kind === 'item') {
+        ref.statusEl.textContent = act.kind === 'switch' ? 'PIVOTING' : 'BAG ITEM';
+        ref.overlayEl.textContent = act.label;
+        ref.overlayEl.style.setProperty('--act-color', act.color || '#38bdf8');
+        ref.overlayEl.style.setProperty('--act-glow', hexToCssRgba(act.color || '#38bdf8', 0.45));
+        ref.overlayEl.style.visibility = 'visible';
+        ref.overlayEl.style.opacity = '1';
+      } else if (act.kind === 'move') {
+        const locked = sec >= act.lockSec;
+        if (locked) {
+          ref.statusEl.textContent = 'LOCKED';
+          ref.quadEls.forEach((q, idx) => {
+            if (idx === act.moveIndex) q.classList.add('locked');
+            else q.classList.add('dimmed');
+          });
+        } else {
+          ref.statusEl.textContent = 'SELECTING';
+          const scanU = clamp01((sec - act.startSec) / Math.max(0.05, act.lockSec - act.startSec));
+          const stepIdx = Math.min(3, Math.floor(scanU * 4));
+          ref.quadEls.forEach((q, idx) => {
+            if (idx === stepIdx) q.classList.add('scanning');
+          });
+        }
+      }
+    }
+  }
+
+  // 4. Sculpted Slanted Trainer Shout Banners (Top-Docked directly under HP Plates in 6v6)
   const shoutRefs = {};
   for (const sideKey of ['left', 'right']) {
     const tr = compiled.sides[sideKey].trainer;
@@ -289,12 +593,12 @@ export function createBattleHud(compiled) {
       el,
       trainerId: tr.id,
       bustImg: el.querySelector('.shout-bust-img'),
-      bustBound: false,
+      lastSrc: '',
       textEl: el.querySelector('.shout-text'),
     };
   }
 
-  // 4. Angled Event Toast (top: 54px, leading SVG icon badge) & Non-Finisher Attack Callout Strip
+  // 5. Angled Event Toast & Non-Finisher Attack Callout Strip
   const actionToast = document.createElement('div');
   actionToast.id = 'action-toast';
   actionToast.dataset.testid = 'action-toast';
@@ -324,7 +628,7 @@ export function createBattleHud(compiled) {
   abilityBar.innerHTML = `<div class="ability-sub"></div><div class="ability-title"></div><div class="ability-effect"></div>`;
   hudRoot.appendChild(abilityBar);
 
-  // 5. Dynamic Damage / Crit / Heal / Sash / Stat Popups
+  // 6. Dynamic Damage / Crit / Heal / Sash / Stat Popups
   const popupEls = compiled.popups.map((pop) => {
     const el = document.createElement('div');
     el.className = 'dmg-pop';
@@ -348,13 +652,14 @@ export function createBattleHud(compiled) {
     return { pop, el };
   });
 
-  // 6. Sculpted Moveset Command Rail (Bottom Center, 1080px wide)
+  // 7. Legacy 1v1 Moveset Command Rail (skipped when Dual 1-Column Rails are active)
   let movesetDock = null;
   let movesetStatus = null;
   let moveCardEls = [];
-  if (compiled.intro.moveset) {
+  if (!compiled.hasDualCubes && compiled.intro.moveset) {
     const ms = compiled.intro.moveset;
-    const ownerPoke = compiled.sides[ms.side || 'left'].pokemon;
+    const sideTeam = compiled.sides[ms.side || 'left'].team;
+    const ownerPoke = sideTeam[ms.slotIdx ?? 0] || sideTeam[0];
     movesetDock = document.createElement('div');
     movesetDock.id = 'moveset-dock';
     movesetDock.dataset.testid = 'moveset-dock';
@@ -362,7 +667,7 @@ export function createBattleHud(compiled) {
       <div class="moveset-header-bar">
         <div class="moveset-title">
           <span class="moveset-dot"></span>
-          <span>${ownerPoke.name.toUpperCase()} • ${ms.headerLabel || 'CANONICAL PLATINUM BUILD'}</span>
+          <span>${ownerPoke.name.toUpperCase()} • ${ms.headerLabel || 'CANONICAL CHAMPION BUILD'}</span>
         </div>
         <div class="moveset-sub" id="moveset-status">${ms.subtitle || 'READY'}</div>
       </div>
@@ -400,7 +705,7 @@ export function createBattleHud(compiled) {
     });
   }
 
-  // 7. Tactical Math Breakdown Card (940px Horizontal Equation Flow Bar)
+  // 8. Tactical Breakdown Card, Victory Splash & Finisher Cut-In refs
   const freezeVignette = document.getElementById('freeze-vignette');
   const freezeCalloutEl = document.getElementById('freeze-callout');
   const freezeTagEl = document.getElementById('freeze-tag');
@@ -410,7 +715,6 @@ export function createBattleHud(compiled) {
   const freezeNoteEl = document.getElementById('freeze-note');
   let lastFreezeKey = '';
 
-  // 8. Full-Width Championship Victory Splash (100vw)
   const winnerBannerEl = document.getElementById('winner-banner');
   const winnerSpriteImg = document.getElementById('winner-sprite-img');
   const winnerSubEl = document.getElementById('winner-sub');
@@ -418,7 +722,6 @@ export function createBattleHud(compiled) {
   const winnerDetailEl = document.getElementById('winner-detail');
   let winnerSpriteBound = false;
 
-  // 9. Finisher-Only Vertical Portrait Cut-In & Screen Flash refs
   const screenFlash = document.getElementById('screen-flash');
   const cutinRefs = {
     overlay: document.getElementById('cutin-overlay'),
@@ -479,7 +782,10 @@ export function createBattleHud(compiled) {
     if (cutinRefs.streaksPk) cutinRefs.streaksPk.style.backgroundPosition = `0px ${Math.round(-u * 880)}px`;
 
     const trId = compiled.sides[active.actor].trainer.id;
-    const pkId = compiled.sides[active.actor].pokemon.id;
+    const team = compiled.sides[active.actor].team;
+    const pkObj = team[active.actorSlotIdx ?? 0] || compiled.sides[active.actor].pokemon;
+    const pkId = pkObj.id;
+
     if (portraitDataUrls[trId] && cutinRefs.trainerImg.src !== portraitDataUrls[trId]) {
       cutinRefs.trainerImg.src = portraitDataUrls[trId];
     }
@@ -503,9 +809,9 @@ export function createBattleHud(compiled) {
     ).toFixed(4)})`;
   }
 
-  function updateMoveCallout(sec, cutinActive) {
+  function updateMoveCallout(sec, hidden) {
     const mc = getActiveMoveCalloutAt(compiled, sec);
-    if (!mc || cutinActive) {
+    if (!mc || hidden) {
       moveCalloutEl.style.visibility = 'hidden';
       moveCalloutEl.style.opacity = '0';
       return;
@@ -539,7 +845,7 @@ export function createBattleHud(compiled) {
       freezeVignette.style.opacity = '0';
       freezeCalloutEl.style.visibility = 'hidden';
       freezeCalloutEl.style.opacity = '0';
-      return;
+      return false;
     }
 
     const dur = Math.max(0.3, fc.endSec - fc.startSec);
@@ -583,6 +889,7 @@ export function createBattleHud(compiled) {
       freezeNoteEl.textContent = fc.note || '';
       freezeNoteEl.style.display = fc.note ? 'block' : 'none';
     }
+    return true;
   }
 
   function updateWinnerBanner(sec, portraitDataUrls) {
@@ -592,12 +899,13 @@ export function createBattleHud(compiled) {
         winnerBannerEl.style.visibility = 'hidden';
         winnerBannerEl.style.opacity = '0';
       }
-      return;
+      return false;
     }
 
     if (!winnerSpriteBound && winnerSpriteImg) {
       const sideKey = wb.side || (compiled.faintInfo.left ? 'right' : 'left');
-      const winPokeId = compiled.sides[sideKey]?.pokemon?.id;
+      const activeWin = getActiveSlotAt(compiled, sideKey, wb.startSec);
+      const winPokeId = wb.pokemonId || activeWin?.pokemon?.id || compiled.sides[sideKey]?.pokemon?.id;
       if (winPokeId && portraitDataUrls[winPokeId]) {
         winnerSpriteImg.src = portraitDataUrls[winPokeId];
         winnerSpriteBound = true;
@@ -619,15 +927,11 @@ export function createBattleHud(compiled) {
     winnerTitleEl.textContent = wb.title || '';
     winnerDetailEl.textContent = wb.detail || '';
     winnerDetailEl.style.display = wb.detail ? 'block' : 'none';
+    return true;
   }
 
-  function updateShout(sideKey, sec, portraitDataUrls) {
+  function updateShout(sideKey, sec, portraitDataUrls, hiddenByOverlay) {
     const ref = shoutRefs[sideKey];
-    if (!ref.bustBound && portraitDataUrls[ref.trainerId]) {
-      ref.bustImg.src = portraitDataUrls[ref.trainerId];
-      ref.bustBound = true;
-    }
-
     const list = compiled.shouts[sideKey];
     let active = null;
     for (const sh of list) {
@@ -636,10 +940,17 @@ export function createBattleHud(compiled) {
         break;
       }
     }
-    if (!active || isCutInActiveAt(compiled, sec) || getActiveFreezeCalloutAt(compiled, sec)) {
+    if (!active || hiddenByOverlay || getActiveFreezeCalloutAt(compiled, sec)) {
       ref.el.style.visibility = 'hidden';
       ref.el.style.opacity = '0';
       return;
+    }
+
+    // Use live animated B2W2 trainer sprite frame when available, falling back to static portrait
+    const liveSrc = portraitDataUrls[`${ref.trainerId}_live`] || portraitDataUrls[ref.trainerId] || '';
+    if (liveSrc && ref.lastSrc !== liveSrc) {
+      ref.bustImg.src = liveSrc;
+      ref.lastSrc = liveSrc;
     }
 
     ref.textEl.textContent = `“${active.text}”`;
@@ -653,46 +964,98 @@ export function createBattleHud(compiled) {
     ref.el.style.transform = `translateX(${slideX.toFixed(1)}px)`;
   }
 
-  function update(sec, camera, trainersBySide, pokemonBySide, portraitDataUrls) {
+  function update(sec, camera, trainersBySide, activePokemonBySide, portraitDataUrls) {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const vsActive = updateVsIntro(sec, portraitDataUrls);
     const cutinActive = isCutInActiveAt(compiled, sec);
+    const suppressHud = vsActive || cutinActive;
 
-    // 1. Flush-Top Championship Crest (top: 0)
-    if (compiled.roundLabel && !cutinActive) {
-      const rIn = clamp01(sec / 0.45);
+    // 1. Flush-Top Championship Crest + Turn Chip
+    if (compiled.roundLabel && !suppressHud) {
+      const crestBaseSec = compiled.vsIntro ? compiled.vsIntro.endSec : 0;
+      const rIn = clamp01((sec - crestBaseSec) / 0.45);
       roundEl.style.visibility = 'visible';
       roundEl.style.opacity = String(rIn.toFixed(3));
+      const curTurn = getTurnAt(compiled, sec);
+      if (curTurn !== lastTurnVal) {
+        lastTurnVal = curTurn;
+        if (curTurn != null) {
+          turnChipEl.textContent = `TURN ${String(curTurn).padStart(2, '0')}`;
+          turnChipEl.classList.add('active');
+        } else {
+          turnChipEl.classList.remove('active');
+        }
+      }
     } else {
       roundEl.style.visibility = 'hidden';
       roundEl.style.opacity = '0';
     }
 
-    // 2. Corner-Docked 440px Metallic HP Plates + Glowing 20x20 Open Pokéball Dock
+    // 1B. Top-Middle Active Turn Ownership Pill + Weather Countdown Pill
+    const turnOwner = !suppressHud ? getActiveTurnSideAt(compiled, sec) : null;
+    if (turnOwner) {
+      if (lastTurnOwnerSide !== turnOwner) {
+        lastTurnOwnerSide = turnOwner;
+        turnOwnerPill.className = `side-${turnOwner}`;
+        turnOwnerPill.innerHTML =
+          turnOwner === 'left'
+            ? `<span class="turn-owner-arrow">◀</span><span>${leftShortName}'S TURN</span>`
+            : `<span>${rightShortName}'S TURN</span><span class="turn-owner-arrow">▶</span>`;
+      }
+      turnOwnerPill.style.display = 'inline-flex';
+      turnOwnerPill.style.visibility = 'visible';
+      turnOwnerPill.style.opacity = '1';
+    } else {
+      turnOwnerPill.style.display = 'none';
+      turnOwnerPill.style.visibility = 'hidden';
+      turnOwnerPill.style.opacity = '0';
+    }
+
+    const activeWeather = getActiveWeatherAt(compiled, sec);
+    if (activeWeather && activeWeather.intensity > 0.02 && !suppressHud) {
+      weatherPillText.textContent = activeWeather.label || activeWeather.type.toUpperCase();
+      weatherPill.style.display = 'inline-flex';
+      weatherPill.style.visibility = 'visible';
+      weatherPill.style.opacity = String(activeWeather.intensity.toFixed(3));
+    } else {
+      weatherPill.style.display = 'none';
+      weatherPill.style.visibility = 'hidden';
+      weatherPill.style.opacity = '0';
+    }
+
+    // 2. Upscaled 520px Corner-Docked HP Plates + Party Dock + Bag Counter
     const hpG = clamp01((sec - compiled.intro.hpInSec) / 0.52);
     const hpEase = easeOutCubic(hpG);
     const tpG = easeOutCubic(clamp01((sec - compiled.intro.typeInSec) / 0.42));
 
-    // Deterministic open Pokéball glow pulse synced to videoSec
     const openPulse = 0.82 + Math.sin(sec * 7) * 0.18;
     const openScale = 1 + Math.sin(sec * 7) * 0.14;
     const lowHpPulse = 0.55 + Math.sin(sec * 8) * 0.45;
 
     for (const sideKey of ['left', 'right']) {
       const ref = plateRefs[sideKey];
-      const p = ref.cfg;
       const isLeft = sideKey === 'left';
+      const activeSlot = getActiveSlotAt(compiled, sideKey, sec);
+      const p = activeSlot.pokemon;
 
-      if (!ref.portraitBound && portraitDataUrls[p.id]) {
-        ref.portraitImg.src = portraitDataUrls[p.id];
-        ref.portraitBound = true;
-      }
+      syncActivePokemonPlate(sideKey, p, portraitDataUrls);
 
       renderPartyStrip(sideKey, evaluatePartyAt(compiled, sideKey, sec));
       ref.partyBarEl.style.setProperty('--ball-pulse', openPulse.toFixed(3));
       ref.partyBarEl.style.setProperty('--ball-halo-scale', openScale.toFixed(3));
 
-      if (cutinActive) {
+      if (ref.bagPillEl && ref.bagCountEl) {
+        const bag = evaluateBagAt(compiled, sideKey, sec);
+        const bKey = `${bag.remaining}/${bag.total}`;
+        if (ref.lastBagKey !== bKey) {
+          ref.lastBagKey = bKey;
+          ref.bagCountEl.textContent = `FULL RESTORE ×${bag.remaining}`;
+          ref.bagPillEl.classList.toggle('empty', bag.remaining <= 0);
+        }
+      }
+
+      if (suppressHud) {
         ref.dockEl.style.opacity = '0';
         ref.dockEl.style.visibility = 'hidden';
         continue;
@@ -700,7 +1063,7 @@ export function createBattleHud(compiled) {
       ref.dockEl.style.visibility = 'visible';
       ref.dockEl.style.opacity = '1';
 
-      const plateH = ref.plateEl.offsetHeight || 116;
+      const plateH = ref.plateEl.offsetHeight || 132;
       const partySlideY = lerp(-(plateH + 6), 0, hpEase);
       ref.partyBarEl.style.transform = `translateY(${partySlideY.toFixed(1)}px)`;
 
@@ -711,11 +1074,12 @@ export function createBattleHud(compiled) {
       }
 
       const hpState = evaluateHpAt(compiled, sideKey, sec);
-      const faint = compiled.faintInfo[sideKey];
+      const faint = getSlotFaintInfo(compiled, sideKey, activeSlot.slotIdx);
       const faintFade = faint ? clamp01((sec - (faint.faintStartSec + 0.15)) / 0.45) : 0;
 
-      const slideInX = (isLeft ? -1 : 1) * (1 - hpEase) * 44;
-      const plateOpacity = Math.min(1, hpG * 1.9) * lerp(1, 0.56, faintFade);
+      const swEase = activeSlot.fromSlotIdx >= 0 ? easeOutCubic(clamp01((sec - activeSlot.spawnSec) / 0.34)) : hpEase;
+      const slideInX = (isLeft ? -1 : 1) * (1 - swEase) * 44;
+      const plateOpacity = Math.min(1, hpG * 1.9, swEase * 1.9) * lerp(1, 0.56, faintFade);
 
       ref.plateEl.style.visibility = 'visible';
       ref.plateEl.style.opacity = String(plateOpacity.toFixed(3));
@@ -731,24 +1095,34 @@ export function createBattleHud(compiled) {
       ref.numsEl.textContent = `${Math.round(hpState.current)} / ${hpState.maxHp}`;
       applyHpColor(ref.fillEl, ratio);
 
-      // Pulsing crimson outer glow on HP bar when HP <= 25% and still standing
       const isLowHp = ratio > 0 && ratio <= 0.25 && faintFade < 0.5;
       ref.trackEl.classList.toggle('low-hp', isLowHp);
       if (isLowHp) {
-        ref.trackEl.style.boxShadow = `inset 0 2px 5px rgba(0,0,0,0.85), 0 0 ${(10 + lowHpPulse * 12).toFixed(1)}px rgba(239,68,68,${(0.45 + lowHpPulse * 0.45).toFixed(2)})`;
+        ref.trackEl.style.boxShadow = `inset 0 2px 6px rgba(0,0,0,0.9), 0 0 ${(10 + lowHpPulse * 12).toFixed(1)}px rgba(239,68,68,${(0.45 + lowHpPulse * 0.45).toFixed(2)})`;
       } else {
-        ref.trackEl.style.boxShadow = 'inset 0 2px 5px rgba(0,0,0,0.85)';
+        ref.trackEl.style.boxShadow = 'inset 0 2px 6px rgba(0,0,0,0.9)';
       }
 
       ref.metaRowEl.style.opacity = String(tpG.toFixed(3));
 
-      // Held Item chip with crisp USED stamp when consumed
+      const status = evaluateStatusAt(compiled, sideKey, activeSlot.slotIdx, sec);
+      const sKey = status || '';
+      if (ref.lastStatusKey !== sKey) {
+        ref.lastStatusKey = sKey;
+        if (status) {
+          ref.statusEl.textContent = status.toUpperCase();
+          ref.statusEl.className = `status-pill active status-${status.toLowerCase()}`;
+        } else {
+          ref.statusEl.textContent = '';
+          ref.statusEl.className = 'status-pill';
+        }
+      }
+
       if (ref.itemChipEl) {
         const consumed = isItemConsumedAt(compiled, sideKey, sec);
         ref.itemChipEl.classList.toggle('consumed', consumed);
       }
 
-      // Dynamic stat stage badges (▲ ATK, ▲ SPE, ▼ ATK)
       const activeStats = evaluateStatsAt(compiled, sideKey, sec);
       const statKey = activeStats.map((s) => `${s.stat}:${s.stage}`).join('|');
       if (ref.lastStatKey !== statKey) {
@@ -771,11 +1145,11 @@ export function createBattleHud(compiled) {
       }
     }
 
-    // 3. Lower-Left & Lower-Right Sculpted Trainer Shout Banners
-    updateShout('left', sec, portraitDataUrls);
-    updateShout('right', sec, portraitDataUrls);
+    // 3. Top-Docked Trainer Shout Banners
+    updateShout('left', sec, portraitDataUrls, suppressHud);
+    updateShout('right', sec, portraitDataUrls, suppressHud);
 
-    // 4. Angled Event Toast (top: 54px, leading icon badge) & Non-Finisher Attack Callout Strip
+    // 4. Angled Event Toast & Non-Finisher Attack Callout Strip
     let activeToast = null;
     for (const ts of compiled.toasts) {
       if (sec >= ts.startSec && sec <= ts.endSec) {
@@ -783,7 +1157,7 @@ export function createBattleHud(compiled) {
         break;
       }
     }
-    if (activeToast && !cutinActive) {
+    if (activeToast && !suppressHud) {
       const tIn = easeOutCubic(clamp01((sec - activeToast.startSec) / 0.22));
       const tOut = 1 - clamp01((sec - (activeToast.endSec - 0.26)) / 0.26);
       const tA = tIn * tOut;
@@ -803,9 +1177,9 @@ export function createBattleHud(compiled) {
       actionToast.style.opacity = '0';
     }
 
-    updateMoveCallout(sec, cutinActive || Boolean(activeToast));
+    updateMoveCallout(sec, suppressHud || Boolean(activeToast));
 
-    // 5. Ability Banner
+    // 5. Left & Mirrored Right Ability Banners
     let activeAb = null;
     for (const ab of compiled.abilityBanners) {
       if (sec >= ab.startSec && sec <= ab.endSec) {
@@ -813,15 +1187,18 @@ export function createBattleHud(compiled) {
         break;
       }
     }
-    if (activeAb && !cutinActive) {
+    if (activeAb && !suppressHud) {
+      const isRightAb = activeAb.side === 'right';
+      const dir = isRightAb ? 1 : -1;
       const iT = easeOutCubic(clamp01((sec - activeAb.startSec) / 0.28));
       const oT = easeInOutCubic(clamp01((sec - (activeAb.endSec - 0.3)) / 0.3));
+      abilityBar.classList.toggle('side-right', isRightAb);
       abilityBar.querySelector('.ability-sub').textContent = activeAb.subtitle || '';
       abilityBar.querySelector('.ability-title').textContent = activeAb.title || '';
       abilityBar.querySelector('.ability-effect').textContent = activeAb.effect || '';
       abilityBar.style.visibility = 'visible';
-      abilityBar.style.opacity = String(Math.min(1, iT * 1.5) * (1 - oT));
-      abilityBar.style.transform = `translateX(${(-110 * (1 - iT) - 110 * oT).toFixed(1)}%)`;
+      abilityBar.style.opacity = String((Math.min(1, iT * 1.5) * (1 - oT)).toFixed(3));
+      abilityBar.style.transform = `translateX(${(dir * 110 * (1 - iT) + dir * 110 * oT).toFixed(1)}%)`;
     } else {
       abilityBar.style.visibility = 'hidden';
       abilityBar.style.opacity = '0';
@@ -831,13 +1208,13 @@ export function createBattleHud(compiled) {
     for (const { pop, el } of popupEls) {
       const e = sec - pop.triggerSec;
       const life = pop.crit ? 1.65 : pop.kind === 'sash' ? 1.6 : 1.45;
-      if (e < 0 || e > life || cutinActive) {
+      if (e < 0 || e > life || suppressHud) {
         el.style.visibility = 'hidden';
         el.style.opacity = '0';
         continue;
       }
-      const pk = compiled.sides[pop.side].pokemon;
-      const yAnchor = pop.kind === 'buff' || pop.kind === 'debuff' ? 2.65 : pop.kind === 'sash' ? 2.55 : 2.38;
+      const pk = getActiveSlotAt(compiled, pop.side, sec)?.pokemon || compiled.sides[pop.side].pokemon;
+      const yAnchor = pop.kind === 'buff' || pop.kind === 'debuff' ? 2.85 : pop.kind === 'sash' ? 2.7 : 2.52;
       projVec.set(pk.x, yAnchor, pk.z).project(camera);
       const sx = (projVec.x * 0.5 + 0.5) * w;
       const sy = (-projVec.y * 0.5 + 0.5) * h;
@@ -850,7 +1227,7 @@ export function createBattleHud(compiled) {
       const sh = pop.crit && e < 0.32 ? Math.sin(e * 85) * 6 * (1 - e / 0.32) : 0;
 
       el.style.visibility = 'visible';
-      el.style.opacity = String(Math.min(1, iT * 2.5) * (1 - oT));
+      el.style.opacity = String((Math.min(1, iT * 2.5) * (1 - oT)).toFixed(3));
       el.style.transform = `translate(${(sx - bw / 2 + sh).toFixed(1)}px, ${(sy - bh / 2 - rise).toFixed(1)}px) scale(${lerp(
         pop.crit ? 0.35 : 0.6,
         1,
@@ -858,10 +1235,11 @@ export function createBattleHud(compiled) {
       ).toFixed(4)})`;
     }
 
-    // 7. Finisher Cut-In, Tactical Breakdown Card, Full-Width Victory Splash, and Screen Flash
+    // 7. Finisher Cut-In, Tactical Breakdown Card, Full-Width Victory Splash, and 1-Column Rails
     updateCutIn(sec, portraitDataUrls);
-    updateFreezeCallout(sec);
-    updateWinnerBanner(sec, portraitDataUrls);
+    const freezeActive = updateFreezeCallout(sec);
+    const winnerActive = updateWinnerBanner(sec, portraitDataUrls);
+    updateDualCubes(sec, suppressHud || freezeActive || winnerActive);
 
     let fo = 0;
     for (const fl of compiled.flashes) {
@@ -871,13 +1249,13 @@ export function createBattleHud(compiled) {
     }
     screenFlash.style.opacity = String(fo);
 
-    // 8. Sculpted Moveset Command Rail (1080px wide, high-contrast lock-on)
+    // 8. Legacy 1v1 Moveset Command Rail
     if (movesetDock && compiled.intro.moveset) {
       const ms = compiled.intro.moveset;
       const stepSec = Number(ms.stepSec ?? 0.28);
       const dIn = clamp01((sec - ms.inSec) / 0.36);
       const dOut = clamp01((sec - ms.outSec) / 0.34);
-      if (dIn <= 0.001 || dOut >= 0.999 || cutinActive) {
+      if (dIn <= 0.001 || dOut >= 0.999 || suppressHud) {
         movesetDock.style.visibility = 'hidden';
         movesetDock.style.opacity = '0';
       } else {
@@ -893,9 +1271,7 @@ export function createBattleHud(compiled) {
           const si = Math.min(4, Math.floor((sec - ms.scanStartSec) / Math.max(0.05, stepSec)));
           aIdx = ord[si];
           locked = si === 4;
-          if (locked) {
-            lockElapsed = Math.max(0, sec - (ms.scanStartSec + 4 * stepSec));
-          }
+          if (locked) lockElapsed = Math.max(0, sec - (ms.scanStartSec + 4 * stepSec));
         }
 
         const lockT = locked ? easeOutCubic(clamp01(lockElapsed / 0.22)) : 0;
@@ -906,7 +1282,7 @@ export function createBattleHud(compiled) {
           ? `LOCKED: ${ms.moves[aIdx].name.toUpperCase()}`
           : aIdx >= 0
             ? 'SCANNING...'
-            : ms.subtitle || 'PLATINUM BUILD';
+            : ms.subtitle || 'CHAMPION BUILD';
         movesetStatus.classList.toggle('locked', locked);
 
         moveCardEls.forEach((card, i) => {
@@ -922,13 +1298,7 @@ export function createBattleHud(compiled) {
           const baseAlpha = Math.min(1, cr * 1.8);
           const finalAlpha = isDimmed ? baseAlpha * lerp(1, 0.45, lockT) : baseAlpha;
           const liftY = act ? (locked ? lerp(-4, -8, lockT) : -4) : 0;
-          const cardScale = act
-            ? locked
-              ? lerp(1.02, 1.05, lockT)
-              : 1.02
-            : isDimmed
-              ? lerp(1, 0.96, lockT)
-              : 1;
+          const cardScale = act ? (locked ? lerp(1.02, 1.05, lockT) : 1.02) : isDimmed ? lerp(1, 0.96, lockT) : 1;
 
           card.style.opacity = String(finalAlpha.toFixed(3));
           card.style.transform = `translateY(${((1 - Math.min(1, ce)) * 16 + liftY).toFixed(1)}px) scale(${(

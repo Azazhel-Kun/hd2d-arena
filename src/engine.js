@@ -1,21 +1,31 @@
 import * as THREE from 'three';
 import { clamp01, lerp, easeInOutCubic, easeOutCubic, easeOutBack, hexToInt } from './math.js';
-import { compileBattle, getPhaseLabelAt, getActiveFreezeCalloutAt, evaluateEnvTimeAt } from './timeline.js';
+import {
+  compileBattle,
+  getPhaseLabelAt,
+  getActiveFreezeCalloutAt,
+  evaluateEnvTimeAt,
+  getActiveSlotAt,
+  getSlotVisibilityAt,
+  getActiveWeatherAt,
+  getTrainerActionWindowAt,
+} from './timeline.js';
 import { buildChampionChamber, createTiltShiftComposer } from './environment.js';
-import { loadSpriteSources, advanceSprite, createBillboardFactory, createTeamRing } from './sprites.js';
+import { loadSpriteSources, advanceSprite, createBillboardFactory } from './sprites.js';
 import { createVfxSystem } from './vfx.js';
 import { createBattleHud } from './hud.js';
 import { createBattleAudioEngine } from '../audioEngine.js';
 
 const DEFAULT_BATTLE_PATH = 'battles/qf4_garchomp_vs_haxorus.json';
 const KNOWN_BATTLES = [
-  { path: 'battles/qf1_dragonite_vs_milotic.json', label: 'QF1: Dragonite vs. Milotic' },
-  { path: 'battles/qf2_metagross_vs_gardevoir.json', label: 'QF2: Metagross vs. Gardevoir' },
-  { path: 'battles/qf3_charizard_vs_volcarona.json', label: 'QF3: Charizard vs. Volcarona' },
-  { path: 'battles/qf4_garchomp_vs_haxorus.json', label: 'QF4: Garchomp vs. Haxorus' },
-  { path: 'battles/sf1_milotic_vs_metagross.json', label: 'SF1: Milotic vs. Metagross' },
-  { path: 'battles/sf2_garchomp_vs_charizard.json', label: 'SF2: Garchomp vs. Charizard' },
-  { path: 'battles/final_garchomp_vs_milotic.json', label: 'FINAL: Garchomp vs. Milotic' },
+  { path: 'battles/ep1_qf1_lance_vs_wallace_6v6.json', label: 'EP1 (6v6): Lance vs. Wallace' },
+  { path: 'battles/qf1_dragonite_vs_milotic.json', label: 'QF1 (1v1): Dragonite vs. Milotic' },
+  { path: 'battles/qf2_metagross_vs_gardevoir.json', label: 'QF2 (1v1): Metagross vs. Gardevoir' },
+  { path: 'battles/qf3_charizard_vs_volcarona.json', label: 'QF3 (1v1): Charizard vs. Volcarona' },
+  { path: 'battles/qf4_garchomp_vs_haxorus.json', label: 'QF4 (1v1): Garchomp vs. Haxorus' },
+  { path: 'battles/sf1_milotic_vs_metagross.json', label: 'SF1 (1v1): Milotic vs. Metagross' },
+  { path: 'battles/sf2_garchomp_vs_charizard.json', label: 'SF2 (1v1): Garchomp vs. Charizard' },
+  { path: 'battles/final_garchomp_vs_milotic.json', label: 'FINAL (1v1): Garchomp vs. Milotic' },
 ];
 
 function getRequestedBattlePath() {
@@ -27,6 +37,80 @@ function getRequestedBattlePath() {
   return DEFAULT_BATTLE_PATH;
 }
 
+/**
+ * Measures the opaque pixel bounding box of a sprite texture so animated GIFs
+ * with extra transparent margins match the idle PNG's exact height, aspect ratio,
+ * and ground foot-line with zero size jump.
+ */
+function measureOpaqueBounds(imgOrCanvas) {
+  if (!imgOrCanvas) return null;
+  const w = imgOrCanvas.naturalWidth || imgOrCanvas.width || 0;
+  const h = imgOrCanvas.naturalHeight || imgOrCanvas.height || 0;
+  if (w <= 0 || h <= 0) return null;
+
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(imgOrCanvas, 0, 0, w, h);
+  let data;
+  try {
+    data = ctx.getImageData(0, 0, w, h).data;
+  } catch {
+    return null;
+  }
+
+  let minX = w;
+  let maxX = -1;
+  let minY = h;
+  let maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 16) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxY < minY || maxX < minX) return null;
+  return {
+    w,
+    h,
+    heightFrac: (maxY - minY + 1) / h,
+    padBottomFrac: (h - 1 - maxY) / h,
+  };
+}
+
+function createRecallBeam(scene) {
+  const group = new THREE.Group();
+  group.visible = false;
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xf43f5e,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.72, 1, 12, 1, true), mat);
+  group.add(beam);
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: 0xfecdd3,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.28, 1, 10, 1, true), coreMat);
+  group.add(core);
+  const light = new THREE.PointLight(0xf43f5e, 0, 12, 1.6);
+  scene.add(light);
+  scene.add(group);
+  return { group, beam, core, mat, coreMat, light };
+}
+
 async function boot() {
   const battlePath = getRequestedBattlePath();
   const resp = await fetch(`./${battlePath}`);
@@ -35,9 +119,8 @@ async function boot() {
   }
   const rawBattle = await resp.json();
   const compiled = compileBattle(rawBattle);
-  document.title = `HD-2D Sinnoh Arena — ${compiled.title}`;
+  document.title = `HD-2D Arena — ${compiled.title}`;
 
-  // Setup battle selector dropdown in #hud
   const battleSelect = document.getElementById('battleSelect');
   if (battleSelect) {
     battleSelect.innerHTML = '';
@@ -62,7 +145,7 @@ async function boot() {
 
   // --- Three.js Scene, Renderer & Two-Pass TiltShift Composer ---
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(18, window.innerWidth / window.innerHeight, 0.1, 180);
+  const camera = new THREE.PerspectiveCamera(24, window.innerWidth / window.innerHeight, 0.1, 180);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -76,26 +159,68 @@ async function boot() {
   const post = createTiltShiftComposer(renderer, scene, camera, compiled.camera);
   const billboards = [];
   const addBillboard = createBillboardFactory(scene, billboards);
-  const chamber = buildChampionChamber(scene, addBillboard);
+  const chamber = buildChampionChamber(scene, addBillboard, compiled.arena);
   const vfx = createVfxSystem(scene, billboards, addBillboard);
   const hud = createBattleHud(compiled);
 
   const trainersBySide = {};
-  const pokemonBySide = {};
-  const teamRings = {};
+  const pokemonTeams = { left: [], right: [] };
+  const recallBeams = { left: createRecallBeam(scene), right: createRecallBeam(scene) };
   const portraitDataUrls = {};
   const sidePositions = {};
 
-  // --- Load Trainers & Pokémon Sprites via ImageDecoder ---
+  // --- Load Trainers (Static Idle Sprite + Pixel-Matched B2W2 Animated Action GIF) ---
   await Promise.all(
     ['left', 'right'].map(async (sideKey) => {
       const tr = compiled.sides[sideKey].trainer;
-      const anim = await loadSpriteSources(tr.sources, Boolean(tr.flipX), tr.name, sideKey === 'left' ? '#38bdf8' : '#f59e0b');
+      const accentHex = sideKey === 'left' ? '#38bdf8' : '#f59e0b';
+      const anim = await loadSpriteSources(tr.sources, Boolean(tr.flipX), tr.name, accentHex);
+
+      let actionAnim = null;
+      let actionScaleX = 1;
+      let actionScaleY = 1;
+      let actionOffsetY = 0;
+
+      if (Array.isArray(tr.actionSources) && tr.actionSources.length > 0) {
+        try {
+          const loadedAct = await loadSpriteSources(tr.actionSources, Boolean(tr.flipX), tr.name, accentHex);
+          if (loadedAct && loadedAct.frames && loadedAct.frames.length > 1) {
+            actionAnim = loadedAct;
+            advanceSprite(actionAnim, 0);
+
+            const idleBounds = measureOpaqueBounds(anim.tex?.image);
+            const actBounds = measureOpaqueBounds(actionAnim.tex?.image);
+            if (idleBounds && actBounds && actBounds.heightFrac > 0.1) {
+              const rawSy = idleBounds.heightFrac / actBounds.heightFrac;
+              actionScaleY = Math.max(0.6, Math.min(1.85, rawSy));
+              actionScaleX = actionScaleY * (actionAnim.aspect / Math.max(0.1, anim.aspect));
+              const idleFootY = tr.height * idleBounds.padBottomFrac;
+              const actFootY = tr.height * (0.5 - 0.5 * actionScaleY + actionScaleY * actBounds.padBottomFrac);
+              actionOffsetY = idleFootY - actFootY;
+            } else {
+              actionScaleX = actionAnim.aspect / Math.max(0.1, anim.aspect);
+            }
+          }
+        } catch (err) {
+          console.warn(`Optional animated sprite not found for ${tr.name}; using static sprite.`, err);
+        }
+      }
+
       portraitDataUrls[tr.id] = anim.portraitUrl;
+      portraitDataUrls[`${tr.id}_live`] = anim.portraitUrl;
+
       const width = tr.height * anim.aspect;
       const { pivot, mesh, mat } = addBillboard(anim.tex, tr.x, tr.y ?? 0.03, tr.z, width, tr.height, 0.14);
+      const baseMeshY = mesh.position.y;
       trainersBySide[sideKey] = {
         ...anim,
+        actionAnim,
+        actionScaleX,
+        actionScaleY,
+        actionOffsetY,
+        baseMeshY,
+        usingActionTex: false,
+        lastLiveFrameIdx: -1,
         side: sideKey,
         id: tr.id,
         height: tr.height,
@@ -115,72 +240,186 @@ async function boot() {
     })
   );
 
+  // --- Load All Pokémon in Both Teams (No floor circles) ---
   await Promise.all(
-    ['left', 'right'].map(async (sideKey, idx) => {
-      const p = compiled.sides[sideKey].pokemon;
-      const anim = await loadSpriteSources(p.sources, Boolean(p.flipX), p.name, p.ringColor || '#38bdf8');
-      portraitDataUrls[p.id] = anim.portraitUrl;
-      const width = p.height * anim.aspect;
-      const flashColor = hexToInt(p.flashColor, sideKey === 'left' ? 0x7dd3fc : 0xfde047);
-      const { pivot, mesh, mat } = addBillboard(anim.tex, p.x, 0.03, p.z, width, p.height, 0.16, {
-        emissiveColor: flashColor,
-        castShadow: false,
-      });
-      pivot.visible = false;
+    ['left', 'right'].map(async (sideKey, sideIdx) => {
+      const team = compiled.sides[sideKey].team;
+      const lead = team[0];
+      sidePositions[sideKey] = new THREE.Vector3(lead.x, 0.03, lead.z);
 
-      const timing = p.throw || { windupSec: 0.35, releaseSec: 0.55, landSec: 1.08, spawnSec: 1.22 };
-      pokemonBySide[sideKey] = {
-        ...anim,
-        side: sideKey,
-        id: p.id,
-        pivot,
-        mesh,
-        mat,
-        baseX: p.x,
-        baseY: 0.03,
-        baseZ: p.z,
-        flashColor,
-        spawnSec: timing.spawnSec,
-        animOffsetMs: p.animOffsetMs || 0,
-      };
-      sidePositions[sideKey] = new THREE.Vector3(p.x, 0.03, p.z);
-
-      teamRings[sideKey] = createTeamRing(
-        scene,
-        p.x,
-        p.z,
-        p.ringRadius || 1.35,
-        hexToInt(p.ringColor, sideKey === 'left' ? 0x38bdf8 : 0xf59e0b),
-        (p.animOffsetMs || 0) * 0.01,
-        timing.spawnSec
+      const loadedTeam = await Promise.all(
+        team.map(async (p, slotIdx) => {
+          const anim = await loadSpriteSources(p.sources, Boolean(p.flipX), p.name, p.ringColor || '#38bdf8');
+          portraitDataUrls[p.id] = anim.portraitUrl;
+          const width = p.height * anim.aspect;
+          const flashColor = hexToInt(p.flashColor, sideKey === 'left' ? 0x7dd3fc : 0xfde047);
+          const { pivot, mesh, mat } = addBillboard(anim.tex, p.x, 0.03, p.z, width, p.height, 0.16, {
+            emissiveColor: flashColor,
+            castShadow: false,
+          });
+          pivot.visible = false;
+          return {
+            ...anim,
+            side: sideKey,
+            slotIdx,
+            id: p.id,
+            pivot,
+            mesh,
+            mat,
+            baseX: p.x,
+            baseY: 0.03,
+            baseZ: p.z,
+            flashColor,
+            spawnSec: p.throw?.spawnSec ?? 1.22,
+            animOffsetMs: p.animOffsetMs || 0,
+          };
+        })
       );
+      pokemonTeams[sideKey] = loadedTeam;
 
       const tr = trainersBySide[sideKey];
-      if (tr) {
+      if (tr && lead.throw) {
         const launchOrigin = new THREE.Vector3(
           tr.startX + tr.handOffset.x,
           tr.baseY + tr.handOffset.y,
           tr.startZ + tr.handOffset.z
         );
-        vfx.createPokeballEvent(p, launchOrigin, tr.throwDir, timing, idx * 77);
+        vfx.createPokeballEvent(lead, launchOrigin, tr.throwDir, lead.throw, sideIdx * 77);
       }
     })
   );
 
-  const lookTarget = new THREE.Vector3(0, 1.35, -0.3);
+  // Register Pokéball throw events for all mid-battle switches
+  compiled.switchEvents.forEach((sw, idx) => {
+    const tr = trainersBySide[sw.side];
+    const pokeCfg = compiled.sides[sw.side].team[sw.slotIdx];
+    if (!tr || !pokeCfg) return;
+    const tx = tr.moveTo ? tr.moveTo.x : tr.startX;
+    const tz = tr.moveTo ? tr.moveTo.z : tr.startZ;
+    const launchOrigin = new THREE.Vector3(tx + tr.handOffset.x, tr.baseY + tr.handOffset.y, tz + tr.handOffset.z);
+    vfx.createPokeballEvent(
+      pokeCfg,
+      launchOrigin,
+      tr.throwDir,
+      { windupSec: sw.windupSec, releaseSec: sw.releaseSec, landSec: sw.landSec, spawnSec: sw.spawnSec },
+      300 + idx * 53
+    );
+  });
 
-  function computePokemonPose(sideKey, sec, sp) {
+  const lookTarget = new THREE.Vector3(0, 1.45, -0.3);
+
+  function getTrainerCurrentPos(sideKey, sweepEase) {
+    const tr = trainersBySide[sideKey];
+    const bx = tr.moveTo ? lerp(tr.startX, tr.moveTo.x, sweepEase) : tr.startX;
+    const bz = tr.moveTo ? lerp(tr.startZ, tr.moveTo.z, sweepEase) : tr.startZ;
+    return { x: bx, y: tr.baseY, z: bz };
+  }
+
+  // =========================================================================
+  // V8 DYNAMIC PBR CAMERA DIRECTOR (Extra Headroom for Taller Gyarados/Dragonite)
+  // =========================================================================
+  function getPresetCameraState(preset, cueU, sweepEase) {
+    const pL = sidePositions.left;
+    const pR = sidePositions.right;
+    const trL = getTrainerCurrentPos('left', sweepEase);
+    const trR = getTrainerCurrentPos('right', sweepEase);
+
+    switch (preset) {
+      case 'wide_center':
+        return {
+          pos: new THREE.Vector3(lerp(-0.6, 0.6, cueU), 9.2, lerp(15.8, 15.0, cueU)),
+          look: new THREE.Vector3(0, 1.4, -0.35),
+          fov: 35,
+        };
+      case 'trainer_left':
+        return {
+          pos: new THREE.Vector3(lerp(-2.7, -3.3, cueU), 3.75, lerp(11.5, 10.8, cueU)),
+          look: new THREE.Vector3(lerp(trL.x + 1.95, trL.x + 1.8, cueU), 1.8, -0.35),
+          fov: 34,
+        };
+      case 'trainer_right':
+        return {
+          pos: new THREE.Vector3(lerp(2.7, 3.3, cueU), 3.75, lerp(11.5, 10.8, cueU)),
+          look: new THREE.Vector3(lerp(trR.x - 1.95, trR.x - 1.8, cueU), 1.8, -0.35),
+          fov: 34,
+        };
+      case 'ots_left':
+        return {
+          pos: new THREE.Vector3(lerp(-7.8, -7.2, cueU), lerp(3.25, 3.5, cueU), lerp(6.4, 5.8, cueU)),
+          look: new THREE.Vector3(lerp(1.5, 2.05, cueU), 1.68, pR.z - 0.15),
+          fov: 36,
+        };
+      case 'ots_right':
+        return {
+          pos: new THREE.Vector3(lerp(7.8, 7.2, cueU), lerp(3.25, 3.5, cueU), lerp(6.4, 5.8, cueU)),
+          look: new THREE.Vector3(lerp(-1.5, -2.05, cueU), 1.68, pL.z - 0.15),
+          fov: 36,
+        };
+      case 'closeup_left':
+		return {
+			pos: new THREE.Vector3(lerp(-1.0, -1.4, cueU), 3.15, lerp(11.6, 10.9, cueU)),
+			look: new THREE.Vector3(pL.x + 0.2, 1.82, pL.z - 0.1),
+			fov: 31,
+		};
+	  case 'closeup_right':
+		return {
+			pos: new THREE.Vector3(lerp(1.0, 1.4, cueU), 3.15, lerp(11.6, 10.9, cueU)),
+			look: new THREE.Vector3(pR.x - 0.2, 1.82, pR.z - 0.1),
+			fov: 31,
+		};
+      case 'weather_tilt':
+        return {
+			pos: new THREE.Vector3(lerp(-1.1, 1.1, cueU), lerp(3.0, 3.6, cueU), lerp(15.2, 14.4, cueU)),
+			look: new THREE.Vector3(0, lerp(1.4, 2.95, easeInOutCubic(cueU)), -1.6),
+			fov: 39,
+        };
+	  case 'low_clash':
+		return {
+			pos: new THREE.Vector3(lerp(-1.4, 1.4, cueU), 2.5, lerp(14.4, 13.6, cueU)),
+			look: new THREE.Vector3(0, 1.6, 0.15),
+			fov: 35,
+		};
+      case 'victory_orbit': {
+        const ang = lerp(-0.38, 0.46, easeInOutCubic(cueU));
+        const d = lerp(15.8, 14.2, cueU);
+        const pitch = 0.43;
+        const hz = Math.cos(pitch) * d;
+        return {
+          pos: new THREE.Vector3(Math.sin(ang) * hz, 1.45 + Math.sin(pitch) * d, -0.2 + Math.cos(ang) * hz),
+          look: new THREE.Vector3(0, 1.45, -0.2),
+          fov: 35,
+        };
+      }
+      default:
+        return null;
+    }
+  }
+
+  function computePokemonPose(sideKey, slotIdx, sec, sp, spawnSec, faint) {
     let sm = 1;
     let ox = 0;
     let oy = 0;
     let tz = 0;
     let emH = sp.flashColor;
-    let emP = Math.pow(1 - clamp01((sec - sp.spawnSec) / 0.48), 2) * 3;
+    let emP = Math.pow(1 - clamp01((sec - spawnSec) / 0.48), 2) * 3;
     const dirToEnemy = sideKey === 'left' ? 1 : -1;
+
+    if (faint) {
+      if (sec >= faint.faintStartSec && sec < faint.faintDoneSec) {
+        const f = clamp01((sec - faint.faintStartSec) / Math.max(0.05, faint.faintDoneSec - faint.faintStartSec));
+        oy -= easeInOutCubic(f) * 2.3;
+        tz += -dirToEnemy * f * 0.45;
+        sm *= 1 - f * 0.65;
+        emH = 0xef4444;
+        emP = Math.sin(f * Math.PI) * 2.4;
+      }
+    }
 
     for (const ev of compiled.events) {
       if (ev.type === 'item_proc') {
-        if ((ev.side || ev.target) === sideKey && sec >= ev.fxStart && sec <= ev.fxEnd) {
+        const tgtSide = ev.side || ev.target;
+        const activeAtEv = getActiveSlotAt(compiled, tgtSide, ev.fxStart ?? ev.startSec ?? 0);
+        if (tgtSide === sideKey && activeAtEv.slotIdx === slotIdx && sec >= ev.fxStart && sec <= ev.fxEnd) {
           const u = clamp01((sec - ev.fxStart) / Math.max(0.05, ev.fxEnd - ev.fxStart));
           emH = hexToInt(ev.color, ev.variant === 'sash' ? 0xfacc15 : 0x4ade80);
           emP = Math.max(emP, Math.sin(u * Math.PI) * (1.1 + Math.sin(sec * 22) * 0.35));
@@ -192,8 +431,7 @@ async function boot() {
       const actor = ev.actor || 'left';
       const target = ev.target || (actor === 'left' ? 'right' : 'left');
 
-      // Attacker animation
-      if (actor === sideKey) {
+      if (actor === sideKey && (ev.actorSlotIdx ?? 0) === slotIdx) {
         if (ev.vfx === 'ground_slam') {
           const jS = ev.jumpSec ?? ev.slamSec - 0.32;
           const sS = ev.slamSec ?? jS + 0.32;
@@ -223,6 +461,29 @@ async function boot() {
             tz += -dirToEnemy * lerp(0.24, 0, ret);
             emH = hexToInt(ev.color, 0x6366f1);
             emP = Math.max(emP, (1 - ret) * 1.6);
+          }
+        } else if (ev.vfx === 'thunder_bolt') {
+          const cS = ev.chargeSec ?? ev.startSec;
+          const eS = ev.endSec ?? cS + 1.2;
+          if (sec >= cS && sec < eS) {
+            const u = clamp01((sec - cS) / Math.max(0.1, eS - cS));
+            const env = Math.sin(u * Math.PI);
+            oy += env * 0.32;
+            tz += dirToEnemy * 0.08 * env;
+            emH = hexToInt(ev.color, 0xfacc15);
+            emP = Math.max(emP, env * 1.35);
+          }
+        } else if (ev.vfx === 'waterfall_drop' || ev.vfx === 'water_spout') {
+          const cS = ev.chargeSec ?? ev.startSec;
+          const eS = ev.endSec ?? cS + 1.2;
+          if (sec >= cS && sec < eS) {
+            const u = clamp01((sec - cS) / Math.max(0.1, eS - cS));
+            const env = Math.sin(u * Math.PI);
+            oy += env * 0.28;
+            ox += dirToEnemy * 0.3 * env;
+            tz += -dirToEnemy * 0.08 * env;
+            emH = hexToInt(ev.color, 0x38bdf8);
+            emP = Math.max(emP, env * 1.25);
           }
         } else if (ev.vfx === 'beam' || ev.vfx === 'projectile_burst') {
           const cS = ev.chargeSec ?? ev.fireSec ?? ev.startSec;
@@ -264,14 +525,12 @@ async function boot() {
         }
       }
 
-      // Target hit reactions & mid-move procs
-      if (target === sideKey && Array.isArray(ev.hits)) {
+      if (target === sideKey && (ev.targetSlotIdx ?? 0) === slotIdx && Array.isArray(ev.hits)) {
         for (const h of ev.hits) {
+          if (h.immune) continue;
           const hitSec = h.hitSec;
           if (h.ko) {
-            const faintStart = h.faintStartSec ?? hitSec + 1.0;
-            const faintDone = h.faintDoneSec ?? faintStart + 0.72;
-            // Stay planted in place taking damage for 1.0s before fainting!
+            const faintStart = h.faintStartSec ?? hitSec + 0.95;
             if (sec >= hitSec && sec < faintStart) {
               const el = sec - hitSec;
               const d = 1 - clamp01(el / Math.max(0.1, faintStart - hitSec));
@@ -279,13 +538,6 @@ async function boot() {
               tz += Math.sin(el * 38) * 0.08 * d;
               emH = 0xef4444;
               emP = Math.max(emP, (0.35 + d * 2.4) * (Math.sin(el * 44) > -0.25 ? 1 : 0.25));
-            } else if (sec >= faintStart && sec < faintDone) {
-              const f = clamp01((sec - faintStart) / Math.max(0.05, faintDone - faintStart));
-              oy -= easeInOutCubic(f) * 2.3;
-              tz += -dirToEnemy * f * 0.45;
-              sm *= 1 - f * 0.65;
-              emH = 0xef4444;
-              emP = Math.sin(f * Math.PI) * 2.4;
             }
           } else if (sec >= hitSec && sec < hitSec + 0.85) {
             const el = sec - hitSec;
@@ -312,11 +564,7 @@ async function boot() {
     return { sm, ox, oy, tz, emH, emP };
   }
 
-  function setProgress(rawT) {
-    const t = clamp01(rawT);
-    const sec = t * compiled.durationSec;
-
-    // Camera sweep (exact V9.3 framing & 16:9 / 9:16 responsive branch)
+  function renderAtSec(sec) {
     const sweepT = clamp01(
       (sec - compiled.camera.sweepStartSec) / Math.max(0.01, compiled.camera.sweepEndSec - compiled.camera.sweepStartSec)
     );
@@ -326,18 +574,70 @@ async function boot() {
     );
     const isP = camera.aspect < 1;
 
-    const fov = lerp(isP ? 30 : 18, isP ? 47 : 36, e);
-    const dist = lerp(isP ? 36.5 : 22.5, isP ? 22 : 16.5, e) + Math.sin(postT * Math.PI) * 0.55;
-    const orb = lerp(0, 0.52, e) + Math.sin(postT * Math.PI * 1.5) * 0.05;
-    const pitch = lerp(0.055, 0.58, e) - Math.sin(postT * Math.PI) * 0.015;
+    // 1. Zoomed-Out Standoff (both Champions fully visible) -> 3D Wide Crane Sweep
+    const startFov = isP ? 36 : 24;
+    const startDist = isP ? 39.5 : 27.0;
+    const wideDist = compiled.hasDualCubes ? 17.4 : 16.5;
+    const wideOrb = compiled.hasDualCubes ? 0.44 : 0.52;
+
+    let fov = lerp(startFov, isP ? 47 : 36, e);
+    const dist = lerp(startDist, isP ? 22 : wideDist, e) + Math.sin(postT * Math.PI * 3) * 0.4;
+    const orb = lerp(0, wideOrb, e) + Math.sin(postT * Math.PI * 2.5) * 0.05;
+    const pitch = lerp(0.085, 0.56, e) - Math.sin(postT * Math.PI * 2) * 0.014;
 
     let dShift = 0;
-    if (compiled.intro.moveset) {
+    if (!compiled.hasDualCubes && compiled.intro.moveset) {
       const ms = compiled.intro.moveset;
       dShift =
         (easeOutCubic(clamp01((sec - ms.inSec) / 0.5)) - easeInOutCubic(clamp01((sec - ms.outSec) / 0.45))) * -0.42;
     }
 
+    const baseLook = new THREE.Vector3(lookTarget.x, lookTarget.y + dShift, lookTarget.z);
+    const hz = Math.cos(pitch) * dist;
+    const basePos = new THREE.Vector3(
+      baseLook.x + Math.sin(orb) * hz,
+      baseLook.y + Math.sin(pitch) * dist,
+      baseLook.z + Math.cos(orb) * hz
+    );
+
+    // 2. Dynamic PBR Multi-Angle Camera Cues
+    let finalPos = basePos;
+    let finalLook = baseLook;
+    let activeCamPreset = null;
+
+    if (sec >= compiled.camera.sweepEndSec && compiled.cameraCues.length > 0 && !isP) {
+      for (let ci = 0; ci < compiled.cameraCues.length; ci++) {
+        const cue = compiled.cameraCues[ci];
+        if (sec >= cue.startSec && sec <= cue.endSec) {
+          const dur = Math.max(0.1, cue.endSec - cue.startSec);
+          const cueU = clamp01((sec - cue.startSec) / dur);
+          const st = getPresetCameraState(cue.preset, cueU, e);
+          if (st) {
+            activeCamPreset = cue.preset;
+            const nextCue = compiled.cameraCues[ci + 1];
+            const prevCue = compiled.cameraCues[ci - 1];
+            const hasAdjacentPrev = prevCue && Math.abs(cue.startSec - prevCue.endSec) < 0.15;
+            const hasAdjacentNext = nextCue && Math.abs(nextCue.startSec - cue.endSec) < 0.15;
+
+            if (cue.cut) {
+              finalPos = st.pos;
+              finalLook = st.look;
+              fov = st.fov;
+            } else {
+              const tIn = hasAdjacentPrev ? 1 : easeInOutCubic(clamp01((sec - cue.startSec) / (cue.transitionSec ?? 0.42)));
+              const tOut = hasAdjacentNext ? 1 : easeInOutCubic(clamp01((cue.endSec - sec) / (cue.outSec ?? 0.42)));
+              const w = Math.min(tIn, tOut);
+              finalPos = basePos.clone().lerp(st.pos, w);
+              finalLook = baseLook.clone().lerp(st.look, w);
+              fov = lerp(fov, st.fov, w);
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    // 3. Deterministic Camera Shakes
     let shX = 0;
     let shY = 0;
     for (const sk of compiled.shakes) {
@@ -349,27 +649,31 @@ async function boot() {
       }
     }
 
-    const tgt = new THREE.Vector3(lookTarget.x + shX * 0.45, lookTarget.y + dShift + shY * 0.45, lookTarget.z);
-    const hz = Math.cos(pitch) * dist;
+    const tgt = new THREE.Vector3(finalLook.x + shX * 0.45, finalLook.y + shY * 0.45, finalLook.z);
     camera.fov = fov;
-    camera.position.set(tgt.x + Math.sin(orb) * hz + shX, tgt.y + Math.sin(pitch) * dist + shY, tgt.z + Math.cos(orb) * hz);
+    camera.position.set(finalPos.x + shX, finalPos.y + shY, finalPos.z);
     camera.lookAt(tgt);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    // During freeze_callout, slow down sprite animation cadence cleanly to emphasize the tactical freeze
     const activeFreeze = getActiveFreezeCalloutAt(compiled, sec);
     const spriteTime = activeFreeze ? activeFreeze.startSec + (sec - activeFreeze.startSec) * 0.25 : sec;
 
-    // Trainers
+    // 4. Trainers (Pixel-matched B2W2 Animated GIF on callouts/switches/throws; static stance when idle)
     for (const sideKey of ['left', 'right']) {
       const tr = trainersBySide[sideKey];
       if (!tr) continue;
       let sx = 0;
       let tz = 0;
       let hy = 0;
-      const tw = compiled.sides[sideKey].pokemon.throw;
-      if (tw) {
+
+      const allThrows = [];
+      if (compiled.sides[sideKey].team[0].throw) allThrows.push(compiled.sides[sideKey].team[0].throw);
+      for (const sw of compiled.switchEvents) {
+        if (sw.side === sideKey) allThrows.push({ windupSec: sw.windupSec, releaseSec: sw.releaseSec });
+      }
+
+      for (const tw of allThrows) {
         if (sec >= tw.windupSec && sec < tw.releaseSec) {
           const w = easeInOutCubic(clamp01((sec - tw.windupSec) / Math.max(0.01, tw.releaseSec - tw.windupSec)));
           sx += -tr.throwDir * 0.34 * w;
@@ -385,6 +689,7 @@ async function boot() {
           tz += lerp(-tr.throwDir * 0.18, 0, r);
         }
       }
+
       for (const sh of compiled.shouts[sideKey]) {
         if (sec >= sh.startSec && sec < sh.startSec + 0.42) {
           const p = Math.sin(clamp01((sec - sh.startSec) / 0.42) * Math.PI);
@@ -393,6 +698,7 @@ async function boot() {
           hy += p * 0.1;
         }
       }
+
       const bx = tr.moveTo ? lerp(tr.startX, tr.moveTo.x, e) : tr.startX;
       const bz = tr.moveTo ? lerp(tr.startZ, tr.moveTo.z, e) : tr.startZ;
       const wy =
@@ -401,79 +707,139 @@ async function boot() {
           : 0;
       tr.pivot.position.set(bx + sx, tr.baseY + hy + wy, bz);
       tr.mesh.rotation.z = tz;
-      if (advanceSprite(tr, spriteTime)) {
-        const b = Math.sin(spriteTime * 4.4 + tr.animOffsetMs) * 0.032;
-        tr.mesh.scale.set(1 - b * 0.5, 1 + b, 1);
-      }
-    }
 
-    // Pokéball throws
-    vfx.updatePokeballEvents(sec);
+      const actWin = getTrainerActionWindowAt(compiled, sideKey, sec);
+      if (tr.actionAnim && actWin) {
+        if (!tr.usingActionTex) {
+          tr.mat.map = tr.actionAnim.tex;
+          tr.mat.needsUpdate = true;
+          tr.usingActionTex = true;
+        }
+        const localT = Math.max(0, sec - actWin.startSec);
+        advanceSprite(tr.actionAnim, localT);
+        tr.mesh.scale.set(tr.actionScaleX, tr.actionScaleY, 1);
+        tr.mesh.position.y = tr.baseMeshY + tr.actionOffsetY;
 
-    // Pokémon sprites + team rings
-    for (const sideKey of ['left', 'right']) {
-      const sp = pokemonBySide[sideKey];
-      const r = teamRings[sideKey];
-      if (!sp) continue;
-      const faint = compiled.faintInfo[sideKey];
-      const se = sec - sp.spawnSec;
-      const gone = se < 0 || (faint && sec >= faint.faintDoneSec);
-
-      if (gone) {
-        sp.pivot.visible = sp.mesh.castShadow = false;
-        if (r) r.group.visible = false;
-        continue;
-      }
-
-      sp.pivot.visible = sp.mesh.castShadow = true;
-      const popT = clamp01(se / 0.42);
-      const stretch = Math.sin(popT * Math.PI) * 0.18;
-      const pose = computePokemonPose(sideKey, sec, sp);
-      const sm = lerp(0.12, 1, easeOutBack(popT)) * pose.sm;
-
-      sp.pivot.position.set(sp.baseX + pose.ox, sp.baseY + pose.oy, sp.baseZ);
-      sp.mesh.rotation.z = pose.tz;
-      sp.mat.emissive.setHex(pose.emH);
-      sp.mat.emissiveIntensity = pose.emP;
-      const b = advanceSprite(sp, spriteTime) ? Math.sin(spriteTime * 4.4 + sp.animOffsetMs) * 0.032 : 0;
-      sp.mesh.scale.set(sm * (1 - stretch * 0.45) * (1 - b * 0.5), sm * (1 + stretch) * (1 + b), 1);
-
-      if (r) {
-        if (se < 0.04) {
-          r.group.visible = false;
-        } else {
-          r.group.visible = true;
-          const rIn = easeOutCubic(clamp01((se - 0.04) / 0.45));
-          const pu = 1 + Math.sin(sec * 3.8 + r.phase) * 0.035;
-          r.group.scale.setScalar(lerp(0.15, 1, rIn));
-          r.ring.scale.set(pu, pu, 1);
-          r.ringMat.opacity = rIn * (0.3 + Math.sin(sec * 3.8 + r.phase) * 0.08);
-          r.fillMat.opacity = rIn * 0.08;
+        if (tr.actionAnim.tex?.image instanceof HTMLCanvasElement) {
+          const fIdx = tr.actionAnim.lastIdx ?? Math.floor(localT * 12);
+          if (tr.lastLiveFrameIdx !== fIdx) {
+            tr.lastLiveFrameIdx = fIdx;
+            portraitDataUrls[`${tr.id}_live`] = tr.actionAnim.tex.image.toDataURL();
+          }
+        }
+      } else {
+        if (tr.usingActionTex) {
+          tr.mat.map = tr.tex;
+          tr.mat.needsUpdate = true;
+          tr.usingActionTex = false;
+          tr.lastLiveFrameIdx = -1;
+          tr.mesh.position.y = tr.baseMeshY;
+          portraitDataUrls[`${tr.id}_live`] = tr.portraitUrl;
+        }
+        if (advanceSprite(tr, spriteTime)) {
+          const b = Math.sin(spriteTime * 4.4 + tr.animOffsetMs) * 0.032;
+          tr.mesh.scale.set(1 - b * 0.5, 1 + b, 1);
         }
       }
     }
 
-    // Move & Item VFX archetypes
+    // 5. Pokéball Throws
+    vfx.updatePokeballEvents(sec);
+
+    // 6. All Team Pokémon Sprites + Recall Beams
+    const activePokemonBySide = {};
+    for (const sideKey of ['left', 'right']) {
+      const teamSprites = pokemonTeams[sideKey];
+      const rb = recallBeams[sideKey];
+      const tr = trainersBySide[sideKey];
+
+      rb.group.visible = false;
+      rb.light.intensity = 0;
+
+      for (let slotIdx = 0; slotIdx < teamSprites.length; slotIdx++) {
+        const sp = teamSprites[slotIdx];
+        const vis = getSlotVisibilityAt(compiled, sideKey, slotIdx, sec);
+        if (!vis.visible) {
+          sp.pivot.visible = sp.mesh.castShadow = false;
+          continue;
+        }
+
+        activePokemonBySide[sideKey] = sp;
+        sp.pivot.visible = sp.mesh.castShadow = true;
+        const se = sec - vis.spawnSec;
+        const popT = clamp01(se / 0.42);
+        const stretch = Math.sin(popT * Math.PI) * 0.18;
+        const pose = computePokemonPose(sideKey, slotIdx, sec, sp, vis.spawnSec, vis.faint);
+
+        let sm = lerp(0.12, 1, easeOutBack(popT)) * pose.sm;
+        let emH = pose.emH;
+        let emP = pose.emP;
+
+        if (vis.recallProgress > 0) {
+          const rp = vis.recallProgress;
+          sm *= Math.max(0.02, 1 - easeInOutCubic(rp));
+          emH = 0xf43f5e;
+          emP = 1.6 + rp * 2.4;
+
+          const startP = new THREE.Vector3(sp.baseX, 1.35, sp.baseZ);
+          const endP = new THREE.Vector3(
+            tr.pivot.position.x + tr.handOffset.x,
+            tr.pivot.position.y + tr.handOffset.y,
+            tr.pivot.position.z + tr.handOffset.z
+          );
+          const vec = new THREE.Vector3().subVectors(endP, startP);
+          const distR = Math.max(0.1, vec.length());
+          const dirR = vec.clone().normalize();
+          const midR = startP.clone().addScaledVector(dirR, distR * 0.5);
+
+          rb.group.visible = true;
+          rb.group.position.copy(midR);
+          rb.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirR);
+          const env = Math.sin(rp * Math.PI);
+          rb.beam.scale.set(0.75 + env * 0.4, distR, 0.75 + env * 0.4);
+          rb.core.scale.set(0.65 + env * 0.35, distR, 0.65 + env * 0.35);
+          rb.mat.opacity = env * 0.72;
+          rb.coreMat.opacity = env * 0.95;
+          rb.light.position.copy(startP);
+          rb.light.intensity = env * 12;
+        }
+
+        sp.pivot.position.set(sp.baseX + pose.ox, sp.baseY + pose.oy, sp.baseZ);
+        sp.mesh.rotation.z = pose.tz;
+        sp.mat.emissive.setHex(emH);
+        sp.mat.emissiveIntensity = emP;
+        const b = advanceSprite(sp, spriteTime) ? Math.sin(spriteTime * 4.4 + sp.animOffsetMs) * 0.032 : 0;
+        sp.mesh.scale.set(sm * (1 - stretch * 0.45) * (1 - b * 0.5), sm * (1 + stretch) * (1 + b), 1);
+      }
+    }
+
+    // 7. Move & Item VFX + Y-Billboards + Weather Environment Update
     vfx.updateMoveVfx(sec, compiled, sidePositions);
 
-    // Orient Y-billboards toward camera + update flames/dust
     for (const b of billboards) {
       b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
     }
-    chamber.update(evaluateEnvTimeAt(compiled, sec));
 
-    const blur = compiled.camera.tiltShiftBlurPx * (window.innerHeight / 1080) * lerp(0.55, 1.0, e);
+    const activeWeather = getActiveWeatherAt(compiled, sec);
+    chamber.update(evaluateEnvTimeAt(compiled, sec), activeWeather);
+
+    const blurScale = activeCamPreset && activeCamPreset !== 'wide_center' && activeCamPreset !== 'victory_orbit' ? 0.52 : 1.0;
+    const blur = compiled.camera.tiltShiftBlurPx * (window.innerHeight / 1080) * lerp(0.5, 1.0, e) * blurScale;
     post.setBlur(blur);
     post.composer.render();
 
-    // Update HTML/CSS Platinum HUD
-    hud.update(sec, camera, trainersBySide, pokemonBySide, portraitDataUrls);
+    // 8. HTML/CSS V8 Broadcast HUD
+    hud.update(sec, camera, trainersBySide, activePokemonBySide, portraitDataUrls);
 
     const lbl = document.getElementById('phaseLabel');
     if (lbl) lbl.textContent = getPhaseLabelAt(compiled, sec);
   }
 
-  // --- Wire Interactive Playback & Audio Sync ---
+  function setProgress(rawT) {
+    renderAtSec(clamp01(rawT) * compiled.durationSec);
+  }
+
+  // --- Interactive Playback & Audio Sync ---
   const scrubber = document.getElementById('scrubber');
   const playBtn = document.getElementById('playBtn');
   const muteBtn = document.getElementById('muteBtn');
@@ -488,6 +854,7 @@ async function boot() {
   window.__battleMeta = {
     id: compiled.id,
     title: compiled.title,
+    arena: compiled.arena,
     durationSec: compiled.durationSec,
     battlePath,
     sfxCount: compiled.sfxCues.length,
@@ -568,12 +935,17 @@ async function boot() {
     setProgress(parseFloat(scrubber.value));
   });
 
-  // Initial deterministic frame & Playwright export hook
+  // Deterministic render hooks for Playwright (full clip OR Act slice)
   setProgress(0);
   window.__renderFrame = (frameIndex, totalFrames = Math.round(compiled.durationSec * 60)) => {
     const hudBar = document.getElementById('hud');
     if (hudBar) hudBar.style.display = 'none';
     setProgress(frameIndex / Math.max(1, totalFrames - 1));
+  };
+  window.__renderFrameSec = (sec) => {
+    const hudBar = document.getElementById('hud');
+    if (hudBar) hudBar.style.display = 'none';
+    renderAtSec(Math.max(0, Math.min(compiled.durationSec, sec)));
   };
 
   battleAudio.prefetch();

@@ -26,8 +26,13 @@ const BATTLE_REL = path.relative(ROOT_DIR, BATTLE_FULL).split(path.sep).join('/'
 
 const ASPECT = args.aspect || '16:9';
 const FPS = Number(args.fps || 60);
-const DURATION = Number(args.duration || compiledBattle.durationSec || 25);
-const TOTAL_FRAMES = Math.round(FPS * DURATION);
+const FULL_DURATION = Number(args.duration || compiledBattle.durationSec || 25);
+const START_SEC = Math.max(0, Number(args.start || 0));
+const END_SEC = Math.min(FULL_DURATION, Number(args.end || FULL_DURATION));
+const CLIP_DURATION = Math.max(0.1, Number((END_SEC - START_SEC).toFixed(3)));
+const TOTAL_FRAMES = Math.round(FPS * CLIP_DURATION);
+const IS_SLICE = START_SEC > 0.001 || END_SEC < FULL_DURATION - 0.001;
+
 const OUT_FILE = path.resolve(args.out || `output/${compiledBattle.id}.mp4`);
 const NO_BGM = args['no-bgm'] === 'true';
 const BGM_VOLUME = Number(args['bgm-vol'] || 0.34);
@@ -56,45 +61,69 @@ const MIME = {
 };
 
 // =========================================================================
-// EXACT FILENAME MAPPING TO LOCAL sfx PACK
+// EXACT FILENAME MAPPING TO LOCAL SFX PACK (1v1 + 6v6 Episode 1 Cries)
 // =========================================================================
 const SFX_FILE_MAP = {
-  ball_throw:    ['Battle throw.wav', 'ball_throw.mp3', 'ball_throw.wav'],
-  ball_bounce:   ['Battle ball drop.wav'],
-  ball_open:     ['Battle recall.wav', 'Battle jump to ball.wav'],
-  cry_garchomp:  ['cry_garchomp.ogg', 'cry_garchomp.wav'],
-  cry_empoleon:  ['cry_empoleon.ogg', 'cry_empoleon.wav'],
-  cry_staraptor: ['cry_staraptor.ogg', 'cry_staraptor.wav', 'cry_staravia.ogg'],
-  cry_haxorus:   ['cry_haxorus.ogg', 'cry_haxorus.wav'],
-  cry_milotic:   ['cry_milotic.ogg', 'cry_milotic.wav'],
-  cry_dragonite: ['cry_dragonite.ogg', 'cry_dragonite.wav'],
-  cry_metagross: ['cry_metagross.ogg', 'cry_metagross.wav'],
-  cry_gardevoir: ['cry_gardevoir.ogg', 'cry_gardevoir.wav'],
-  cry_charizard: ['cry_charizard.ogg', 'cry_charizard.wav'],
-  cry_volcarona: ['cry_volcarona.ogg', 'cry_volcarona.wav'],
-  ui_cursor:     ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
-  ui_confirm:    ['GUI sel decision.wav', 'se_gui_choose.wav'],
-  cutin:         ['se_gui_battle_swoosh.wav', 'Cut.wav'],
-  dragon_rush:   ['se_gui_battle_swoosh.wav', 'Rock Smash.wav'],
-  rock_smash:    ['Rock Smash.wav'],
-  ice_beam:      ['ice_beam.wav', 'ice_beam.mp3', 'ice_beam.ogg'],
-  hit_normal:    ['Battle damage nor.wav'],
-  hit_super:     ['Battle damage super.wav'],
-  hit_crit:      ['Cut.wav', 'Battle damage nor.wav'],
-  faint:         ['Pkmn faint.wav'],
-  potion:        ['Pkmn healing.wav'],
-  stat_up:       ['Pkmn exp full.wav', 'se_gui_battle_ready.wav'],
-  sash_proc:     ['se_gui_battle_ready.wav', 'Item get.wav'],
-  intimidate:    ['se_gui_battle_ready.wav', 'Battle damage weak.wav'],
-  stat_drop:     ['Battle damage weak.wav', 'GUI sel cancel.wav'],
-  victory_chime: ['Evolution success.wav', 'Item get.wav'],
-  low_hp:        ['low_hp.wav', 'low_hp.mp3', 'low_hp.ogg'],
+  ball_throw:     ['Battle throw.wav', 'ball_throw.mp3', 'ball_throw.wav'],
+  ball_bounce:    ['Battle ball drop.wav'],
+  ball_open:      ['Battle recall.wav', 'Battle jump to ball.wav'],
+  cry_garchomp:   ['cry_garchomp.ogg', 'cry_garchomp.wav'],
+  cry_empoleon:   ['cry_empoleon.ogg', 'cry_empoleon.wav'],
+  cry_staraptor:  ['cry_staraptor.ogg', 'cry_staraptor.wav', 'cry_staravia.ogg'],
+  cry_haxorus:    ['cry_haxorus.ogg', 'cry_haxorus.wav'],
+  cry_milotic:    ['cry_milotic.ogg', 'cry_milotic.wav'],
+  cry_dragonite:  ['cry_dragonite.ogg', 'cry_dragonite.wav'],
+  cry_metagross:  ['cry_metagross.ogg', 'cry_metagross.wav'],
+  cry_gardevoir:  ['cry_gardevoir.ogg', 'cry_gardevoir.wav'],
+  cry_charizard:  ['cry_charizard.ogg', 'cry_charizard.wav'],
+  cry_volcarona:  ['cry_volcarona.ogg', 'cry_volcarona.wav'],
+  cry_gyarados:   ['cry_gyarados.ogg', 'cry_gyarados.wav'],
+  cry_aerodactyl: ['cry_aerodactyl.ogg', 'cry_aerodactyl.wav'],
+  cry_wailord:    ['cry_wailord.ogg', 'cry_wailord.wav'],
+  cry_tentacruel: ['cry_tentacruel.ogg', 'cry_tentacruel.wav'],
+  cry_ludicolo:   ['cry_ludicolo.ogg', 'cry_ludicolo.wav'],
+  cry_whiscash:   ['cry_whiscash.ogg', 'cry_whiscash.wav'],
+  ui_cursor:      ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
+  ui_confirm:     ['GUI sel decision.wav', 'se_gui_choose.wav'],
+  cutin:          ['se_gui_battle_swoosh.wav', 'Cut.wav'],
+  dragon_rush:    ['se_gui_battle_swoosh.wav', 'Rock Smash.wav'],
+  rock_smash:     ['Rock Smash.wav'],
+  ice_beam:       ['ice_beam.wav', 'ice_beam.mp3', 'ice_beam.ogg'],
+  thunder:        ['thunder.wav', 'thunder.ogg', 'thunder.mp3'],
+  hit_normal:     ['Battle damage nor.wav'],
+  hit_super:      ['Battle damage super.wav'],
+  hit_crit:       ['Cut.wav', 'Battle damage nor.wav'],
+  faint:          ['Pkmn faint.wav'],
+  potion:         ['Pkmn healing.wav'],
+  stat_up:        ['Pkmn exp full.wav', 'se_gui_battle_ready.wav'],
+  sash_proc:      ['se_gui_battle_ready.wav', 'Item get.wav'],
+  intimidate:     ['se_gui_battle_ready.wav', 'Battle damage weak.wav'],
+  stat_drop:      ['Battle damage weak.wav', 'GUI sel cancel.wav'],
+  victory_chime:  ['Evolution success.wav', 'Item get.wav'],
+  low_hp:         ['low_hp.wav', 'low_hp.mp3', 'low_hp.ogg'],
 };
 
-// Automatically derived 1:1 from the battle JSON via src/timeline.js!
-const SFX_CUES = compiledBattle.sfxCues;
-const CUTIN_DUCK_WINDOWS = compiledBattle.cutinDuckWindows;
-const RUMBLE_TIMES = compiledBattle.rumbleTimes;
+// Slice timeline cues cleanly into [START_SEC, END_SEC]
+const SFX_CUES = compiledBattle.sfxCues
+  .filter((c) => c.t >= START_SEC - 0.001 && c.t < END_SEC)
+  .map((c) => ({ ...c, t: Math.max(0, Number((c.t - START_SEC).toFixed(3))) }));
+
+const CUTIN_DUCK_WINDOWS = compiledBattle.cutinDuckWindows
+  .map(([s, e]) => [Math.max(0, s - START_SEC), Math.min(CLIP_DURATION, e - START_SEC)])
+  .filter(([s, e]) => e > s);
+
+const RUMBLE_TIMES = compiledBattle.rumbleTimes
+  .filter((t) => t >= START_SEC && t < END_SEC)
+  .map((t) => t - START_SEC);
+
+const WEATHER_WINDOWS = (compiledBattle.weatherTimeline || [])
+  .map((w) => ({
+    type: w.type,
+    start: Math.max(0, w.startSec - START_SEC),
+    end: Math.min(CLIP_DURATION, w.endSec - START_SEC),
+    onsetInClip: w.startSec >= START_SEC && w.startSec < END_SEC,
+  }))
+  .filter((w) => w.end > w.start);
 
 function findExternalBgm() {
   if (NO_BGM) return null;
@@ -134,9 +163,9 @@ function buildDuckExpr(baseVol, windows) {
 }
 
 // =========================================================================
-// SUB-RUMBLE + FALLBACK BED (Layers seismic bass on slams & fills missing cues)
+// SUB-RUMBLE + AMBIENT RAIN BED + FALLBACK SYNTH CUES
 // =========================================================================
-function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes) {
+function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes, weatherWindows) {
   const SR = 48000;
   const totalSamples = Math.ceil(durationSec * SR);
   const L = new Float32Array(totalSamples);
@@ -187,8 +216,35 @@ function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes) {
     }
   };
 
+  // Ambient stereo rain patter during active Rain Dance weather windows
+  for (const w of weatherWindows) {
+    if (w.type !== 'rain') continue;
+    const i0 = Math.floor(w.start * SR);
+    const i1 = Math.min(totalSamples, Math.floor(w.end * SR));
+    const fadeN = Math.floor(0.75 * SR);
+    let lpL = 0;
+    let lpR = 0;
+    let hpL = 0;
+    let hpR = 0;
+    for (let i = i0; i < i1; i++) {
+      const envIn = Math.min(1, (i - i0) / Math.max(1, fadeN));
+      const envOut = Math.min(1, (i1 - i) / Math.max(1, fadeN));
+      const env = Math.min(envIn, envOut);
+      lpL += 0.28 * (rand() * 2 - 1 - lpL);
+      lpR += 0.28 * (rand() * 2 - 1 - lpR);
+      hpL += 0.025 * (lpL - hpL);
+      hpR += 0.025 * (lpR - hpR);
+      L[i] += (lpL - hpL) * 0.075 * env;
+      R[i] += (lpR - hpR) * 0.075 * env;
+    }
+    if (w.onsetInClip) {
+      addNoise(w.start, 1.35, 0.22, 0, 0.055, 0.08, 0.9);
+      addTone(w.start + 0.05, 0.9, 82, 34, 0.2, 'sine', 0, 0.06, 0.65);
+    }
+  }
+
   for (const slamT of rumbleTimes) {
-    if (slamT < durationSec) {
+    if (slamT >= 0 && slamT < durationSec) {
       addTone(slamT, 0.72, 95, 26, 0.42, 'sine', 0, 0.004, 0.52);
       addNoise(slamT, 1.05, 0.3, 0, 0.07, 0.01, 0.55);
     }
@@ -201,6 +257,12 @@ function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes) {
       addTone(c.t, 1.25, 1980, 1580, 0.14, 'triangle', 0, 0.02, 0.28);
       addNoise(c.t, 1.25, 0.24, 0, 0.68, 0.02, 0.28);
       [1318.5, 1760, 2093, 2637].forEach((f, idx) => addTone(c.t + 0.25 + idx * 0.022, 0.42, f, f * 0.96, 0.12, 'triangle', 0.4, 0.003, 0.32));
+    } else if (c.slot === 'thunder') {
+      addNoise(c.t, 0.95, 0.36, c.pan || 0, 0.48, 0.004, 0.55);
+      addTone(c.t, 0.55, 140, 32, 0.36, 'saw', c.pan || 0, 0.005, 0.4);
+      for (let k = 0; k < 6; k++) {
+        addTone(c.t + k * 0.06, 0.09, 1800 + k * 210, 620, 0.12, 'square', (k % 2 ? 0.35 : -0.35), 0.002, 0.05);
+      }
     } else if (c.slot === 'low_hp') {
       for (let k = 0; k < 2; k++) {
         addTone(c.t + k * 0.4, 0.1, 1046.5, 1046.5, 0.11, 'square', c.pan, 0.003, 0.015);
@@ -266,7 +328,7 @@ async function main() {
   const missingSlots = new Set();
 
   for (const cue of SFX_CUES) {
-    if (cue.t >= DURATION) continue;
+    if (cue.t >= CLIP_DURATION) continue;
     const file = findGameSfxFile(cue.slot);
     if (file) {
       realCues.push({ ...cue, file });
@@ -278,7 +340,9 @@ async function main() {
   }
 
   console.log(`--- Tournament Battle Render Plan: ${compiledBattle.title} ---`);
-  console.log(`Battle JSON: ${BATTLE_REL} (${DURATION}s @ ${FPS}fps, ${SFX_CUES.length} cues, ${CUTIN_DUCK_WINDOWS.length} cut-in duck windows)`);
+  console.log(
+    `Battle JSON: ${BATTLE_REL} | Arena: ${compiledBattle.arena} | Window: ${START_SEC}s -> ${END_SEC}s (${CLIP_DURATION}s @ ${FPS}fps, ${SFX_CUES.length} cues, ${WEATHER_WINDOWS.length} weather windows)`
+  );
   console.log(`BGM: ${externalBgm ? path.relative(ROOT_DIR, externalBgm) : 'None found'}`);
   console.log(`Real Game SFX (${foundMap.size} slots): ${[...foundMap.entries()].map(([k, v]) => `${k}=${v}`).join(', ')}`);
   if (missingSlots.size > 0) console.log(`Synth Accent Slots (${missingSlots.size}): ${[...missingSlots].join(', ')}`);
@@ -288,8 +352,9 @@ async function main() {
     return;
   }
 
-  const tempWav = path.resolve(path.dirname(OUT_FILE), `_${compiledBattle.id}_bed.wav`);
-  generateAccentBedWav(tempWav, DURATION, missingCues, RUMBLE_TIMES);
+  const sliceTag = IS_SLICE ? `_${Math.round(START_SEC)}_${Math.round(END_SEC)}` : '';
+  const tempWav = path.resolve(path.dirname(OUT_FILE), `_${compiledBattle.id}${sliceTag}_bed.wav`);
+  generateAccentBedWav(tempWav, CLIP_DURATION, missingCues, RUMBLE_TIMES, WEATHER_WINDOWS);
 
   const { server, url } = await startStaticServer(ROOT_DIR);
   const targetUrl = `${url}?battle=${encodeURIComponent(BATTLE_REL)}`;
@@ -301,12 +366,17 @@ async function main() {
   let nextIdx = 2;
 
   if (externalBgm) {
-    const fadeStart = Math.max(0, DURATION - 1.5).toFixed(2);
     ffmpegArgs.push('-stream_loop', '-1', '-i', externalBgm);
     const bgmIdx = nextIdx++;
     const duckExpr = buildDuckExpr(BGM_VOLUME, CUTIN_DUCK_WINDOWS);
+    const fadeIn = START_SEC <= 0.01 ? ',afade=t=in:st=0:d=0.25' : '';
+    const fadeOut =
+      END_SEC >= FULL_DURATION - 0.1
+        ? `,afade=t=out:st=${Math.max(0, CLIP_DURATION - 1.5).toFixed(2)}:d=1.5`
+        : '';
+
     filterParts.push(
-      `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${DURATION},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame,afade=t=in:st=0:d=0.25,afade=t=out:st=${fadeStart}:d=1.5[bgm]`
+      `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=start=${START_SEC}:end=${END_SEC},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame${fadeIn}${fadeOut}[bgm]`
     );
     mixInputs.push('[bgm]');
   }
@@ -335,7 +405,11 @@ async function main() {
     ffmpegArgs.push('-filter_complex', filterParts.join(';'), '-map', '0:v:0', '-map', '[aout]');
   }
 
-  ffmpegArgs.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', OUT_FILE);
+  ffmpegArgs.push(
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
+    OUT_FILE
+  );
 
   const ffmpeg = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
   let ffmpegLog = '';
@@ -357,17 +431,25 @@ async function main() {
     page.on('console', (msg) => { if (msg.type() === 'error') console.error(`[browser] ${msg.text()}`); });
 
     await page.goto(targetUrl, { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => typeof window.__renderFrame === 'function', { timeout: 30000 });
+    await page.waitForFunction(() => typeof window.__renderFrame === 'function', { timeout: 45000 });
 
     const startTime = Date.now();
     for (let i = 0; i < TOTAL_FRAMES; i++) {
+      const targetSec = START_SEC + i / FPS;
       await page.evaluate(
-        ([f, tot]) => new Promise((r) => { window.__renderFrame(f, tot); requestAnimationFrame(() => r()); }),
-        [i, TOTAL_FRAMES]
+        ([sec, f, tot]) =>
+          new Promise((r) => {
+            if (typeof window.__renderFrameSec === 'function') window.__renderFrameSec(sec);
+            else window.__renderFrame(f, tot);
+            requestAnimationFrame(() => r());
+          }),
+        [targetSec, i, TOTAL_FRAMES]
       );
       await writeFrame(ffmpeg.stdin, await page.screenshot({ type: 'png' }));
       if ((i + 1) % 30 === 0 || i === TOTAL_FRAMES - 1) {
-        process.stdout.write(`\rProgress: ${i + 1}/${TOTAL_FRAMES} (${(((i + 1) / TOTAL_FRAMES) * 100).toFixed(0)}%) - ${((Date.now() - startTime) / 1000).toFixed(1)}s`);
+        process.stdout.write(
+          `\rProgress: ${i + 1}/${TOTAL_FRAMES} (${(((i + 1) / TOTAL_FRAMES) * 100).toFixed(0)}%) - ${((Date.now() - startTime) / 1000).toFixed(1)}s`
+        );
       }
     }
 

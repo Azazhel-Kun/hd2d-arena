@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Champion Ace Tournament — HD-2D Broadcast Bracket</title>
+  <style>
+    :root {
+      --bg-deep: #050914;
+      --plate-top: #141f38;
+      --plate-bot: #090f1f;
+      --gold: #facc15;
+      --gold-soft: #fde047;
+      --cyan: #38bdf8;
+      --crimson: #ef4444;
+      --slate-border: #334155;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #02040a;
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    #viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 48%, #132243 0%, #0a1226 48%, #040712 100%);
+      transform-origin: center center;
+    }
+
+    /* Subtle tactical grid + vignette */
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, transparent 52%, rgba(2, 5, 14, 0.72) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Architectural Sinnoh diamond watermark */
+    .watermark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 680px;
+      height: 680px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      border: 2px solid rgba(56, 189, 248, 0.07);
+      box-shadow: inset 0 0 80px rgba(250, 204, 21, 0.03);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .watermark::after {
+      content: "";
+      position: absolute;
+      inset: 42px;
+      border: 1px solid rgba(250, 204, 21, 0.08);
+    }
+
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    #camera-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 5;
+      transform-origin: 960px 510px;
+    }
+
+    /* Flush Top Championship Crest (matches V3 Battle HUD) */
+    .top-crest {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 820px;
+      height: 62px;
+      background: linear-gradient(180deg, #1b2847 0%, #0b1224 100%);
+      clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .top-crest::before {
+      content: "";
+      position: absolute;
+      inset: 0 4px 2px 4px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+      pointer-events: none;
+    }
+
+    .crest-tag {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: #0b1120;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      padding: 4px 12px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .crest-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #f8fafc;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .crest-sub {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--cyan);
+    }
+
+    /* Round Column Labels */
+    .round-label {
+      position: absolute;
+      top: 112px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2.6px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 5px 14px;
+      background: rgba(11, 18, 36, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    /* SVG Connector Layer */
+    #wires-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .wire-base {
+      fill: none;
+      stroke: rgba(100, 116, 139, 0.34);
+      stroke-width: 4;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .wire-lit {
+      fill: none;
+      stroke: #facc15;
+      stroke-width: 5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+    }
+
+    .wire-spark {
+      fill: #ffffff;
+      filter: drop-shadow(0 0 10px #facc15) drop-shadow(0 0 4px #ffffff);
+      opacity: 0;
+    }
+
+    /* Match Label Pills between pairs */
+    .match-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: #cbd5e1;
+      background: #0b1326;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 3px 10px;
+      z-index: 12;
+      white-space: nowrap;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+    .match-pill.next {
+      color: #0b1120;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+      border-color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+    }
+
+    /* Fighter Bracket Slot Card */
+    .slot {
+      position: absolute;
+      z-index: 10;
+      will-change: transform, opacity;
+    }
+
+    .slot-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bot) 100%);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      padding: 2px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .slot-border {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(203, 213, 225, 0.55), rgba(51, 65, 85, 0.4) 55%, rgba(250, 204, 21, 0.3));
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      pointer-events: none;
+    }
+
+    .slot-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, #16233f 0%, #0a1020 65%, #070b16 100%);
+      clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 14px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .slot-inner::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    }
+
+    .type-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--type-color, #38bdf8);
+      box-shadow: 0 0 10px var(--type-color, #38bdf8);
+    }
+
+    .slot.right-aligned .slot-inner {
+      flex-direction: row-reverse;
+      padding: 0 14px 0 12px;
+      text-align: right;
+    }
+    .slot.right-aligned .type-bar {
+      left: auto;
+      right: 0;
+    }
+
+    .seed-badge {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      width: 26px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    }
+
+    .sprite-box {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.65) 72%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .sprite-box img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+    }
+
+    .slot-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .trainer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .slot.right-aligned .trainer-row {
+      justify-content: flex-end;
+    }
+
+    .poke-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      line-height: 1.05;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .slot.right-aligned .sub-row {
+      justify-content: flex-end;
+    }
+
+    .hp-chip {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+    .hp-chip.low {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .hp-chip.crit {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    /* Empty TBD Slot */
+    .slot.tbd .slot-inner {
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.55) 0%, rgba(7, 11, 22, 0.7) 100%);
+      justify-content: center;
+    }
+    .slot.tbd .slot-border {
+      background: rgba(71, 85, 105, 0.32);
+    }
+    .tbd-text {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      color: rgba(148, 163, 184, 0.4);
+      text-transform: uppercase;
+    }
+
+    /* Eliminated State */
+    .slot.eliminated .slot-inner {
+      filter: grayscale(0.92) brightness(0.45);
+    }
+    .slot.eliminated .slot-border {
+      background: rgba(127, 29, 29, 0.65);
+    }
+
+    .elim-stamp {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-7deg);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fecaca;
+      background: rgba(153, 27, 27, 0.92);
+      border: 2px solid #ef4444;
+      padding: 3px 9px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .slot.right-aligned .elim-stamp {
+      right: auto;
+      left: 10px;
+      transform: translateY(-50%) rotate(7deg);
+    }
+
+    /* Winner / Advanced Gold Glow */
+    .slot.winner .slot-border {
+      background: linear-gradient(135deg, #fef08a, #facc15 55%, #f59e0b);
+    }
+
+    /* Up Next Highlight */
+    .slot.up-next .slot-border {
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8 50%, #facc15);
+    }
+    .slot-glow {
+      position: absolute;
+      inset: -4px;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.8), inset 0 0 12px rgba(250, 204, 21, 0.45);
+      z-index: -1;
+    }
+
+    .slot-flash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(250, 204, 21, 0.75));
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Grand Final Vertical Cards (Center Left / Right) */
+    .gf-slot .slot-inner {
+      flex-direction: column !important;
+      justify-content: center;
+      text-align: center !important;
+      padding: 10px 8px !important;
+      gap: 5px;
+    }
+    .gf-slot .type-bar {
+      top: 0; left: 0; right: 0; bottom: auto;
+      width: 100%; height: 4px;
+    }
+    .gf-slot .sprite-box {
+      width: 70px;
+      height: 70px;
+    }
+    .gf-slot .sprite-box img {
+      width: 66px;
+      height: 66px;
+    }
+    .gf-slot .poke-name { font-size: 18px; }
+    .gf-slot .trainer-row, .gf-slot .sub-row { justify-content: center !important; }
+    .gf-slot .elim-stamp {
+      left: 50% !important;
+      right: auto !important;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-8deg);
+    }
+
+    .gf-vs-badge {
+      position: absolute;
+      left: 960px;
+      top: 524px;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(180deg, #1e293b 0%, #090e1a 100%);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold);
+      transform-origin: center;
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      z-index: 16;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+
+    /* Center Champion Pedestal */
+    .champion-pedestal {
+      position: absolute;
+      left: 774px;
+      top: 156px;
+      width: 372px;
+      height: 244px;
+      z-index: 14;
+    }
+
+    .pedestal-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.45), rgba(51, 65, 85, 0.35));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .champion-pedestal.crowned .pedestal-frame {
+      background: linear-gradient(135deg, #fef08a 0%, #facc15 45%, #f59e0b 100%);
+      box-shadow: 0 0 42px rgba(250, 204, 21, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .pedestal-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.14) 0%, rgba(11, 18, 36, 0.96) 66%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .pedestal-eyebrow {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2.8px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .pedestal-trophy {
+      width: 72px;
+      height: 72px;
+      opacity: 0.42;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.3));
+    }
+
+    .pedestal-tbd {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: #64748b;
+    }
+
+    .pedestal-winner-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .champion-pedestal.crowned .pedestal-idle { display: none; }
+    .champion-pedestal.crowned .pedestal-winner-wrap { display: flex; }
+
+    .winner-duo {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 118px;
+      margin: 2px 0;
+    }
+    .winner-trainer {
+      height: 92px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+    }
+    .winner-poke {
+      height: 114px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.65)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
+    }
+
+    .winner-title {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.6);
+    }
+    .winner-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    /* Center-Bottom Spotlight Card ("UP NEXT") */
+    .spotlight-card {
+      position: absolute;
+      left: 756px;
+      top: 636px;
+      width: 408px;
+      height: 178px;
+      z-index: 15;
+    }
+
+    .spotlight-frame {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #1e293b 50%, #facc15);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .spotlight-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #101b34 0%, #070d1b 100%);
+      clip-path: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      text-align: center;
+      gap: 7px;
+    }
+
+    .spot-tag {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2.6px;
+      color: #0b1120;
+      background: linear-gradient(90deg, #38bdf8, #bae6fd);
+      padding: 3px 14px;
+      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+    }
+    .spot-tag.gold {
+      background: linear-gradient(90deg, #facc15, #fef08a);
+    }
+
+    .spot-match {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .spot-hook {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .spot-hook strong {
+      color: var(--gold);
+    }
+
+    /* Bottom Ruleset Footer Bar */
+    .footer-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      background: linear-gradient(180deg, rgba(11, 18, 36, 0.94) 0%, #050914 100%);
+      border-top: 2px solid rgba(250, 204, 21, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      z-index: 30;
+    }
+
+    .rules-list {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: #cbd5e1;
+    }
+
+    .rules-list span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rule-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .footer-status {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    /* Interactive Preview Bar (auto-hidden during Playwright ?render=1 capture) */
+    #preview-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 9, 20, 0.92);
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      font-size: 13px;
+    }
+    #preview-bar select, #preview-bar button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    body.render-mode #preview-bar { display: none !important; }
+      /* Prevent long names like METAGROSS from truncating in 268px SF cards */
+    .slot:not(.gf-slot) .slot-inner { padding: 0 10px 0 12px; gap: 8px; }
+    .slot:not(.gf-slot) .sprite-box { width: 56px; height: 56px; }
+    .slot:not(.gf-slot) .sprite-box img { width: 52px; height: 52px; }
+    .slot:not(.gf-slot) .poke-name { font-size: 17.5px; letter-spacing: 0.3px; }
+    .spotlight-card { left: 736px; width: 448px; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div class="watermark"></div>
+      <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Top Broadcast Crest -->
+      <div class="top-crest">
+        <div class="crest-tag">1V1 BRACKET</div>
+        <div class="crest-title">CHAMPION ACE TOURNAMENT</div>
+        <div class="crest-sub">NO PLOT ARMOR</div>
+      </div>
+
+      <div id="camera-layer">
+        <!-- Round Column Headers -->
+        <div class="round-label" style="left: 118px; width: 164px;">QUARTERFINALS</div>
+        <div class="round-label" style="left: 484px; width: 148px;">SEMIFINAL 1</div>
+        <div class="round-label" style="left: 1288px; width: 148px;">SEMIFINAL 2</div>
+        <div class="round-label" style="left: 1638px; width: 164px;">QUARTERFINALS</div>
+
+        <!-- SVG Wire Layer -->
+        <svg id="wires-svg" viewBox="0 0 1920 1080"></svg>
+
+        <!-- Match Label Pills -->
+        <div class="match-pill" id="pill-qf1" style="left: 200px; top: 272px;">QUARTERFINAL 1</div>
+        <div class="match-pill" id="pill-qf2" style="left: 200px; top: 776px;">QUARTERFINAL 2</div>
+        <div class="match-pill" id="pill-qf3" style="left: 1720px; top: 272px;">QUARTERFINAL 3</div>
+        <div class="match-pill" id="pill-qf4" style="left: 1720px; top: 776px;">QUARTERFINAL 4</div>
+        <div class="match-pill" id="pill-sf1" style="left: 558px; top: 524px;">SF1 • HOENN CIVIL WAR</div>
+        <div class="match-pill" id="pill-sf2" style="left: 1362px; top: 524px;">SF2 • SINNOH VS GALAR</div>
+
+        <!-- Bracket Slots Container -->
+        <div id="slots-layer"></div>
+
+        <!-- Grand Final VS Diamond -->
+        <div class="gf-vs-badge" id="gf-vs">VS</div>
+
+        <!-- Center Champion Pedestal -->
+        <div class="champion-pedestal" id="champion-pedestal">
+          <div class="pedestal-frame">
+            <div class="pedestal-inner">
+              <div class="pedestal-eyebrow" id="pedestal-eyebrow">TOURNAMENT CHAMPION</div>
+              <div class="pedestal-idle">
+                <svg class="pedestal-trophy" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 10H46V24C46 32.5 39.8 39 32 39C24.2 39 18 32.5 18 24V10Z" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="3"/>
+                  <path d="M18 14H10V21C10 26 13.5 29 18 29" stroke="#facc15" stroke-width="3"/>
+                  <path d="M46 14H54V21C54 26 50.5 29 46 29" stroke="#facc15" stroke-width="3"/>
+                  <path d="M32 39V49M22 49H42L45 56H19L22 49Z" stroke="#facc15" stroke-width="3" fill="#facc15" fill-opacity="0.2"/>
+                </svg>
+                <div class="pedestal-tbd">AWAITING CHAMPION</div>
+              </div>
+              <div class="pedestal-winner-wrap" id="pedestal-winner-wrap">
+                <div class="winner-duo">
+                  <img class="winner-trainer" id="champ-trainer" alt="Wallace" />
+                  <img class="winner-poke" id="champ-poke" alt="Milotic" />
+                </div>
+                <div class="winner-title">WALLACE'S MILOTIC</div>
+                <div class="winner-sub">UNDEFEATED • SURVIVED AT 53 HP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center-Bottom Up Next / Summary Spotlight -->
+        <div class="spotlight-card" id="spotlight-card">
+          <div class="spotlight-frame">
+            <div class="spotlight-inner">
+              <div class="spot-tag" id="spot-tag">UP NEXT // QUARTERFINAL 1</div>
+              <div class="spot-match" id="spot-match">DRAGONITE VS. MILOTIC</div>
+              <div class="spot-hook" id="spot-hook">600 BST Titan vs. <strong>1-Point Speed Edge</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Ruleset Footer -->
+      <div class="footer-bar">
+        <div class="rules-list">
+          <span><i class="rule-dot"></i>LV. 100</span>
+          <span><i class="rule-dot"></i>31 IV / 0 EV</span>
+          <span><i class="rule-dot"></i>NEUTRAL NATURES</span>
+          <span><i class="rule-dot"></i>CANONICAL BUILDS</span>
+          <span><i class="rule-dot"></i>NO MEGAS / G-MAX / ITEMS</span>
+        </div>
+        <div class="footer-status" id="footer-status">ROUND 1 • QUARTERFINALS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Preview Scrubber -->
+  <div id="preview-bar">
+    <select id="step-select">
+      <option value="intro">00: Intro (6.0s)</option>
+      <option value="to_qf2">01: QF1 → QF2 (4.5s)</option>
+      <option value="to_qf3">02: QF2 → QF3 (4.5s)</option>
+      <option value="to_qf4">03: QF3 → QF4 (4.5s)</option>
+      <option value="to_sf1">04: QF4 → SF1 (5.0s)</option>
+      <option value="to_sf2">05: SF1 → SF2 (4.5s)</option>
+      <option value="to_final">06: SF2 → Final (5.5s)</option>
+      <option value="champion">07: Champion Crown (6.5s)</option>
+    </select>
+    <button id="play-btn">Play</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" style="width: 240px;" />
+    <span id="time-readout" style="font-family: monospace; min-width: 70px;">0.00s</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONTESTANT DATA (3-Pass Audited Canonical Roster)
+    // =========================================================================
+    const FIGHTERS = {
+      dragonite: {
+        id: 'dragonite', seed: 4, trainer: 'Lance', name: 'Dragonite', dex: 149,
+        typeColor: '#6366f1', sub: 'HGSS • Inner Focus', maxHp: 323, trainerKey: 'lance'
+      },
+      milotic: {
+        id: 'milotic', seed: 5, trainer: 'Wallace', name: 'Milotic', dex: 350,
+        typeColor: '#38bdf8', sub: 'Emerald • Sitrus Berry', maxHp: 331, trainerKey: 'wallace'
+      },
+      metagross: {
+        id: 'metagross', seed: 2, trainer: 'Steven', name: 'Metagross', dex: 376,
+        typeColor: '#94a3b8', sub: 'R/S • Sitrus Berry', maxHp: 301, trainerKey: 'steven'
+      },
+      gardevoir: {
+        id: 'gardevoir', seed: 6, trainer: 'Diantha', name: 'Gardevoir', dex: 282,
+        typeColor: '#f472b6', sub: 'X/Y • No Mega', maxHp: 277, trainerKey: 'diantha'
+      },
+      charizard: {
+        id: 'charizard', seed: 3, trainer: 'Leon', name: 'Charizard', dex: 6,
+        typeColor: '#f97316', sub: 'Sw/Sh • Blaze', maxHp: 297, trainerKey: 'leon'
+      },
+      volcarona: {
+        id: 'volcarona', seed: 7, trainer: 'Alder', name: 'Volcarona', dex: 637,
+        typeColor: '#fbbf24', sub: 'B/W • Flame Body', maxHp: 311, trainerKey: 'alder'
+      },
+      garchomp: {
+        id: 'garchomp', seed: 1, trainer: 'Cynthia', name: 'Garchomp', dex: 445,
+        typeColor: '#818cf8', sub: 'Platinum • Sitrus Berry', maxHp: 357, trainerKey: 'cynthia'
+      },
+      haxorus: {
+        id: 'haxorus', seed: 8, trainer: 'Iris', name: 'Haxorus', dex: 612,
+        typeColor: '#a855f7', sub: 'B2W2 • Focus Sash', maxHp: 293, trainerKey: 'iris'
+      }
+    };
+
+    const pokeSpriteUrl = (dex) =>
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${dex}.png`;
+    const pokeFallbackUrl = (dex) =>
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dex}.png`;
+    const trainerLocalUrl = (key) => `./assets/sprites/${key}.png`;
+    const trainerFallbackUrl = (key) => `https://play.pokemonshowdown.com/sprites/trainers/${key}.png`;
+
+    // =========================================================================
+    // 2. EXACT 1920x1080 BRACKET GEOMETRY
+    // =========================================================================
+    const SLOTS = {
+      // Left Quarterfinals (x=48, w=304, right=352)
+      qf1_a: { x: 48,   y: 178, w: 304, h: 86, side: 'left',  fighter: 'dragonite' },
+      qf1_b: { x: 48,   y: 280, w: 304, h: 86, side: 'left',  fighter: 'milotic'   },
+      qf2_a: { x: 48,   y: 682, w: 304, h: 86, side: 'left',  fighter: 'metagross' },
+      qf2_b: { x: 48,   y: 784, w: 304, h: 86, side: 'left',  fighter: 'gardevoir' },
+
+      // Left Semifinal (x=424, w=268, right=692)
+      sf1_a: { x: 424,  y: 372, w: 268, h: 86, side: 'left',  tbd: 'QF1 WINNER' },
+      sf1_b: { x: 424,  y: 590, w: 268, h: 86, side: 'left',  tbd: 'QF2 WINNER' },
+
+      // Center Grand Final (Left Finalist & Right Finalist)
+      gf_a:  { x: 756,  y: 456, w: 186, h: 136, side: 'center', isGF: true, tbd: 'SF1 WINNER' },
+      gf_b:  { x: 978,  y: 456, w: 186, h: 136, side: 'center', isGF: true, tbd: 'SF2 WINNER' },
+
+      // Right Semifinal (x=1228, w=268, left=1228, right=1496)
+      sf2_a: { x: 1228, y: 372, w: 268, h: 86, side: 'right', tbd: 'QF3 WINNER' },
+      sf2_b: { x: 1228, y: 590, w: 268, h: 86, side: 'right', tbd: 'QF4 WINNER' },
+
+      // Right Quarterfinals (x=1568, w=304, left=1568)
+      qf3_a: { x: 1568, y: 178, w: 304, h: 86, side: 'right', fighter: 'charizard' },
+      qf3_b: { x: 1568, y: 280, w: 304, h: 86, side: 'right', fighter: 'volcarona' },
+      qf4_a: { x: 1568, y: 682, w: 304, h: 86, side: 'right', fighter: 'garchomp'  },
+      qf4_b: { x: 1568, y: 784, w: 304, h: 86, side: 'right', fighter: 'haxorus'   },
+    };
+
+    // Orthogonal SVG connector rails (base rails + animated winner trace paths)
+    const BASE_RAILS = [
+      'M 352 221 H 388 V 323 H 352', 'M 388 272 H 406 V 415 H 424', // QF1 -> SF1_A
+      'M 352 725 H 388 V 827 H 352', 'M 388 776 H 406 V 633 H 424', // QF2 -> SF1_B
+      'M 692 415 H 724 V 633 H 692', 'M 724 524 H 756',             // SF1 -> GF_A
+      'M 1568 221 H 1532 V 323 H 1568', 'M 1532 272 H 1514 V 415 H 1496', // QF3 -> SF2_A
+      'M 1568 725 H 1532 V 827 H 1568', 'M 1532 776 H 1514 V 633 H 1496', // QF4 -> SF2_B
+      'M 1228 415 H 1196 V 633 H 1228', 'M 1196 524 H 1164',              // SF2 -> GF_B
+      'M 960 456 V 400',                                                  // GF -> Champion Pedestal
+    ];
+
+    const WINNER_PATHS = {
+      qf1: 'M 352 323 H 388 V 272 H 406 V 415 H 424',          // Milotic -> SF1_A
+      qf2: 'M 352 725 H 388 V 776 H 406 V 633 H 424',          // Metagross -> SF1_B
+      qf3: 'M 1568 221 H 1532 V 272 H 1514 V 415 H 1496',      // Charizard -> SF2_A
+      qf4: 'M 1568 725 H 1532 V 776 H 1514 V 633 H 1496',      // Garchomp -> SF2_B
+      sf1: 'M 692 415 H 724 V 524 H 756',                      // Milotic -> GF_A
+      sf2: 'M 1228 633 H 1196 V 524 H 1164',                   // Garchomp -> GF_B
+      final: 'M 849 456 V 428 H 960 V 400',                    // Milotic (GF_A) -> Pedestal
+    };
+
+    // =========================================================================
+    // 3. STEP DEFINITIONS (8 Transition Clips)
+    // =========================================================================
+    const STEPS = {
+      intro: {
+        duration: 6.0,
+        completed: [],
+        animate: null,
+        nextPill: 'pill-qf1',
+        nextSlots: ['qf1_a', 'qf1_b'],
+        spotTag: 'UP NEXT // QUARTERFINAL 1',
+        spotMatch: "LANCE'S DRAGONITE VS. WALLACE'S MILOTIC",
+        spotHook: '600 BST Titan vs. <strong>1-Point Base Speed Edge (81 vs 80)</strong>',
+        footer: 'OPENING ROUND • QUARTERFINAL 1'
+      },
+      to_qf2: {
+        duration: 4.5,
+        completed: [],
+        animate: { match: 'qf1', loser: 'qf1_a', winnerSrc: 'qf1_b', dest: 'sf1_a', fighter: 'milotic', hp: '193 / 331 HP', hpCls: '' },
+        nextPill: 'pill-qf2',
+        nextSlots: ['qf2_a', 'qf2_b'],
+        spotTag: 'UP NEXT // QUARTERFINAL 2',
+        spotMatch: "STEVEN'S METAGROSS VS. DIANTHA'S GARDEVOIR",
+        spotHook: 'A matchup warped by <strong>Gen 6’s Fairy & Ghost Chart Overhaul</strong>',
+        footer: 'QUARTERFINALS • MILOTIC ADVANCES (193 HP)'
+      },
+      to_qf3: {
+        duration: 4.5,
+        completed: ['qf1'],
+        animate: { match: 'qf2', loser: 'qf2_b', winnerSrc: 'qf2_a', dest: 'sf1_b', fighter: 'metagross', hp: '210 / 301 HP', hpCls: '' },
+        nextPill: 'pill-qf3',
+        nextSlots: ['qf3_a', 'qf3_b'],
+        spotTag: 'UP NEXT // QUARTERFINAL 3',
+        spotMatch: "LEON'S CHARIZARD VS. ALDER'S VOLCARONA",
+        spotHook: 'Dead-even <strong>236 Speed Tie</strong> — Decided by Turn 1’s Coin Flip',
+        footer: 'QUARTERFINALS • METAGROSS ADVANCES (TURN-1 OHKO)'
+      },
+      to_qf4: {
+        duration: 4.5,
+        completed: ['qf1', 'qf2'],
+        animate: { match: 'qf3', loser: 'qf3_b', winnerSrc: 'qf3_a', dest: 'sf2_a', fighter: 'charizard', hp: '36 / 297 HP', hpCls: 'crit' },
+        nextPill: 'pill-qf4',
+        nextSlots: ['qf4_a', 'qf4_b'],
+        spotTag: 'UP NEXT // QUARTERFINAL 4',
+        spotMatch: "CYNTHIA'S GARCHOMP VS. IRIS'S HAXORUS",
+        spotHook: 'The Dragon Civil War • <strong>Focus Sash vs. Mid-Move Sitrus Berry</strong>',
+        footer: 'QUARTERFINALS • CHARIZARD SURVIVES AT 36 HP'
+      },
+      to_sf1: {
+        duration: 5.0,
+        completed: ['qf1', 'qf2', 'qf3'],
+        animate: { match: 'qf4', loser: 'qf4_b', winnerSrc: 'qf4_a', dest: 'sf2_b', fighter: 'garchomp', hp: '30 / 357 HP', hpCls: 'crit' },
+        nextPill: 'pill-sf1',
+        nextSlots: ['sf1_a', 'sf1_b'],
+        spotTag: 'UP NEXT // SEMIFINAL 1',
+        spotMatch: "WALLACE'S MILOTIC VS. STEVEN'S METAGROSS",
+        spotHook: '<strong>The Hoenn Civil War</strong> — Can Recover Break Clear Body?',
+        footer: 'SEMIFINALS • GARCHOMP ESCAPES BY 30 HP'
+      },
+      to_sf2: {
+        duration: 4.5,
+        completed: ['qf1', 'qf2', 'qf3', 'qf4'],
+        animate: { match: 'sf1', loser: 'sf1_b', winnerSrc: 'sf1_a', dest: 'gf_a', fighter: 'milotic', hp: '145 / 331 HP', hpCls: 'low' },
+        nextPill: 'pill-sf2',
+        nextSlots: ['sf2_a', 'sf2_b'],
+        spotTag: 'UP NEXT // SEMIFINAL 2',
+        spotMatch: "LEON'S CHARIZARD VS. CYNTHIA'S GARCHOMP",
+        spotHook: '<strong>Sinnoh vs. Galar</strong> — Garchomp’s Infamous 102 Base Speed',
+        footer: 'SEMIFINALS • WALLACE REACHES THE GRAND FINAL'
+      },
+      to_final: {
+        duration: 5.5,
+        completed: ['qf1', 'qf2', 'qf3', 'qf4', 'sf1'],
+        animate: { match: 'sf2', loser: 'sf2_a', winnerSrc: 'sf2_b', dest: 'gf_b', fighter: 'garchomp', hp: '248 / 357 HP', hpCls: '' },
+        nextPill: null,
+        nextSlots: ['gf_a', 'gf_b'],
+        spotTag: 'GRAND FINAL LOCKED',
+        spotTagGold: true,
+        spotMatch: "WALLACE'S MILOTIC VS. CYNTHIA'S GARCHOMP",
+        spotHook: '<strong>4× Ice Beam vs. 2-Turn Earthquake Math</strong> — For The Crown',
+        footer: 'GRAND FINAL • QUEEN OF SINNOH VS. HOENN CHAMPION'
+      },
+      champion: {
+        duration: 6.5,
+        completed: ['qf1', 'qf2', 'qf3', 'qf4', 'sf1', 'sf2'],
+        animate: { match: 'final', loser: 'gf_b', winnerSrc: 'gf_a', dest: 'champion', fighter: 'milotic', hp: '53 / 331 HP', hpCls: 'crit' },
+        nextPill: null,
+        nextSlots: [],
+        spotTag: 'CHAMPION ACE WINNER',
+        spotTagGold: true,
+        spotMatch: "WALLACE'S MILOTIC TAKES THE CROWN",
+        spotHook: '3-0 Undefeated • <strong>390 Max 2-Turn EQ &lt; 413 Effective HP</strong>',
+        footer: 'TOURNAMENT COMPLETE • STRONGEST BASE-FORM CHAMPION ACE'
+      }
+    };
+
+    const COMPLETED_DATA = {
+      qf1: { loser: 'qf1_a', winnerSrc: 'qf1_b', dest: 'sf1_a', fighter: 'milotic',   hp: '193 / 331 HP', hpCls: '' },
+      qf2: { loser: 'qf2_b', winnerSrc: 'qf2_a', dest: 'sf1_b', fighter: 'metagross', hp: '210 / 301 HP', hpCls: '' },
+      qf3: { loser: 'qf3_b', winnerSrc: 'qf3_a', dest: 'sf2_a', fighter: 'charizard', hp: '36 / 297 HP',  hpCls: 'crit' },
+      qf4: { loser: 'qf4_b', winnerSrc: 'qf4_a', dest: 'sf2_b', fighter: 'garchomp',  hp: '30 / 357 HP',  hpCls: 'crit' },
+      sf1: { loser: 'sf1_b', winnerSrc: 'sf1_a', dest: 'gf_a',  fighter: 'milotic',   hp: '145 / 331 HP', hpCls: 'low' },
+      sf2: { loser: 'sf2_a', winnerSrc: 'sf2_b', dest: 'gf_b',  fighter: 'garchomp',  hp: '248 / 357 HP', hpCls: '' },
+    };
+
+    // =========================================================================
+    // 4. MATH & DETERMINISTIC PARTICLE ENGINE
+    // =========================================================================
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t) => {
+      const c1 = 1.70158, c3 = c1 + 1;
+      const u = clamp01(t);
+      return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+    };
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const dustRand = mulberry32(2026);
+    const dustMotes = Array.from({ length: 75 }, () => ({
+      x: dustRand() * 1920,
+      y: dustRand() * 1080,
+      r: 1.5 + dustRand() * 2.8,
+      vy: 14 + dustRand() * 26,
+      vx: (dustRand() - 0.5) * 14,
+      gold: dustRand() > 0.55,
+      phase: dustRand() * Math.PI * 2,
+    }));
+
+    const confettiRand = mulberry32(9908);
+    const confetti = Array.from({ length: 90 }, () => {
+      const ang = -Math.PI * 0.1 - confettiRand() * Math.PI * 0.8;
+      const spd = 220 + confettiRand() * 520;
+      return {
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 120,
+        size: 5 + confettiRand() * 6,
+        rot: confettiRand() * Math.PI * 2,
+        vrot: (confettiRand() - 0.5) * 9,
+        color: ['#facc15', '#fef08a', '#38bdf8', '#ffffff', '#f59e0b'][Math.floor(confettiRand() * 5)],
+      };
+    });
+
+    function drawBackgroundCanvas(sec, confettiElapsed) {
+      bgCtx.clearRect(0, 0, 1920, 1080);
+
+      // Floating HD-2D ambient motes
+      for (const m of dustMotes) {
+        const x = ((m.x + m.vx * sec) % 1920 + 1920) % 1920;
+        const y = ((m.y - m.vy * sec) % 1080 + 1080) % 1080;
+        const alpha = 0.16 + (0.5 + 0.5 * Math.sin(sec * 2.6 + m.phase)) * 0.34;
+        bgCtx.fillStyle = m.gold ? `rgba(250, 204, 21, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+        bgCtx.fillRect(Math.round(x), Math.round(y), Math.round(m.r), Math.round(m.r));
+      }
+
+      // Champion celebration gold/cyan sparks burst
+      if (confettiElapsed > 0) {
+        const dt = confettiElapsed;
+        const fade = 1 - clamp01((dt - 2.8) / 1.4);
+        if (fade > 0.01) {
+          for (const c of confetti) {
+            const x = 960 + c.vx * dt;
+            const y = 278 + c.vy * dt + 280 * dt * dt;
+            bgCtx.save();
+            bgCtx.globalAlpha = fade * 0.92;
+            bgCtx.translate(x, y);
+            bgCtx.rotate(c.rot + c.vrot * dt);
+            bgCtx.fillStyle = c.color;
+            bgCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+            bgCtx.restore();
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. BUILD DOM & SVG FOR ACTIVE STEP
+    // =========================================================================
+    const params = new URLSearchParams(location.search);
+    if (params.get('render') === '1') document.body.classList.add('render-mode');
+
+    let currentStepKey = params.get('step') || 'intro';
+    if (!STEPS[currentStepKey]) currentStepKey = 'intro';
+    let currentDuration = parseFloat(params.get('dur')) || STEPS[currentStepKey].duration;
+
+    const svgEl = document.getElementById('wires-svg');
+    const slotsLayer = document.getElementById('slots-layer');
+    const slotEls = {};
+    const wireEls = {};
+
+    function createSlotCardHTML(cfg, fighterKey, hpText, hpCls) {
+      if (!fighterKey) {
+        return `
+          <div class="slot-glow"></div>
+          <div class="slot-frame">
+            <div class="slot-border"></div>
+            <div class="slot-inner">
+              <div class="tbd-text">${cfg.tbd || 'TBD'}</div>
+            </div>
+          </div>
+          <div class="slot-flash"></div>`;
+      }
+      const f = FIGHTERS[fighterKey];
+      const spriteSrc = pokeSpriteUrl(f.dex);
+      const fallbackSrc = pokeFallbackUrl(f.dex);
+      const hpBadge = hpText ? `<span class="hp-chip ${hpCls || ''}">${hpText}</span>` : `<span>${f.sub}</span>`;
+      const seedEl = cfg.isGF ? '' : `<div class="seed-badge">#${f.seed}</div>`;
+      return `
+        <div class="slot-glow"></div>
+        <div class="slot-frame">
+          <div class="slot-border"></div>
+          <div class="slot-inner" style="--type-color: ${f.typeColor}">
+            <div class="type-bar"></div>
+            ${seedEl}
+            <div class="sprite-box">
+              <img src="${spriteSrc}" onerror="this.onerror=null;this.src='${fallbackSrc}'" alt="${f.name}" />
+            </div>
+            <div class="slot-info">
+              <div class="trainer-row">${f.trainer}</div>
+              <div class="poke-name">${f.name}</div>
+              <div class="sub-row">${hpBadge}</div>
+            </div>
+          </div>
+        </div>
+        <div class="elim-stamp">✕ KO</div>
+        <div class="slot-flash"></div>`;
+    }
+
+    function buildScene(stepKey) {
+      currentStepKey = stepKey;
+      const step = STEPS[stepKey];
+      currentDuration = parseFloat(params.get('dur')) || step.duration;
+
+      // Reset wires
+      svgEl.innerHTML = '';
+      for (const d of BASE_RAILS) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        p.setAttribute('class', 'wire-base');
+        svgEl.appendChild(p);
+      }
+
+      for (const [mKey, d] of Object.entries(WINNER_PATHS)) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        p.setAttribute('class', 'wire-lit');
+        svgEl.appendChild(p);
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = `${len}`;
+        p.style.strokeDashoffset = `${len}`;
+
+        const spark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        spark.setAttribute('r', '7');
+        spark.setAttribute('class', 'wire-spark');
+        svgEl.appendChild(spark);
+
+        wireEls[mKey] = { path: p, len, spark };
+      }
+
+      // Compute initial fighter map for slots (before this step's animation fires)
+      const slotState = {};
+      for (const [k, cfg] of Object.entries(SLOTS)) {
+        slotState[k] = { fighter: cfg.fighter || null, hp: null, hpCls: '', eliminated: false, winner: false };
+      }
+      for (const mKey of step.completed) {
+        const c = COMPLETED_DATA[mKey];
+        slotState[c.loser].eliminated = true;
+        slotState[c.winnerSrc].winner = true;
+        slotState[c.dest] = { fighter: c.fighter, hp: c.hp, hpCls: c.hpCls, eliminated: false, winner: false };
+      }
+
+      // Build Slot Elements
+      slotsLayer.innerHTML = '';
+      for (const [k, cfg] of Object.entries(SLOTS)) {
+        const st = slotState[k];
+        const el = document.createElement('div');
+        el.className = 'slot' +
+          (cfg.side === 'right' ? ' right-aligned' : '') +
+          (cfg.isGF ? ' gf-slot' : '') +
+          (!st.fighter ? ' tbd' : '') +
+          (st.eliminated ? ' eliminated' : '') +
+          (st.winner ? ' winner' : '');
+        el.style.left = `${cfg.x}px`;
+        el.style.top = `${cfg.y}px`;
+        el.style.width = `${cfg.w}px`;
+        el.style.height = `${cfg.h}px`;
+        el.innerHTML = createSlotCardHTML(cfg, st.fighter, st.hp, st.hpCls);
+        if (st.eliminated) {
+          const stamp = el.querySelector('.elim-stamp');
+          if (stamp) stamp.style.opacity = '1';
+        }
+        slotsLayer.appendChild(el);
+        slotEls[k] = el;
+      }
+
+      // Pre-populate Champion pedestal images (loaded immediately for Playwright wait)
+      const champTrainer = document.getElementById('champ-trainer');
+      champTrainer.src = trainerLocalUrl('wallace');
+      champTrainer.onerror = () => { champTrainer.onerror = null; champTrainer.src = trainerFallbackUrl('wallace'); };
+      const champPoke = document.getElementById('champ-poke');
+      champPoke.src = pokeSpriteUrl(350);
+      champPoke.onerror = () => { champPoke.onerror = null; champPoke.src = pokeFallbackUrl(350); };
+
+      // If animating into a bracket slot, prepare its revealed HTML separately so we can swap cleanly at arrival
+      if (step.animate && step.animate.dest !== 'champion') {
+        const destEl = slotEls[step.animate.dest];
+        destEl.dataset.tbdHtml = destEl.innerHTML;
+        destEl.dataset.winHtml = createSlotCardHTML(
+          SLOTS[step.animate.dest],
+          step.animate.fighter,
+          step.animate.hp,
+          step.animate.hpCls
+        );
+        destEl.dataset.revealed = '0';
+      }
+
+      // Static Spotlight & Footer Copy
+      const spotTag = document.getElementById('spot-tag');
+      spotTag.textContent = step.spotTag;
+      spotTag.className = 'spot-tag' + (step.spotTagGold ? ' gold' : '');
+      document.getElementById('spot-match').textContent = step.spotMatch;
+      document.getElementById('spot-hook').innerHTML = step.spotHook;
+      document.getElementById('footer-status').textContent = step.footer;
+
+      // Reset pills
+      document.querySelectorAll('.match-pill').forEach((p) => p.classList.remove('next'));
+      document.getElementById('champion-pedestal').classList.remove('crowned');
+    }
+
+    // =========================================================================
+    // 6. DETERMINISTIC FRAME EVALUATOR
+    // =========================================================================
+    function renderAtSec(sec) {
+      const step = STEPS[currentStepKey];
+      const dur = currentDuration;
+      const camLayer = document.getElementById('camera-layer');
+      const spotlight = document.getElementById('spotlight-card');
+      const pedestal = document.getElementById('champion-pedestal');
+
+      // Subtle camera motion
+      if (currentStepKey === 'intro') {
+        const u = easeOutCubic(clamp01(sec / 1.4));
+        camLayer.style.transform = `scale(${lerp(1.045, 1.0, u)})`;
+      } else if (currentStepKey === 'champion') {
+        const u = easeInOutCubic(clamp01((sec - 1.5) / 2.6));
+        camLayer.style.transform = `scale(${lerp(1.0, 1.045, u)}) translateY(${lerp(0, 16, u)}px)`;
+      } else {
+        camLayer.style.transform = 'scale(1)';
+      }
+
+      // Already completed wires stay lit at 100%
+      for (const [mKey, w] of Object.entries(wireEls)) {
+        if (step.completed.includes(mKey)) {
+          w.path.style.strokeDashoffset = '0';
+          w.spark.style.opacity = '0';
+        } else {
+          w.path.style.strokeDashoffset = `${w.len}`;
+          w.spark.style.opacity = '0';
+        }
+      }
+
+      // Reset dynamic visual states
+      document.querySelectorAll('.match-pill').forEach((p) => p.classList.remove('next'));
+      for (const el of Object.values(slotEls)) {
+        el.classList.remove('up-next');
+        const g = el.querySelector('.slot-glow');
+        if (g) g.style.opacity = '0';
+        const fl = el.querySelector('.slot-flash');
+        if (fl) fl.style.opacity = '0';
+      }
+
+      let confettiElapsed = 0;
+
+      // ---- MODE A: INTRO REVEAL ----
+      if (currentStepKey === 'intro') {
+        const order = ['qf1_a', 'qf1_b', 'qf2_a', 'qf2_b', 'qf3_a', 'qf3_b', 'qf4_a', 'qf4_b'];
+        order.forEach((k, idx) => {
+          const el = slotEls[k];
+          const t0 = 0.25 + idx * 0.14;
+          const u = easeOutCubic(clamp01((sec - t0) / 0.5));
+          const dir = SLOTS[k].side === 'left' ? -55 : 55;
+          el.style.opacity = `${u}`;
+          el.style.transform = `translateX(${lerp(dir, 0, u)}px)`;
+        });
+
+        ['sf1_a', 'sf1_b', 'sf2_a', 'sf2_b', 'gf_a', 'gf_b'].forEach((k, idx) => {
+          const el = slotEls[k];
+          const u = easeOutCubic(clamp01((sec - (1.4 + idx * 0.08)) / 0.45));
+          el.style.opacity = `${u}`;
+          el.style.transform = `scale(${lerp(0.92, 1, u)})`;
+        });
+
+        const pedU = easeOutCubic(clamp01((sec - 1.8) / 0.55));
+        pedestal.style.opacity = `${pedU}`;
+        pedestal.style.transform = `translateY(${lerp(-18, 0, pedU)}px)`;
+
+        // Highlight QF1 Up Next at 2.6s+
+        const nextU = easeOutCubic(clamp01((sec - 2.6) / 0.45));
+        spotlight.style.opacity = `${nextU}`;
+        spotlight.style.transform = `translateY(${lerp(24, 0, nextU)}px)`;
+
+        if (sec >= 2.6) {
+          const pulse = 0.55 + 0.45 * Math.sin((sec - 2.6) * 7.5);
+          document.getElementById('pill-qf1').classList.add('next');
+          for (const k of step.nextSlots) {
+            slotEls[k].classList.add('up-next');
+            const g = slotEls[k].querySelector('.slot-glow');
+            if (g) g.style.opacity = `${pulse * nextU}`;
+          }
+        }
+      }
+      // ---- MODE B: MATCH ADVANCEMENT & CHAMPION CROWN ----
+      else if (step.animate) {
+        // Ensure all base slots are fully visible
+        for (const el of Object.values(slotEls)) {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        }
+        pedestal.style.opacity = '1';
+        pedestal.style.transform = 'none';
+
+        const anim = step.animate;
+        const loserEl = slotEls[anim.loser];
+        const winSrcEl = slotEls[anim.winnerSrc];
+        const wire = wireEls[anim.match];
+
+        // Phase 1 (0.35s -> 0.85s): Loser grays out + crimson KO stamp slams in
+        const elimU = clamp01((sec - 0.35) / 0.42);
+        if (elimU > 0) {
+          loserEl.classList.add('eliminated');
+          const stamp = loserEl.querySelector('.elim-stamp');
+          if (stamp) {
+            const sPop = easeOutBack(clamp01((sec - 0.42) / 0.28));
+            stamp.style.opacity = `${clamp01((sec - 0.4) / 0.14)}`;
+            const baseRot = SLOTS[anim.loser].side === 'right' ? 7 : -7;
+            if (SLOTS[anim.loser].isGF) {
+              stamp.style.transform = `translate(-50%, -50%) rotate(-8deg) scale(${lerp(1.9, 1.0, sPop)})`;
+            } else {
+              stamp.style.transform = `translateY(-50%) rotate(${baseRot}deg) scale(${lerp(1.9, 1.0, sPop)})`;
+            }
+          }
+          winSrcEl.classList.add('winner');
+        } else {
+          loserEl.classList.remove('eliminated');
+          winSrcEl.classList.remove('winner');
+          const stamp = loserEl.querySelector('.elim-stamp');
+          if (stamp) stamp.style.opacity = '0';
+        }
+
+        // Phase 2 (0.85s -> 1.85s): Gold Wire traces from winner to next slot
+        const traceU = easeInOutCubic(clamp01((sec - 0.85) / 0.95));
+        wire.path.style.strokeDashoffset = `${wire.len * (1 - traceU)}`;
+        if (traceU > 0.01 && traceU < 0.995) {
+          const pt = wire.path.getPointAtLength(wire.len * traceU);
+          wire.spark.setAttribute('cx', `${pt.x}`);
+          wire.spark.setAttribute('cy', `${pt.y}`);
+          wire.spark.style.opacity = '1';
+        } else {
+          wire.spark.style.opacity = '0';
+        }
+
+        // Phase 3 (1.80s+): Destination Slot / Champion Pedestal Locks In!
+        if (anim.dest === 'champion') {
+          if (sec >= 1.8) {
+            pedestal.classList.add('crowned');
+            const popU = easeOutBack(clamp01((sec - 1.8) / 0.48));
+            const wrap = document.getElementById('pedestal-winner-wrap');
+            wrap.style.transform = `scale(${lerp(0.6, 1.0, popU)})`;
+            wrap.style.opacity = `${clamp01((sec - 1.8) / 0.22)}`;
+            document.getElementById('pedestal-eyebrow').textContent = '★ CHAMPION ACE WINNER ★';
+            confettiElapsed = sec - 1.82;
+          } else {
+            pedestal.classList.remove('crowned');
+            document.getElementById('pedestal-eyebrow').textContent = 'TOURNAMENT CHAMPION';
+          }
+        } else {
+          const destEl = slotEls[anim.dest];
+          if (sec >= 1.8) {
+            if (destEl.dataset.revealed !== '1') {
+              destEl.innerHTML = destEl.dataset.winHtml;
+              destEl.classList.remove('tbd');
+              destEl.dataset.revealed = '1';
+            }
+            const arrU = clamp01((sec - 1.8) / 0.42);
+            destEl.style.transform = `scale(${lerp(0.84, 1.0, easeOutBack(arrU))})`;
+            const fl = destEl.querySelector('.slot-flash');
+            if (fl) fl.style.opacity = `${Math.pow(1 - arrU, 2) * 0.9}`;
+          } else {
+            if (destEl.dataset.revealed !== '0') {
+              destEl.innerHTML = destEl.dataset.tbdHtml;
+              destEl.classList.add('tbd');
+              destEl.dataset.revealed = '0';
+            }
+          }
+        }
+
+        // Phase 4 (2.30s+): Spotlight Card + Up Next Pulse
+        const spotStart = anim.dest === 'champion' ? 2.4 : 2.25;
+        const spotU = easeOutCubic(clamp01((sec - spotStart) / 0.45));
+        spotlight.style.opacity = `${spotU}`;
+        spotlight.style.transform = `translateY(${lerp(22, 0, spotU)}px)`;
+
+        if (sec >= spotStart) {
+          const pulse = 0.5 + 0.5 * Math.sin((sec - spotStart) * 8.0);
+          if (step.nextPill) {
+            const pill = document.getElementById(step.nextPill);
+            if (pill) pill.classList.add('next');
+          }
+          for (const k of step.nextSlots) {
+            slotEls[k].classList.add('up-next');
+            const g = slotEls[k].querySelector('.slot-glow');
+            if (g) g.style.opacity = `${(0.45 + 0.55 * pulse) * spotU}`;
+          }
+        }
+      }
+
+      drawBackgroundCanvas(sec, confettiElapsed);
+    }
+
+    // Deterministic entry point for render-bracket.mjs
+    window.__renderFrame = (frameIndex, totalFrames) => {
+      const progress = totalFrames > 1 ? frameIndex / (totalFrames - 1) : 0;
+      renderAtSec(progress * currentDuration);
+    };
+
+    window.__bracketInfo = () => ({ step: currentStepKey, duration: currentDuration });
+
+    // Responsive fit when previewed in browser
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.getElementById('stage').style.transform = `scale(${params.get('render') === '1' ? 1 : s})`;
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    // Init & Interactive Scrubber (for local preview only)
+    buildScene(currentStepKey);
+    renderAtSec(0);
+
+    const stepSel = document.getElementById('step-select');
+    const scrub = document.getElementById('scrub');
+    const playBtn = document.getElementById('play-btn');
+    const timeReadout = document.getElementById('time-readout');
+    stepSel.value = currentStepKey;
+
+    let playing = false;
+    let playStart = 0;
+    let playOffset = 0;
+
+    stepSel.addEventListener('change', () => {
+      playing = false;
+      playBtn.textContent = 'Play';
+      playOffset = 0;
+      scrub.value = 0;
+      buildScene(stepSel.value);
+      renderAtSec(0);
+      timeReadout.textContent = '0.00s';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = 'Play';
+      const sec = (parseFloat(scrub.value) / 1000) * currentDuration;
+      playOffset = sec;
+      renderAtSec(sec);
+      timeReadout.textContent = `${sec.toFixed(2)}s`;
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) {
+        if (playOffset >= currentDuration - 0.05) playOffset = 0;
+        playStart = performance.now() - playOffset * 1000;
+        requestAnimationFrame(tick);
+      }
+    });
+
+    function tick(now) {
+      if (!playing) return;
+      const sec = Math.min(currentDuration, (now - playStart) / 1000);
+      playOffset = sec;
+      scrub.value = Math.round((sec / currentDuration) * 1000);
+      timeReadout.textContent = `${sec.toFixed(2)}s`;
+      renderAtSec(sec);
+      if (sec < currentDuration) requestAnimationFrame(tick);
+      else { playing = false; playBtn.textContent = 'Play'; }
+    }
+  </script>
+</body>
+</html>

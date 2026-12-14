@@ -29,11 +29,40 @@ function sidePan(side) {
   return side === 'left' ? -0.45 : 0.45;
 }
 
+function normalizeSide(rawSide) {
+  const team =
+    Array.isArray(rawSide.team) && rawSide.team.length > 0
+      ? rawSide.team.map((p, idx) => ({ ...p, slotIdx: idx }))
+      : [{ ...rawSide.pokemon, slotIdx: 0 }];
+  const trainer = {
+    ...rawSide.trainer,
+    partyCount: rawSide.trainer?.partyCount || Math.max(6, team.length),
+  };
+  return {
+    trainer,
+    team,
+    pokemon: team[0],
+    bagItems: Number(rawSide.bagItems ?? trainer.bagItems ?? 0),
+    bagItemName: rawSide.bagItemName || trainer.bagItemName || 'FULL RESTORE',
+  };
+}
+
+function resolveMoveIndex(poke, ev) {
+  if (typeof ev.moveIndex === 'number' && ev.moveIndex >= 0 && ev.moveIndex <= 3) {
+    return ev.moveIndex;
+  }
+  const moves = Array.isArray(poke?.moves) ? poke.moves : [];
+  const target = String(ev.moveName || '').trim().toLowerCase();
+  if (!target || moves.length === 0) return 0;
+  const idx = moves.findIndex((m) => String(m.name || '').trim().toLowerCase() === target);
+  return idx >= 0 ? idx : 0;
+}
+
 /**
- * Compiles a battle JSON document into deterministic curves, audio cues,
- * cut-in ducking windows, item consumption timestamps, and lookup structures
- * shared identically by the browser engine (`src/engine.js`) and headless
- * exporter (`render.mjs`).
+ * Compiles 1v1 or full 6v6 battle JSON documents into deterministic curves,
+ * opening VS clash intro, 1-column moveset lock-on windows, active turn ownership,
+ * trainer animation windows, turn/weather countdowns, switch/recall timelines,
+ * status/bag trackers, PBR camera cues, elimination cut-ins, and 1:1 audio cues.
  */
 export function compileBattle(raw) {
   if (!raw || !raw.sides || !raw.sides.left || !raw.sides.right) {
@@ -42,15 +71,71 @@ export function compileBattle(raw) {
 
   const durationSec = Number(raw.durationSec || 25.0);
   const sides = {
-    left: raw.sides.left,
-    right: raw.sides.right,
+    left: normalizeSide(raw.sides.left),
+    right: normalizeSide(raw.sides.right),
   };
-  const events = Array.isArray(raw.events) ? raw.events : [];
+  const hasDualCubes =
+    raw.dualMovesets === true ||
+    (sides.left.team.some((p) => Array.isArray(p.moves) && p.moves.length > 0) &&
+      sides.right.team.some((p) => Array.isArray(p.moves) && p.moves.length > 0));
 
-  const hpChanges = { left: [], right: [] };
-  const statChanges = { left: [], right: [] };
-  const itemConsumedAt = { left: null, right: null };
+  const rawEvents = Array.isArray(raw.events) ? raw.events : [];
+  const events = [];
+
+  const hpChanges = {
+    left: sides.left.team.map(() => []),
+    right: sides.right.team.map(() => []),
+  };
+  const statusTimeline = {
+    left: sides.left.team.map(() => []),
+    right: sides.right.team.map(() => []),
+  };
+  const itemConsumedAt = {
+    left: sides.left.team.map(() => null),
+    right: sides.right.team.map(() => null),
+  };
+  const slotFaints = {
+    left: sides.left.team.map(() => null),
+    right: sides.right.team.map(() => null),
+  };
   const faintInfo = { left: null, right: null };
+  const statChanges = { left: [], right: [] };
+  const cubeActions = { left: [], right: [] };
+  const trainerActionWindows = { left: [], right: [] };
+  const turnTimeline = [];
+
+  const activeTimeline = {
+    left: [
+      {
+        slotIdx: 0,
+        fromSlotIdx: -1,
+        recallStartSec: null,
+        recallEndSec: null,
+        releaseSec: sides.left.team[0].throw?.releaseSec ?? 0.55,
+        landSec: sides.left.team[0].throw?.landSec ?? 1.08,
+        spawnSec: sides.left.team[0].throw?.spawnSec ?? 1.22,
+      },
+    ],
+    right: [
+      {
+        slotIdx: 0,
+        fromSlotIdx: -1,
+        recallStartSec: null,
+        recallEndSec: null,
+        releaseSec: sides.right.team[0].throw?.releaseSec ?? 2.0,
+        landSec: sides.right.team[0].throw?.landSec ?? 2.52,
+        spawnSec: sides.right.team[0].throw?.spawnSec ?? 2.66,
+      },
+    ],
+  };
+  const switchEvents = [];
+  const bagTimeline = {
+    left: [{ startSec: 0, remaining: sides.left.bagItems }],
+    right: [{ startSec: 0, remaining: sides.right.bagItems }],
+  };
+  const weatherTimeline = [];
+  const cameraCues = Array.isArray(raw.cameraCues) ? [...raw.cameraCues] : [];
+
   const cutins = [];
   const moveCallouts = [];
   const freezeCallouts = [];
@@ -69,12 +154,53 @@ export function compileBattle(raw) {
     }
   };
 
+  const pushCamera = (cam) => {
+    if (!cam) return;
+    if (Array.isArray(cam)) {
+      for (const c of cam) cameraCues.push(c);
+    } else {
+      cameraCues.push(cam);
+    }
+  };
+
+  let lastRegisteredTurn = 0;
+  const registerTurn = (turnNum, sec) => {
+    if (typeof turnNum === 'number' && turnNum > lastRegisteredTurn && typeof sec === 'number') {
+      lastRegisteredTurn = turnNum;
+      turnTimeline.push({ turn: turnNum, startSec: sec });
+    }
+  };
+
+  // 0. Optional Opening Vertical Portrait "VS" Clash Intro
+  const vsIntro = raw.vsIntro
+    ? {
+        startSec: Number(raw.vsIntro.startSec ?? 0),
+        endSec: Number(raw.vsIntro.endSec ?? 2.8),
+        ribbon: raw.vsIntro.ribbon || raw.roundLabel || raw.title || 'CHAMPIONSHIP 6V6',
+        leftName: raw.vsIntro.leftName || sides.left.trainer.name,
+        leftRole: raw.vsIntro.leftRole || 'DRAGON MASTER',
+        leftImage: raw.vsIntro.leftImage || './assets/sprites/lance_vs.png',
+        rightName: raw.vsIntro.rightName || sides.right.trainer.name,
+        rightRole: raw.vsIntro.rightRole || 'WATER CHAMPION',
+        rightImage: raw.vsIntro.rightImage || './assets/sprites/wallace_vs.png',
+      }
+    : null;
+
+  if (vsIntro) {
+    pushCue({ slot: 'cutin', t: Number((vsIntro.startSec + 0.18).toFixed(3)), pan: 0, vol: 0.92, maxDur: 0.85 });
+    flashes.push({ startSec: Math.max(0, vsIntro.endSec - 0.16), dur: 0.28, peak: 0.72 });
+  }
+
   // 1. Opening Pokéball throws & cries
   for (const sideKey of ['left', 'right']) {
-    const poke = sides[sideKey].pokemon;
+    const poke = sides[sideKey].team[0];
     const tw = poke.throw;
     if (!tw) continue;
     const pan = sidePan(sideKey);
+    trainerActionWindows[sideKey].push({
+      startSec: Math.max(0, (tw.windupSec ?? tw.releaseSec - 0.25) - 0.05),
+      endSec: tw.spawnSec + 0.25,
+    });
     pushCue({ slot: 'ball_throw', t: tw.releaseSec, pan: pan * 1.15, vol: 0.9, maxDur: 0.65 });
     pushCue({ slot: 'ball_bounce', t: tw.landSec, pan, vol: 0.85, maxDur: 0.45 });
     pushCue({ slot: 'ball_open', t: tw.spawnSec, pan, vol: 0.95, maxDur: 0.7 });
@@ -87,13 +213,13 @@ export function compileBattle(raw) {
     });
   }
 
-  // 2. Intro HP plates & Moveset dock UI SFX
+  // 2. Intro HP plates & Legacy 1v1 Moveset dock UI SFX
   const intro = raw.intro || {};
   const hpInSec = Number(intro.hpInSec ?? 6.0);
   const typeInSec = Number(intro.typeInSec ?? hpInSec + 0.35);
   pushCue({ slot: 'ui_cursor', t: hpInSec, pan: 0, vol: 0.72, maxDur: 0.3 });
 
-  if (intro.moveset) {
+  if (intro.moveset && !hasDualCubes) {
     const ms = intro.moveset;
     const stepSec = Number(ms.stepSec ?? 0.28);
     pushCue({ slot: 'ui_cursor', t: ms.inSec, pan: 0, vol: 0.68, maxDur: 0.25 });
@@ -115,21 +241,26 @@ export function compileBattle(raw) {
     });
   }
 
-  // Track running HP per side so we know exact before/after values
+  const activeSlot = { left: 0, right: 0 };
   const runningHp = {
-    left: sides.left.pokemon.maxHp,
-    right: sides.right.pokemon.maxHp,
+    left: sides.left.team.map((p) => p.maxHp),
+    right: sides.right.team.map((p) => p.maxHp),
+  };
+  const runningBag = {
+    left: sides.left.bagItems,
+    right: sides.right.bagItems,
   };
 
-  function registerHpChange(sideKey, { startSec, endSec, delta, toHp, isHeal, shakeOnHit }) {
-    const maxHp = sides[sideKey].pokemon.maxHp;
-    const fromHp = runningHp[sideKey];
+  function registerHpChange(sideKey, slotIdx, { startSec, endSec, delta, toHp, isHeal, shakeOnHit }) {
+    const poke = sides[sideKey].team[slotIdx];
+    const maxHp = poke.maxHp;
+    const fromHp = runningHp[sideKey][slotIdx];
     const targetHp =
       typeof toHp === 'number'
         ? Math.max(0, Math.min(maxHp, toHp))
         : Math.max(0, Math.min(maxHp, fromHp + (delta || 0)));
-    runningHp[sideKey] = targetHp;
-    hpChanges[sideKey].push({
+    runningHp[sideKey][slotIdx] = targetHp;
+    hpChanges[sideKey][slotIdx].push({
       startSec,
       endSec,
       fromHp,
@@ -146,16 +277,17 @@ export function compileBattle(raw) {
     pushCue({ slot: 'ui_confirm', t: fc.startSec, pan: 0, vol: 0.82, maxDur: 0.4 });
   }
 
-  function registerItemProc(itemEv) {
+  function registerItemProc(itemEv, slotOverride = null) {
     const targetSide = itemEv.side || itemEv.target || 'left';
+    const slotIdx = slotOverride ?? activeSlot[targetSide];
     const pan = sidePan(targetSide);
     const fxStart = Number(itemEv.fxStart ?? itemEv.startSec);
     const fxEnd = Number(itemEv.fxEnd ?? fxStart + 1.55);
     const healStart = Number(itemEv.healStart ?? fxStart + 0.1);
     const healEnd = Number(itemEv.healEnd ?? fxStart + 1.15);
 
-    if (itemEv.consumesItem !== false && itemConsumedAt[targetSide] === null) {
-      itemConsumedAt[targetSide] = fxStart;
+    if (itemEv.consumesItem !== false && itemConsumedAt[targetSide][slotIdx] === null) {
+      itemConsumedAt[targetSide][slotIdx] = fxStart;
     }
 
     if (itemEv.toast) {
@@ -188,12 +320,13 @@ export function compileBattle(raw) {
       shakes.push({ startSec: fxStart, dur: 0.35, mag: 0.18 });
     } else {
       pushCue({ slot: 'potion', t: fxStart, pan, vol: 0.92, maxDur: 1.55 });
-      if (typeof itemEv.healAmount === 'number' || typeof itemEv.hpAfter === 'number') {
-        const { fromHp, toHp } = registerHpChange(targetSide, {
+      if (typeof itemEv.healAmount === 'number' || typeof itemEv.hpAfter === 'number' || itemEv.healToFull) {
+        const targetHp = itemEv.healToFull ? sides[targetSide].team[slotIdx].maxHp : itemEv.hpAfter;
+        const { fromHp, toHp } = registerHpChange(targetSide, slotIdx, {
           startSec: healStart,
           endSec: healEnd,
           delta: itemEv.healAmount,
-          toHp: itemEv.hpAfter,
+          toHp: targetHp,
           isHeal: true,
         });
         const actualHeal = Math.max(0, Math.round(toHp - fromHp));
@@ -202,7 +335,7 @@ export function compileBattle(raw) {
           side: targetSide,
           triggerSec: healStart + 0.1,
           kind: 'heal',
-          valueText: itemEv.popupText || `+${actualHeal} HP`,
+          valueText: itemEv.popupText || (actualHeal > 0 ? `+${actualHeal} HP` : 'CURED!'),
           badgeText: itemEv.badgeText || null,
           badgeStyle: 'heal',
           crit: false,
@@ -211,11 +344,15 @@ export function compileBattle(raw) {
     }
   }
 
-  function registerKo(sideKey, koCfg, fallbackTrigger) {
-    const startSec = Number(koCfg.faintStartSec ?? fallbackTrigger + 1.0);
+  function registerKo(sideKey, slotIdx, koCfg, fallbackTrigger) {
+    const startSec = Number(koCfg.faintStartSec ?? fallbackTrigger + 0.95);
     const doneSec = Number(koCfg.faintDoneSec ?? startSec + 0.72);
-    faintInfo[sideKey] = { faintStartSec: startSec, faintDoneSec: doneSec };
-    const poke = sides[sideKey].pokemon;
+    const info = { faintStartSec: startSec, faintDoneSec: doneSec, slotIdx };
+    slotFaints[sideKey][slotIdx] = info;
+    faintInfo[sideKey] = info;
+    statusTimeline[sideKey][slotIdx].push({ startSec: doneSec, status: null });
+
+    const poke = sides[sideKey].team[slotIdx];
     const pan = sidePan(sideKey);
 
     pushCue({
@@ -238,16 +375,183 @@ export function compileBattle(raw) {
   }
 
   // 3. Process chronological battle events
-  for (let idx = 0; idx < events.length; idx++) {
-    const ev = events[idx];
+  for (let idx = 0; idx < rawEvents.length; idx++) {
+    const ev = rawEvents[idx];
+    pushCamera(ev.camera);
+
+    if (ev.type === 'turn') {
+      registerTurn(Number(ev.turn), Number(ev.startSec));
+      continue;
+    }
+
+    if (typeof ev.turn === 'number') {
+      const tAnchor = ev.shout?.startSec ?? ev.recallStartSec ?? ev.releaseSec ?? ev.startSec ?? ev.fxStart;
+      registerTurn(ev.turn, Number(tAnchor));
+    }
+
+    if (ev.type === 'camera') {
+      pushCamera(ev);
+      continue;
+    }
+
+    if (ev.type === 'weather') {
+      weatherTimeline.push({
+        type: ev.weather || 'rain',
+        startSec: Number(ev.startSec),
+        endSec: Number(ev.endSec ?? durationSec),
+        label: ev.label || (ev.weather === 'rain' ? 'RAIN' : ''),
+        totalTurns: typeof ev.totalTurns === 'number' ? ev.totalTurns : null,
+        startTurn: typeof ev.startTurn === 'number' ? ev.startTurn : lastRegisteredTurn || 1,
+      });
+      if (ev.toast) {
+        toasts.push({
+          startSec: ev.toastStart ?? ev.startSec,
+          endSec: ev.toastEnd ?? ev.startSec + 1.7,
+          text: ev.toast,
+          color: ev.color || '#38bdf8',
+          icon: ev.icon || 'berry',
+        });
+      }
+      continue;
+    }
+
+    if (ev.type === 'switch') {
+      const sideKey = ev.side || 'left';
+      const fromSlotIdx = activeSlot[sideKey];
+      const toSlotIdx = Number(ev.toIndex);
+      const nextPoke = sides[sideKey].team[toSlotIdx];
+      if (!nextPoke) continue;
+
+      const isFromFaint = Boolean(ev.fromFaint || ev.recallStartSec === undefined || ev.recallStartSec === null);
+      const recallStartSec = isFromFaint ? null : Number(ev.recallStartSec);
+      const recallEndSec = isFromFaint ? null : Number(ev.recallEndSec ?? recallStartSec + 0.52);
+      const releaseSec = Number(ev.releaseSec ?? (recallEndSec ? recallEndSec + 0.25 : ev.startSec + 0.35));
+      const landSec = Number(ev.landSec ?? releaseSec + 0.45);
+      const spawnSec = Number(ev.spawnSec ?? landSec + 0.14);
+      const windupSec = Number(ev.windupSec ?? Math.max(0, releaseSec - 0.2));
+
+      activeSlot[sideKey] = toSlotIdx;
+      statChanges[sideKey].push({ startSec: recallStartSec ?? releaseSec, reset: true });
+
+      const swRecord = {
+        side: sideKey,
+        fromSlotIdx,
+        slotIdx: toSlotIdx,
+        recallStartSec,
+        recallEndSec,
+        windupSec,
+        releaseSec,
+        landSec,
+        spawnSec,
+      };
+      activeTimeline[sideKey].push(swRecord);
+      switchEvents.push(swRecord);
+
+      const actStart = Math.min(ev.shout?.startSec ?? releaseSec, recallStartSec ?? releaseSec);
+      trainerActionWindows[sideKey].push({ startSec: actStart, endSec: spawnSec + 0.2 });
+
+      if (hasDualCubes) {
+        cubeActions[sideKey].push({
+          kind: 'switch',
+          label: ev.cubeLabel || `⇄ SWITCH: ${nextPoke.name.toUpperCase()}`,
+          startSec: actStart,
+          endSec: spawnSec + 0.22,
+          color: sideKey === 'left' ? '#38bdf8' : '#facc15',
+        });
+      }
+
+      if (ev.shout) {
+        shouts[sideKey].push({ startSec: ev.shout.startSec, endSec: ev.shout.endSec, text: ev.shout.text });
+      }
+      if (ev.toast) {
+        toasts.push({
+          startSec: ev.toastStart ?? releaseSec - 0.1,
+          endSec: ev.toastEnd ?? spawnSec + 1.25,
+          text: ev.toast,
+          color: ev.color || (sideKey === 'left' ? '#38bdf8' : '#facc15'),
+          icon: ev.icon || 'bolt',
+        });
+      }
+
+      const pan = sidePan(sideKey);
+      if (!isFromFaint) {
+        pushCue({ slot: 'ball_open', t: recallStartSec, pan, vol: 0.78, maxDur: 0.55 });
+      }
+      pushCue({ slot: 'ball_throw', t: releaseSec, pan: pan * 1.15, vol: 0.9, maxDur: 0.65 });
+      pushCue({ slot: 'ball_bounce', t: landSec, pan, vol: 0.85, maxDur: 0.45 });
+      pushCue({ slot: 'ball_open', t: spawnSec, pan, vol: 0.95, maxDur: 0.7 });
+      pushCue({
+        slot: nextPoke.crySlot || 'cry_garchomp',
+        t: Number((spawnSec + 0.1).toFixed(3)),
+        pan,
+        vol: 1.0,
+        maxDur: 1.3,
+      });
+
+      events.push(ev);
+      continue;
+    }
+
+    if (ev.type === 'trainer_item') {
+      const sideKey = ev.side || 'left';
+      const slotIdx = activeSlot[sideKey];
+      const fxStart = Number(ev.fxStart ?? ev.startSec);
+      const fxEnd = Number(ev.fxEnd ?? fxStart + 1.55);
+      const actStart = ev.shout?.startSec ?? Math.max(0, fxStart - 0.25);
+
+      trainerActionWindows[sideKey].push({ startSec: actStart, endSec: fxStart + 0.65 });
+
+      if (hasDualCubes) {
+        cubeActions[sideKey].push({
+          kind: 'item',
+          label: ev.cubeLabel || `✚ ${(ev.itemName || 'FULL RESTORE').toUpperCase()}`,
+          startSec: actStart,
+          endSec: fxEnd,
+          color: '#4ade80',
+        });
+      }
+
+      if (ev.shout) {
+        shouts[sideKey].push({ startSec: ev.shout.startSec, endSec: ev.shout.endSec, text: ev.shout.text });
+      }
+
+      runningBag[sideKey] = Math.max(0, runningBag[sideKey] - 1);
+      bagTimeline[sideKey].push({ startSec: fxStart, remaining: runningBag[sideKey] });
+
+      if (ev.clearsStatus !== false) {
+        statusTimeline[sideKey][slotIdx].push({ startSec: fxStart + 0.15, status: null });
+      }
+
+      const vfxProxy = {
+        ...ev,
+        type: 'item_proc',
+        originalType: 'trainer_item',
+        side: sideKey,
+        variant: 'move_heal',
+        hideIcon: true,
+        consumesItem: false,
+        healToFull: ev.healToFull !== false,
+        color: ev.color || '#38bdf8',
+        badgeText: ev.badgeText || (ev.itemName || 'FULL RESTORE').toUpperCase(),
+      };
+      registerItemProc(vfxProxy, slotIdx);
+      events.push(vfxProxy);
+      continue;
+    }
+
     if (ev.type === 'freeze_callout') {
       registerFreezeCallout(ev);
+      events.push(ev);
       continue;
     }
+
     if (ev.type === 'item_proc') {
-      registerItemProc(ev);
+      const sideKey = ev.side || ev.target || 'left';
+      registerItemProc(ev, activeSlot[sideKey]);
+      events.push(ev);
       continue;
     }
+
     if (ev.type === 'toast') {
       toasts.push({
         startSec: ev.startSec,
@@ -256,18 +560,80 @@ export function compileBattle(raw) {
         color: ev.color || '#38bdf8',
         icon: ev.icon || 'berry',
       });
+      events.push(ev);
       continue;
     }
+
     if (ev.type === 'ability') {
       abilityBanners.push(ev);
       pushCue({ slot: 'intimidate', t: ev.startSec, pan: sidePan(ev.side || 'left'), vol: 0.9, maxDur: 0.75 });
+      if (Array.isArray(ev.statChanges) && ev.targetSide) {
+        const trig = Number(ev.statTriggerSec ?? ev.startSec + 0.35);
+        for (const sc of ev.statChanges) {
+          statChanges[ev.targetSide].push({ startSec: trig, stat: sc.stat, delta: sc.delta });
+        }
+        const label = ev.popupText || ev.statChanges.map((sc) => `${sc.delta >= 0 ? '▲' : '▼'} ${sc.stat}`).join('  ');
+        popups.push({
+          id: `ab_${idx}_${trig}`,
+          side: ev.targetSide,
+          triggerSec: trig,
+          kind: ev.statChanges[0].delta < 0 ? 'debuff' : 'buff',
+          valueText: label,
+          badgeText: ev.title || 'ABILITY',
+          badgeStyle: ev.statChanges[0].delta < 0 ? 'ko' : 'buff',
+          crit: false,
+        });
+      }
+      events.push(ev);
       continue;
     }
-    if (ev.type !== 'move') continue;
+
+    if (ev.type !== 'move') {
+      events.push(ev);
+      continue;
+    }
 
     const actor = ev.actor || 'left';
     const target = ev.target || (ev.vfx === 'stat_boost' || ev.vfx === 'heal_or_sash' ? actor : otherSide(actor));
+    const actorSlotIdx = activeSlot[actor];
+    const targetSlotIdx = activeSlot[target];
     const targetPan = sidePan(target);
+    const actorPoke = sides[actor].team[actorSlotIdx];
+
+    if (hasDualCubes && ev.moveName) {
+      const moveIdx = resolveMoveIndex(actorPoke, ev);
+      const scanStart = Number(
+        ev.cubeScanStartSec ??
+          (ev.shout ? Math.max(0, ev.shout.startSec - 0.12) : Math.max(0, (ev.startSec ?? 0) - 0.45))
+      );
+      const lockSec = Number(
+        ev.cubeLockSec ?? (ev.shout ? ev.shout.startSec + 0.36 : Math.max(scanStart + 0.28, (ev.startSec ?? 0) - 0.08))
+      );
+      const cubeEnd = Number(
+        ev.cubeEndSec ?? Math.max(ev.endSec ?? (ev.startSec ?? 0) + 1.0, (ev.shout?.endSec ?? 0) + 0.25)
+      );
+      cubeActions[actor].push({
+        kind: 'move',
+        slotIdx: actorSlotIdx,
+        moveIndex: moveIdx,
+        moveName: ev.moveName,
+        startSec: scanStart,
+        lockSec,
+        endSec: cubeEnd,
+      });
+      pushCue({ slot: 'ui_confirm', t: lockSec, pan: sidePan(actor) * 0.6, vol: 0.44, maxDur: 0.28 });
+    }
+
+    if (ev.setWeather) {
+      weatherTimeline.push({
+        type: ev.setWeather.type || 'rain',
+        startSec: Number(ev.setWeather.startSec ?? ev.fxStart ?? ev.startSec),
+        endSec: Number(ev.setWeather.endSec ?? durationSec),
+        label: ev.setWeather.label || 'RAIN',
+        totalTurns: typeof ev.setWeather.totalTurns === 'number' ? ev.setWeather.totalTurns : null,
+        startTurn: typeof ev.setWeather.startTurn === 'number' ? ev.setWeather.startTurn : lastRegisteredTurn || 1,
+      });
+    }
 
     if (ev.shout) {
       shouts[actor].push({
@@ -275,14 +641,19 @@ export function compileBattle(raw) {
         endSec: ev.shout.endSec,
         text: ev.shout.text,
       });
+      trainerActionWindows[actor].push({
+        startSec: ev.shout.startSec,
+        endSec: ev.shout.endSec + 0.2,
+      });
     }
 
-    const hasFinisherCutin = Boolean(ev.cutin && ev.isFinisher);
-    if (hasFinisherCutin) {
+    const hasCutin = Boolean(ev.cutin);
+    if (hasCutin) {
       cutins.push({
         startSec: ev.cutin.startSec,
         endSec: ev.cutin.endSec,
         actor,
+        actorSlotIdx,
         eyebrow: ev.cutin.eyebrow || 'FINAL BLOW',
         moveName: ev.cutin.title || `${ev.moveName.toUpperCase()}!`,
         sub: ev.cutin.subtitle || 'CHAMPION FINISHER',
@@ -299,7 +670,11 @@ export function compileBattle(raw) {
         maxDur: 0.85,
       });
     } else if (ev.moveName && ev.suppressCallout !== true) {
-      const defaultStart = ev.calloutStartSec ?? (ev.shout ? Number((ev.shout.endSec + 0.05).toFixed(3)) : (ev.rushSec ?? ev.chargeSec ?? ev.jumpSec ?? ev.fxStart ?? ev.startSec ?? 0));
+      const defaultStart =
+        ev.calloutStartSec ??
+        (ev.shout
+          ? Number((ev.shout.endSec + 0.05).toFixed(3))
+          : ev.rushSec ?? ev.chargeSec ?? ev.jumpSec ?? ev.fxStart ?? ev.startSec ?? 0);
       const calloutDur = Number(ev.calloutDurSec ?? 0.95);
       const moveType = ev.moveType || (ev.vfx === 'beam' ? 'Ice' : ev.vfx === 'ground_slam' ? 'Ground' : 'Dragon');
       moveCallouts.push({
@@ -338,6 +713,31 @@ export function compileBattle(raw) {
         maxDur: 0.85,
       });
       shakes.push({ startSec: hitSec, dur: 0.85, mag: 0.42 });
+    } else if (ev.vfx === 'thunder_bolt') {
+      const strikeSec = Number(ev.strikeSec ?? ev.fireSec ?? (ev.startSec ?? 0) + 0.24);
+      const hitSec = Number(ev.hits?.[0]?.hitSec ?? strikeSec + 0.08);
+      rumbleTimes.push(hitSec);
+      pushCue({
+        slot: ev.sfx || 'thunder',
+        t: strikeSec,
+        pan: targetPan * 0.55,
+        vol: 1.0,
+        maxDur: 1.3,
+      });
+      shakes.push({ startSec: hitSec, dur: 0.62, mag: 0.32 });
+      flashes.push({ startSec: strikeSec, dur: 0.16, peak: 0.38 });
+    } else if (ev.vfx === 'waterfall_drop' || ev.vfx === 'water_spout') {
+      const castSec = Number(ev.dropSec ?? ev.eruptSec ?? ev.fireSec ?? ev.startSec);
+      const hitSec = Number(ev.hits?.[0]?.hitSec ?? castSec + 0.22);
+      rumbleTimes.push(hitSec);
+      pushCue({
+        slot: ev.sfx || 'dragon_rush',
+        t: castSec,
+        pan: targetPan * 0.45,
+        vol: 0.94,
+        maxDur: 0.85,
+      });
+      shakes.push({ startSec: hitSec, dur: 0.62, mag: 0.3 });
     } else if (ev.vfx === 'beam') {
       const fireSec = Number(ev.fireSec ?? ev.startSec);
       pushCue({
@@ -375,9 +775,8 @@ export function compileBattle(raw) {
             delta: sc.delta,
           });
         }
-        const label = ev.popupText || ev.statChanges
-          .map((sc) => `${sc.delta >= 0 ? '▲' : '▼'} ${sc.stat}`)
-          .join('  ');
+        const label =
+          ev.popupText || ev.statChanges.map((sc) => `${sc.delta >= 0 ? '▲' : '▼'} ${sc.stat}`).join('  ');
         popups.push({
           id: `${ev.id || 'stat'}_${idx}`,
           side: target,
@@ -386,6 +785,20 @@ export function compileBattle(raw) {
           valueText: label,
           badgeText: ev.badgeText || ev.moveName.toUpperCase(),
           badgeStyle: isDown ? 'ko' : 'buff',
+          crit: false,
+        });
+      }
+      if (ev.applyStatus) {
+        const trig = Number(ev.statusTriggerSec ?? fxStart + 0.28);
+        statusTimeline[target][targetSlotIdx].push({ startSec: trig, status: ev.applyStatus });
+        popups.push({
+          id: `${ev.id || 'status'}_${idx}`,
+          side: target,
+          triggerSec: trig,
+          kind: 'debuff',
+          valueText: ev.popupText || `${ev.applyStatus}!`,
+          badgeText: ev.badgeText || ev.moveName.toUpperCase(),
+          badgeStyle: ev.badgeStyle || 'gold',
           crit: false,
         });
       }
@@ -399,11 +812,14 @@ export function compileBattle(raw) {
         });
       }
     } else if (ev.vfx === 'heal_or_sash') {
-      registerItemProc({
-        ...ev,
-        side: target,
-        consumesItem: ev.consumesItem === true,
-      });
+      registerItemProc(
+        {
+          ...ev,
+          side: target,
+          consumesItem: ev.consumesItem === true,
+        },
+        targetSlotIdx
+      );
       if (ev.afterFreezeCallout) {
         registerFreezeCallout(ev.afterFreezeCallout);
       }
@@ -419,7 +835,6 @@ export function compileBattle(raw) {
       });
     }
 
-    // Process hits (single hit or multi-hit array like Dual Chop)
     const hits = Array.isArray(ev.hits)
       ? ev.hits
       : typeof ev.hitSec === 'number'
@@ -432,6 +847,8 @@ export function compileBattle(raw) {
               effectiveness: ev.effectiveness,
               badgeText: ev.badgeText,
               badgeStyle: ev.badgeStyle,
+              immune: ev.immune,
+              applyStatus: ev.applyStatus,
               ko: ev.ko,
               faintStartSec: ev.faintStartSec,
               faintDoneSec: ev.faintDoneSec,
@@ -443,6 +860,23 @@ export function compileBattle(raw) {
     for (let hi = 0; hi < hits.length; hi++) {
       const hit = hits[hi];
       const hitSec = Number(hit.hitSec);
+
+      if (hit.immune) {
+        pushCue({ slot: 'stat_drop', t: hitSec, pan: targetPan, vol: 0.9, maxDur: 0.65 });
+        popups.push({
+          id: `${ev.id || 'move'}_${idx}_imm${hi}`,
+          side: target,
+          triggerSec: hitSec,
+          kind: 'sash',
+          valueText: hit.valueText || 'NO EFFECT!',
+          badgeText: hit.badgeText || 'IMMUNE',
+          badgeStyle: hit.badgeStyle || 'gold',
+          crit: false,
+        });
+        if (hit.afterFreezeCallout) registerFreezeCallout(hit.afterFreezeCallout);
+        continue;
+      }
+
       const drainDur = hit.ko ? 0.78 : Number(hit.drainDur ?? 0.62);
 
       if (ev.vfx === 'slash_flurry') {
@@ -466,7 +900,7 @@ export function compileBattle(raw) {
         pushCue({ slot: 'hit_crit', t: Number((hitSec + 0.02).toFixed(3)), pan: targetPan, vol: 0.95, maxDur: 0.7 });
       }
 
-      const { fromHp, toHp } = registerHpChange(target, {
+      const { fromHp, toHp } = registerHpChange(target, targetSlotIdx, {
         startSec: hitSec,
         endSec: hitSec + drainDur,
         delta: typeof hit.damage === 'number' ? -Math.abs(hit.damage) : 0,
@@ -485,18 +919,36 @@ export function compileBattle(raw) {
         badgeText: hit.badgeText || null,
         badgeStyle:
           hit.badgeStyle ||
-          (hit.ko ? 'ko' : ev.vfx === 'beam' ? 'ice' : ev.vfx === 'dragon_charge' ? 'dragon' : 'ground'),
+          (hit.ko
+            ? 'ko'
+            : ev.vfx === 'beam' || ev.vfx === 'waterfall_drop' || ev.vfx === 'water_spout'
+              ? 'ice'
+              : ev.vfx === 'dragon_charge'
+                ? 'dragon'
+                : 'ground'),
         crit: Boolean(hit.crit),
       });
+
+      if (hit.applyStatus) {
+        statusTimeline[target][targetSlotIdx].push({ startSec: hitSec + 0.25, status: hit.applyStatus });
+      }
 
       if (ev.vfx === 'beam' || ev.vfx === 'slash_flurry' || ev.vfx === 'projectile_burst') {
         shakes.push({ startSec: hitSec, dur: 0.52, mag: hit.crit || hit.ko ? 0.34 : 0.24 });
       }
-      if (hit.flash || hit.crit || hit.ko || ev.vfx === 'beam' || ev.vfx === 'dragon_charge') {
-        flashes.push({ startSec: hitSec, dur: 0.17, peak: hit.ko ? 0.44 : hit.crit ? 0.48 : 0.36 });
+      if (
+        hit.flash ||
+        hit.crit ||
+        hit.ko ||
+        ev.vfx === 'beam' ||
+        ev.vfx === 'dragon_charge' ||
+        ev.vfx === 'waterfall_drop' ||
+        ev.vfx === 'water_spout'
+      ) {
+        flashes.push({ startSec: hitSec, dur: 0.17, peak: hit.ko ? 0.44 : hit.crit ? 0.48 : 0.34 });
       }
 
-      const maxHp = sides[target].pokemon.maxHp;
+      const maxHp = sides[target].team[targetSlotIdx].maxHp;
       if (!hit.ko && toHp > 0 && toHp / maxHp <= 0.22 && !hit.suppressLowHp) {
         pushCue({
           slot: 'low_hp',
@@ -508,20 +960,21 @@ export function compileBattle(raw) {
       }
 
       if (hit.ko) {
-        registerKo(target, hit, hitSec);
+        registerKo(target, targetSlotIdx, hit, hitSec);
       }
 
       if (hit.afterProc) {
-        registerItemProc(hit.afterProc);
+        registerItemProc(hit.afterProc, targetSlotIdx);
       }
 
       if (hit.afterFreezeCallout) {
         registerFreezeCallout(hit.afterFreezeCallout);
       }
     }
+
+    events.push({ ...ev, actorSlotIdx, targetSlotIdx });
   }
 
-  // Optional Post-KO Winner Broadcast Banner
   const winnerBanner = raw.winnerBanner || null;
   if (winnerBanner && typeof winnerBanner.startSec === 'number') {
     pushCue({
@@ -534,6 +987,7 @@ export function compileBattle(raw) {
   }
 
   sfxCues.sort((a, b) => a.t - b.t);
+  cameraCues.sort((a, b) => a.startSec - b.startSec);
 
   const cutinDuckWindows = cutins.map((c) => [
     Math.max(0, Number((c.startSec - 0.05).toFixed(3))),
@@ -545,6 +999,9 @@ export function compileBattle(raw) {
     id: raw.id || 'battle',
     title: raw.title || 'HD-2D Champion Arena',
     roundLabel: raw.roundLabel || '',
+    arena: raw.arena || 'sinnoh_chamber',
+    hasDualCubes,
+    vsIntro,
     durationSec,
     bgmFile: raw.bgm || 'dpp_bgm.mp3',
     camera: {
@@ -564,8 +1021,18 @@ export function compileBattle(raw) {
     events,
     hpChanges,
     statChanges,
+    statusTimeline,
     itemConsumedAt,
+    slotFaints,
     faintInfo,
+    activeTimeline,
+    switchEvents,
+    bagTimeline,
+    weatherTimeline,
+    turnTimeline,
+    cubeActions,
+    trainerActionWindows,
+    cameraCues,
     cutins,
     moveCallouts,
     freezeCallouts,
@@ -582,17 +1049,111 @@ export function compileBattle(raw) {
   };
 }
 
-/**
- * Deterministically evaluates { current, trail, shakeX } HP state at `sec`.
- */
+export function isVsIntroActiveAt(compiled, sec) {
+  const v = compiled.vsIntro;
+  return Boolean(v && sec >= v.startSec && sec <= v.endSec);
+}
+
+export function getTurnAt(compiled, sec) {
+  const list = compiled.turnTimeline;
+  if (!list || list.length === 0) return null;
+  let cur = null;
+  for (const item of list) {
+    if (sec >= item.startSec) cur = item.turn;
+    else break;
+  }
+  return cur;
+}
+
+export function getActiveCubeActionAt(compiled, sideKey, sec) {
+  const list = compiled.cubeActions?.[sideKey] || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const act = list[i];
+    if (sec >= act.startSec && sec <= act.endSec) return act;
+  }
+  return null;
+}
+
+export function getActiveTurnSideAt(compiled, sec) {
+  const leftAct = getActiveCubeActionAt(compiled, 'left', sec);
+  const rightAct = getActiveCubeActionAt(compiled, 'right', sec);
+  if (leftAct && !rightAct) return 'left';
+  if (rightAct && !leftAct) return 'right';
+  if (leftAct && rightAct) return leftAct.startSec >= rightAct.startSec ? 'left' : 'right';
+  return null;
+}
+
+export function getTrainerActionWindowAt(compiled, sideKey, sec) {
+  const list = compiled.trainerActionWindows?.[sideKey] || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const w = list[i];
+    if (sec >= w.startSec && sec <= w.endSec) return w;
+  }
+  return null;
+}
+
+export function getActiveSlotAt(compiled, sideKey, sec) {
+  const list = compiled.activeTimeline[sideKey];
+  let cur = list[0];
+  for (let i = 1; i < list.length; i++) {
+    if (sec >= list[i].spawnSec) cur = list[i];
+    else break;
+  }
+  return {
+    ...cur,
+    pokemon: compiled.sides[sideKey].team[cur.slotIdx],
+  };
+}
+
+export function getSlotVisibilityAt(compiled, sideKey, slotIdx, sec) {
+  const list = compiled.activeTimeline[sideKey];
+  let activeInterval = null;
+  for (let i = 0; i < list.length; i++) {
+    const entry = list[i];
+    if (entry.slotIdx !== slotIdx) continue;
+    const next = list[i + 1] || null;
+    const endLimit = next ? (next.recallEndSec ?? next.spawnSec) : compiled.durationSec + 10;
+    if (sec >= entry.spawnSec && sec <= endLimit) {
+      activeInterval = { entry, next };
+      break;
+    }
+  }
+
+  const faint = compiled.slotFaints[sideKey][slotIdx];
+  if (!activeInterval) return { visible: false, spawnSec: 0, recallProgress: 0, faint };
+  if (faint && sec >= faint.faintDoneSec) return { visible: false, spawnSec: activeInterval.entry.spawnSec, recallProgress: 0, faint };
+
+  let recallProgress = 0;
+  if (activeInterval.next && typeof activeInterval.next.recallStartSec === 'number') {
+    const rs = activeInterval.next.recallStartSec;
+    const re = activeInterval.next.recallEndSec ?? rs + 0.52;
+    if (sec >= rs) {
+      recallProgress = clamp01((sec - rs) / Math.max(0.05, re - rs));
+      if (sec >= re) return { visible: false, spawnSec: activeInterval.entry.spawnSec, recallProgress: 1, faint };
+    }
+  }
+
+  return { visible: true, spawnSec: activeInterval.entry.spawnSec, recallProgress, faint };
+}
+
+export function getSlotFaintInfo(compiled, sideKey, slotIdx) {
+  return compiled.slotFaints[sideKey][slotIdx] || null;
+}
+
 export function evaluateHpAt(compiled, sideKey, sec) {
-  const maxHp = compiled.sides[sideKey].pokemon.maxHp;
-  const fillIn = easeOutCubic(clamp01((sec - (compiled.intro.hpInSec + 0.1)) / 0.48));
-  let cur = maxHp * fillIn;
+  const active = getActiveSlotAt(compiled, sideKey, sec);
+  const slotIdx = active.slotIdx;
+  const maxHp = active.pokemon.maxHp;
+
+  let cur = maxHp;
+  if (slotIdx === 0 && sec < compiled.intro.hpInSec + 0.65) {
+    const fillIn = easeOutCubic(clamp01((sec - (compiled.intro.hpInSec + 0.1)) / 0.48));
+    cur = maxHp * fillIn;
+  }
   let trail = cur;
   let shakeX = 0;
 
-  for (const seg of compiled.hpChanges[sideKey]) {
+  for (const seg of compiled.hpChanges[sideKey][slotIdx]) {
     if (sec < seg.startSec) break;
     const dur = Math.max(0.05, seg.endSec - seg.startSec);
     if (seg.isHeal) {
@@ -611,17 +1172,19 @@ export function evaluateHpAt(compiled, sideKey, sec) {
     }
   }
 
-  return { current: cur, trail, maxHp, shakeX };
+  return { current: cur, trail, maxHp, shakeX, slotIdx };
 }
 
-/**
- * Evaluates cumulative stat stage badges (e.g., ATK +1, SPE +1) active at `sec`.
- */
 export function evaluateStatsAt(compiled, sideKey, sec) {
   const totals = new Map();
   const latestStart = new Map();
   for (const sc of compiled.statChanges[sideKey]) {
     if (sec < sc.startSec) continue;
+    if (sc.reset) {
+      totals.clear();
+      latestStart.clear();
+      continue;
+    }
     totals.set(sc.stat, (totals.get(sc.stat) || 0) + sc.delta);
     latestStart.set(sc.stat, sc.startSec);
   }
@@ -633,45 +1196,83 @@ export function evaluateStatsAt(compiled, sideKey, sec) {
   return result;
 }
 
-/**
- * Evaluates 6-Pokéball party strip states ('closed' | 'open' | 'fainted') at `sec`.
- */
+export function evaluateStatusAt(compiled, sideKey, slotIdx, sec) {
+  const list = compiled.statusTimeline[sideKey][slotIdx] || [];
+  let st = null;
+  for (const item of list) {
+    if (sec >= item.startSec) st = item.status;
+    else break;
+  }
+  return st;
+}
+
+export function evaluateBagAt(compiled, sideKey, sec) {
+  const total = compiled.sides[sideKey].bagItems || 0;
+  const label = compiled.sides[sideKey].bagItemName || 'FULL RESTORE';
+  let remaining = total;
+  for (const b of compiled.bagTimeline[sideKey]) {
+    if (sec >= b.startSec) remaining = b.remaining;
+    else break;
+  }
+  return { remaining, total, label };
+}
+
+export function getActiveWeatherAt(compiled, sec) {
+  for (let i = compiled.weatherTimeline.length - 1; i >= 0; i--) {
+    const w = compiled.weatherTimeline[i];
+    if (sec >= w.startSec && sec <= w.endSec) {
+      const fadeIn = clamp01((sec - w.startSec) / 0.8);
+      const fadeOut = clamp01((w.endSec - sec) / 0.8);
+      let label = w.label || w.type.toUpperCase();
+      if (typeof w.totalTurns === 'number') {
+        const curTurn = getTurnAt(compiled, sec) ?? w.startTurn;
+        const elapsedTurns = Math.max(0, curTurn - w.startTurn);
+        const left = Math.max(1, w.totalTurns - elapsedTurns);
+        label = `${w.label || 'RAIN'} • ${left} ${left === 1 ? 'TURN' : 'TURNS'} LEFT`;
+      }
+      return { type: w.type, label, intensity: Math.min(fadeIn, fadeOut) };
+    }
+  }
+  return null;
+}
+
 export function evaluatePartyAt(compiled, sideKey, sec) {
   const tr = compiled.sides[sideKey].trainer;
-  const poke = compiled.sides[sideKey].pokemon;
   const count = tr.partyCount || 6;
-  const faint = compiled.faintInfo[sideKey];
-  const firstState =
-    faint && sec >= faint.faintStartSec
-      ? 'fainted'
-      : poke.throw && sec >= poke.throw.releaseSec
-        ? 'open'
-        : 'closed';
-  const arr = [firstState];
-  for (let i = 1; i < count; i++) arr.push('closed');
+  const list = compiled.activeTimeline[sideKey];
+
+  let openIdx = -1;
+  for (let i = 0; i < list.length; i++) {
+    const entry = list[i];
+    const next = list[i + 1] || null;
+    if (sec >= entry.releaseSec) {
+      const recalled = next && typeof next.recallStartSec === 'number' && sec >= next.recallStartSec && sec < next.releaseSec;
+      openIdx = recalled ? -1 : entry.slotIdx;
+    }
+  }
+
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const f = compiled.slotFaints[sideKey][i];
+    if (f && sec >= f.faintStartSec) arr.push('fainted');
+    else if (i === openIdx) arr.push('open');
+    else arr.push('closed');
+  }
   return arr;
 }
 
-/**
- * Deterministically integrates environment animation time so flames and drifting dust
- * slow down to 0.2x during Tactical Breakdown Callouts without stateful drift.
- */
 export function evaluateEnvTimeAt(compiled, sec) {
   let slowedOverlap = 0;
   for (const fc of compiled.freezeCallouts) {
     if (sec <= fc.startSec) continue;
     const end = Math.min(sec, fc.endSec);
-    if (end > fc.startSec) {
-      slowedOverlap += end - fc.startSec;
-    }
+    if (end > fc.startSec) slowedOverlap += end - fc.startSec;
   }
   return Math.max(0, sec - slowedOverlap * 0.8);
 }
 
-/**
- * Evaluates active timeline phase label for the HUD scrubber bar.
- */
 export function getPhaseLabelAt(compiled, sec) {
+  if (isVsIntroActiveAt(compiled, sec)) return `${sec.toFixed(1)}s — Champion VS Intro`;
   if (compiled.winnerBanner && sec >= compiled.winnerBanner.startSec) {
     return `${sec.toFixed(1)}s — Winner Broadcast`;
   }
@@ -682,13 +1283,15 @@ export function getPhaseLabelAt(compiled, sec) {
   }
   if (sec < compiled.camera.sweepStartSec) return `${sec.toFixed(1)}s — Standoff & Throws`;
   if (sec < compiled.camera.sweepEndSec) return `${sec.toFixed(1)}s — 2D to 3D Sweep`;
-  if (compiled.intro.moveset && sec < compiled.intro.moveset.outSec + 0.35) return `${sec.toFixed(1)}s — Canonical Moveset Deck`;
+  if (!compiled.hasDualCubes && compiled.intro.moveset && sec < compiled.intro.moveset.outSec + 0.35) {
+    return `${sec.toFixed(1)}s — Canonical Moveset Deck`;
+  }
 
   for (let i = compiled.events.length - 1; i >= 0; i--) {
     const ev = compiled.events[i];
-    const s = ev.shout?.startSec ?? ev.startSec ?? ev.fxStart ?? 999;
+    const s = ev.shout?.startSec ?? ev.recallStartSec ?? ev.releaseSec ?? ev.startSec ?? ev.fxStart ?? 999;
     if (sec >= s) {
-      return `${sec.toFixed(1)}s — ${ev.phaseLabel || ev.moveName || ev.title || 'Battle Action'}`;
+      return `${sec.toFixed(1)}s — ${ev.phaseLabel || ev.moveName || ev.toast || ev.title || 'Battle Action'}`;
     }
   }
   return `${sec.toFixed(1)}s — ${compiled.title}`;
@@ -713,6 +1316,7 @@ export function getActiveMoveCalloutAt(compiled, sec) {
 }
 
 export function isItemConsumedAt(compiled, sideKey, sec) {
-  const t = compiled.itemConsumedAt[sideKey];
+  const active = getActiveSlotAt(compiled, sideKey, sec);
+  const t = compiled.itemConsumedAt[sideKey][active.slotIdx];
   return typeof t === 'number' && sec >= t;
 }

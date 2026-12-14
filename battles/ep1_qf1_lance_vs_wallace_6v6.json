@@ -1,0 +1,4181 @@
+{
+  "id": "ep1_qf1_lance_vs_wallace_6v6",
+  "title": "EP1: Quarterfinal 1 — Lance vs. Wallace (Full 6v6)",
+  "roundLabel": "QF1 • FULL 6V6 • INDIGO DRAGON CHAMBER",
+  "arena": "indigo_dragon_chamber",
+  "dualMovesets": true,
+  "vsIntro": {
+    "startSec": 0,
+    "endSec": 2.8,
+    "ribbon": "QUARTERFINAL 1 • CHAMPIONSHIP 6V6",
+    "leftName": "Champion Lance",
+    "leftRole": "DRAGON MASTER",
+    "leftImage": "./assets/sprites/lance_vs.png",
+    "rightName": "Champion Wallace",
+    "rightRole": "WATER CHAMPION",
+    "rightImage": "./assets/sprites/wallace_vs.png"
+  },
+  "durationSec": 349.498,
+  "bgm": "dpp_bgm.mp3",
+  "camera": {
+    "sweepStartSec": 6.6,
+    "sweepEndSec": 9.8,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 9.8,
+    "typeInSec": 10.2
+  },
+  "sides": {
+    "left": {
+      "bagItems": 2,
+      "bagItemName": "FULL RESTORE",
+      "trainer": {
+        "id": "lance",
+        "name": "Champion Lance",
+        "sources": [
+          "./assets/sprites/lance.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/lance.png"
+        ],
+        "actionSources": [
+          "./assets/sprites/lance_anim.gif"
+        ],
+        "height": 2.75,
+        "x": -6.2,
+        "y": 0.03,
+        "z": 0.9,
+        "moveTo": {
+          "x": -7.1,
+          "z": -1.1
+        },
+        "walkBob": 0.08,
+        "walkSteps": 7,
+        "throwDir": 1,
+        "flipX": false,
+        "partyCount": 6,
+        "ballType": "pokeball"
+      },
+      "team": [
+        {
+          "id": "lance_gyarados",
+          "name": "Gyarados",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 331,
+          "types": [
+            "Water",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_gyarados",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/130.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/130.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/130.png"
+          ],
+          "height": 3.45,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#38bdf8",
+          "ringRadius": 1.5,
+          "flashColor": "#7dd3fc",
+          "ballType": "pokeball",
+          "throw": {
+            "windupSec": 3.35,
+            "releaseSec": 3.65,
+            "landSec": 4.25,
+            "spawnSec": 4.42
+          },
+          "moves": [
+            {
+              "name": "Waterfall",
+              "type": "Water",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Ice Fang",
+              "type": "Ice",
+              "category": "Physical",
+              "power": "65"
+            },
+            {
+              "name": "Dragon Pulse",
+              "type": "Dragon",
+              "category": "Special",
+              "power": "85"
+            },
+            {
+              "name": "Flail",
+              "type": "Normal",
+              "category": "Physical",
+              "power": "VAR"
+            }
+          ]
+        },
+        {
+          "id": "lance_dnite1",
+          "name": "Dragonite",
+          "tag": "I",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 323,
+          "types": [
+            "Dragon",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_dragonite",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/149.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png"
+          ],
+          "height": 3.35,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#f59e0b",
+          "ringRadius": 1.45,
+          "flashColor": "#fde047",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Dragon Rush",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Thunder",
+              "type": "Electric",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Thunder Wave",
+              "type": "Electric",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Hyper Beam",
+              "type": "Normal",
+              "category": "Special",
+              "power": "150"
+            }
+          ]
+        },
+        {
+          "id": "lance_aerodactyl",
+          "name": "Aerodactyl",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 301,
+          "types": [
+            "Rock",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_aerodactyl",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/142.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/142.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/142.png"
+          ],
+          "height": 2.85,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#a8a29e",
+          "ringRadius": 1.4,
+          "flashColor": "#e2e8f0",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Rock Slide",
+              "type": "Rock",
+              "category": "Physical",
+              "power": "75"
+            },
+            {
+              "name": "Thunder Fang",
+              "type": "Electric",
+              "category": "Physical",
+              "power": "65"
+            },
+            {
+              "name": "Crunch",
+              "type": "Dark",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Aerial Ace",
+              "type": "Flying",
+              "category": "Physical",
+              "power": "60"
+            }
+          ]
+        },
+        {
+          "id": "lance_dnite2",
+          "name": "Dragonite",
+          "tag": "II",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 323,
+          "types": [
+            "Dragon",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_dragonite",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/149.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png"
+          ],
+          "height": 3.35,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#818cf8",
+          "ringRadius": 1.45,
+          "flashColor": "#c7d2fe",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Dragon Rush",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Blizzard",
+              "type": "Ice",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Thunder Wave",
+              "type": "Electric",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Hyper Beam",
+              "type": "Normal",
+              "category": "Special",
+              "power": "150"
+            }
+          ]
+        },
+        {
+          "id": "lance_charizard",
+          "name": "Charizard",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 297,
+          "types": [
+            "Fire",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_charizard",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/6.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png"
+          ],
+          "height": 2.95,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#f97316",
+          "ringRadius": 1.45,
+          "flashColor": "#fdba74",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Air Slash",
+              "type": "Flying",
+              "category": "Special",
+              "power": "75"
+            },
+            {
+              "name": "Fire Fang",
+              "type": "Fire",
+              "category": "Physical",
+              "power": "65"
+            },
+            {
+              "name": "Dragon Claw",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Shadow Claw",
+              "type": "Ghost",
+              "category": "Physical",
+              "power": "70"
+            }
+          ]
+        },
+        {
+          "id": "lance_dnite_ace",
+          "name": "Dragonite",
+          "tag": "ACE",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 323,
+          "types": [
+            "Dragon",
+            "Flying"
+          ],
+          "item": null,
+          "role": "CHAMPION ACE",
+          "crySlot": "cry_dragonite",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/149.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png"
+          ],
+          "height": 3.55,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#ef4444",
+          "ringRadius": 1.55,
+          "flashColor": "#fca5a5",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "Outrage",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "120"
+            },
+            {
+              "name": "Fire Blast",
+              "type": "Fire",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Hyper Beam",
+              "type": "Normal",
+              "category": "Special",
+              "power": "150"
+            },
+            {
+              "name": "Safeguard",
+              "type": "Normal",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        }
+      ]
+    },
+    "right": {
+      "bagItems": 2,
+      "bagItemName": "FULL RESTORE",
+      "trainer": {
+        "id": "wallace",
+        "name": "Champion Wallace",
+        "sources": [
+          "./assets/sprites/wallace.png",
+          "https://play.pokemonshowdown.com/sprites/trainers/wallace.png"
+        ],
+        "actionSources": [
+          "./assets/sprites/wallace_anim.gif"
+        ],
+        "height": 2.75,
+        "x": 6.2,
+        "y": 0.03,
+        "z": 0.9,
+        "moveTo": {
+          "x": 7.1,
+          "z": -1.1
+        },
+        "walkBob": 0.08,
+        "walkSteps": 7,
+        "throwDir": -1,
+        "flipX": false,
+        "partyCount": 6,
+        "ballType": "pokeball"
+      },
+      "team": [
+        {
+          "id": "wallace_wailord",
+          "name": "Wailord",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 481,
+          "types": [
+            "Water"
+          ],
+          "item": null,
+          "crySlot": "cry_wailord",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/321.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/321.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/321.png"
+          ],
+          "height": 3.15,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#38bdf8",
+          "ringRadius": 1.65,
+          "flashColor": "#7dd3fc",
+          "ballType": "pokeball",
+          "throw": {
+            "windupSec": 4.95,
+            "releaseSec": 5.25,
+            "landSec": 5.85,
+            "spawnSec": 6.02
+          },
+          "moves": [
+            {
+              "name": "Rain Dance",
+              "type": "Water",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Water Spout",
+              "type": "Water",
+              "category": "Special",
+              "power": "150"
+            },
+            {
+              "name": "Blizzard",
+              "type": "Ice",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Double-Edge",
+              "type": "Normal",
+              "category": "Physical",
+              "power": "120"
+            }
+          ]
+        },
+        {
+          "id": "wallace_whiscash",
+          "name": "Whiscash",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 361,
+          "types": [
+            "Water",
+            "Ground"
+          ],
+          "item": null,
+          "crySlot": "cry_whiscash",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/340.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/340.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/340.png"
+          ],
+          "height": 2.4,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#eab308",
+          "ringRadius": 1.35,
+          "flashColor": "#fde047",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Earthquake",
+              "type": "Ground",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Surf",
+              "type": "Water",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Amnesia",
+              "type": "Psychic",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Hyper Beam",
+              "type": "Normal",
+              "category": "Special",
+              "power": "150"
+            }
+          ]
+        },
+        {
+          "id": "wallace_tentacruel",
+          "name": "Tentacruel",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 301,
+          "types": [
+            "Water",
+            "Poison"
+          ],
+          "item": null,
+          "crySlot": "cry_tentacruel",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/73.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/73.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/73.png"
+          ],
+          "height": 2.75,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#a855f7",
+          "ringRadius": 1.4,
+          "flashColor": "#e9d5ff",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Ice Beam",
+              "type": "Ice",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Sludge Bomb",
+              "type": "Poison",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Hydro Pump",
+              "type": "Water",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Toxic",
+              "type": "Poison",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "wallace_ludicolo",
+          "name": "Ludicolo",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 301,
+          "types": [
+            "Water",
+            "Grass"
+          ],
+          "item": null,
+          "crySlot": "cry_ludicolo",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/272.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/272.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/272.png"
+          ],
+          "height": 2.65,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#22c55e",
+          "ringRadius": 1.4,
+          "flashColor": "#86efac",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Surf",
+              "type": "Water",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Giga Drain",
+              "type": "Grass",
+              "category": "Special",
+              "power": "75"
+            },
+            {
+              "name": "Leech Seed",
+              "type": "Grass",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Double Team",
+              "type": "Normal",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "wallace_gyarados",
+          "name": "Gyarados",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 331,
+          "types": [
+            "Water",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_gyarados",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/130.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/130.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/130.png"
+          ],
+          "height": 3.45,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#0284c7",
+          "ringRadius": 1.5,
+          "flashColor": "#7dd3fc",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Dragon Dance",
+              "type": "Dragon",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Earthquake",
+              "type": "Ground",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Hyper Beam",
+              "type": "Normal",
+              "category": "Special",
+              "power": "150"
+            },
+            {
+              "name": "Surf",
+              "type": "Water",
+              "category": "Special",
+              "power": "90"
+            }
+          ]
+        },
+        {
+          "id": "wallace_milotic",
+          "name": "Milotic",
+          "tag": "ACE",
+          "level": 100,
+          "gender": "F",
+          "maxHp": 331,
+          "types": [
+            "Water"
+          ],
+          "item": "Sitrus Berry",
+          "itemKind": "berry",
+          "crySlot": "cry_milotic",
+          "sources": [
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/350.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/350.png",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/350.png"
+          ],
+          "height": 3.1,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#22d3ee",
+          "ringRadius": 1.55,
+          "flashColor": "#bae6fd",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "Surf",
+              "type": "Water",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Ice Beam",
+              "type": "Ice",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Recover",
+              "type": "Normal",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Toxic",
+              "type": "Poison",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "type": "ability",
+      "side": "left",
+      "targetSide": "right",
+      "startSec": 6.9,
+      "endSec": 9.3,
+      "subtitle": "GYARADOS'S ABILITY",
+      "title": "INTIMIDATE",
+      "effect": "WAILORD'S ATTACK FELL!",
+      "statChanges": [
+        {
+          "stat": "ATK",
+          "delta": -1
+        }
+      ],
+      "popupText": "▼ ATK"
+    },
+    {
+      "type": "turn",
+      "turn": 1,
+      "startSec": 11.2
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Waterfall",
+      "moveType": "Water",
+      "power": "80 BP",
+      "vfx": "waterfall_drop",
+      "color": "#0284c7",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 11.28,
+        "endSec": 13.31,
+        "text": "Gyarados, crash down with Waterfall!"
+      },
+      "cubeScanStartSec": 11.2,
+      "cubeLockSec": 11.83,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Waterfall",
+      "startSec": 13.132,
+      "chargeSec": 13.132,
+      "dropSec": 13.312,
+      "endSec": 14.532,
+      "hits": [
+        {
+          "hitSec": 13.552,
+          "damage": 107,
+          "hpAfter": 374,
+          "effectiveness": "weak",
+          "badgeText": "RESISTED",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 15.122
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "right",
+      "moveName": "Rain Dance",
+      "moveType": "Water",
+      "power": "WEATHER",
+      "vfx": "stat_boost",
+      "color": "#38bdf8",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 15.382,
+        "endSec": 17.412,
+        "text": "Summon the storm, Wailord — Rain Dance!"
+      },
+      "cubeScanStartSec": 15.302,
+      "cubeLockSec": 15.932,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "IT STARTED TO RAIN! (5 TURNS)",
+      "phaseLabel": "Rain Dance",
+      "startSec": 17.234,
+      "fxStart": 17.334,
+      "fxEnd": 19.084,
+      "endSec": 19.084,
+      "cubeEndSec": 19.814
+    },
+    {
+      "type": "weather",
+      "weather": "rain",
+      "startSec": 17.334,
+      "endSec": 59.938,
+      "label": "RAIN DANCE",
+      "totalTurns": 5,
+      "startTurn": 1
+    },
+    {
+      "type": "turn",
+      "turn": 2,
+      "startSec": 19.994
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 1,
+      "fromFaint": false,
+      "recallStartSec": 20.904,
+      "recallEndSec": 21.554,
+      "windupSec": 21.836,
+      "releaseSec": 22.086,
+      "landSec": 22.646,
+      "spawnSec": 22.806,
+      "shout": {
+        "startSec": 20.044,
+        "endSec": 22.436,
+        "text": "Gyarados, fall back! Dragonite, take the rain!"
+      },
+      "toast": "LANCE SWITCHED IN DRAGONITE!",
+      "phaseLabel": "LANCE SWITCHED IN DRAGONITE!"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Water Spout",
+      "moveType": "Water",
+      "power": "116 BP",
+      "vfx": "water_spout",
+      "color": "#0284c7",
+      "accentColor": "#e0f2fe",
+      "shout": {
+        "startSec": 25.266,
+        "endSec": 27.296,
+        "text": "Erupt from beneath — Water Spout!"
+      },
+      "cubeScanStartSec": 25.186,
+      "cubeLockSec": 25.816,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Water Spout",
+      "startSec": 27.118,
+      "chargeSec": 27.118,
+      "eruptSec": 27.318,
+      "endSec": 28.548,
+      "hits": [
+        {
+          "hitSec": 27.498,
+          "damage": 95,
+          "hpAfter": 228,
+          "effectiveness": "weak",
+          "badgeText": "RAIN BOOSTED",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 29.138
+    },
+    {
+      "type": "turn",
+      "turn": 3,
+      "startSec": 29.318
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 1,
+      "fromFaint": false,
+      "recallStartSec": 30.228,
+      "recallEndSec": 30.878,
+      "windupSec": 31.16,
+      "releaseSec": 31.41,
+      "landSec": 31.97,
+      "spawnSec": 32.13,
+      "shout": {
+        "startSec": 29.368,
+        "endSec": 31.76,
+        "text": "I read that Thunder! Whiscash, absorb it!"
+      },
+      "toast": "WALLACE SWITCHED IN WHISCASH!",
+      "phaseLabel": "WALLACE SWITCHED IN WHISCASH!"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder",
+      "moveType": "Electric",
+      "power": "110 BP",
+      "vfx": "thunder_bolt",
+      "color": "#facc15",
+      "accentColor": "#fef9c3",
+      "sfx": "thunder",
+      "shout": {
+        "startSec": 34.59,
+        "endSec": 36.62,
+        "text": "Strike from the clouds — Thunder!"
+      },
+      "cubeScanStartSec": 34.51,
+      "cubeLockSec": 35.14,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Thunder",
+      "startSec": 36.442,
+      "chargeSec": 36.442,
+      "strikeSec": 36.782,
+      "endSec": 38.032,
+      "hits": [
+        {
+          "hitSec": 36.882,
+          "effectiveness": "normal",
+          "badgeText": "GROUND IMMUNITY",
+          "badgeStyle": "gold",
+          "immune": true,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 38.622
+    },
+    {
+      "type": "freeze_callout",
+      "startSec": 39.052,
+      "endSec": 44.092,
+      "tag": "OPTIMAL SWITCH READ",
+      "title": "WHISCASH DENIES 100%-ACCURATE RAIN THUNDER!",
+      "accent": "#facc15",
+      "chips": [
+        {
+          "label": "RAIN THUNDER",
+          "value": "100% ACC",
+          "tone": "warn"
+        },
+        {
+          "label": "HARD SWITCH",
+          "value": "WHISCASH",
+          "tone": "neutral"
+        },
+        {
+          "label": "GROUND TYPE",
+          "value": "0 DMG",
+          "tone": "final"
+        }
+      ],
+      "note": "Wallace protects Wailord from a lethal Electric hit and takes control of Turn 3."
+    },
+    {
+      "type": "turn",
+      "turn": 4,
+      "startSec": 44.862
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 44.942,
+        "endSec": 46.972,
+        "text": "Break through its bulk — Dragon Rush!"
+      },
+      "cubeScanStartSec": 44.862,
+      "cubeLockSec": 45.492,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Dragon Rush",
+      "startSec": 46.794,
+      "chargeSec": 46.794,
+      "rushSec": 46.974,
+      "endSec": 48.354,
+      "hits": [
+        {
+          "hitSec": 47.334,
+          "damage": 197,
+          "hpAfter": 164,
+          "effectiveness": "normal",
+          "badgeText": "STAB 100 BP",
+          "badgeStyle": "dragon",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 48.944
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 49.204,
+        "endSec": 51.234,
+        "text": "Ride the rain, Whiscash — Surf!"
+      },
+      "cubeScanStartSec": 49.124,
+      "cubeLockSec": 49.754,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 51.056,
+      "fireSec": 51.196,
+      "endSec": 52.626,
+      "hits": [
+        {
+          "hitSec": 51.676,
+          "damage": 65,
+          "hpAfter": 163,
+          "effectiveness": "weak",
+          "badgeText": "RESISTED",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 53.216
+    },
+    {
+      "type": "turn",
+      "turn": 5,
+      "startSec": 53.396
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 53.476,
+        "endSec": 55.506,
+        "text": "Finish it off — Dragon Rush!"
+      },
+      "cubeScanStartSec": 53.396,
+      "cubeLockSec": 54.026,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "DRAGON RUSH!",
+        "subtitle": "FIRST BLOOD!",
+        "color": "#6366f1",
+        "bg": "linear-gradient(180deg, #060b18 0%, #6366f1 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #450a0a 0%, #b91c1c 52%, #1f0a14 100%)",
+        "startSec": 55.408,
+        "endSec": 56.558
+      },
+      "toast": null,
+      "phaseLabel": "Dragon Rush (KO!)",
+      "startSec": 56.608,
+      "chargeSec": 56.608,
+      "rushSec": 56.788,
+      "endSec": 58.168,
+      "hits": [
+        {
+          "hitSec": 57.148,
+          "damage": 197,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "FIRST BLOOD!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 58.198,
+          "faintDoneSec": 58.998
+        }
+      ],
+      "cubeEndSec": 59.908
+    },
+    {
+      "type": "toast",
+      "startSec": 59.988,
+      "endSec": 61.638,
+      "text": "THE RAIN STOPPED!",
+      "color": "#94a3b8",
+      "icon": "warn"
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 2,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 61.168,
+      "releaseSec": 61.418,
+      "landSec": 61.978,
+      "spawnSec": 62.138,
+      "shout": {
+        "startSec": 60.138,
+        "endSec": 61.768,
+        "text": "Tentacruel, freeze the dragons!"
+      },
+      "toast": "WALLACE SENT OUT TENTACRUEL!",
+      "phaseLabel": "WALLACE SENT OUT TENTACRUEL!"
+    },
+    {
+      "type": "turn",
+      "turn": 6,
+      "startSec": 64.518
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 0,
+      "fromFaint": false,
+      "recallStartSec": 65.428,
+      "recallEndSec": 66.078,
+      "windupSec": 66.36,
+      "releaseSec": 66.61,
+      "landSec": 67.17,
+      "spawnSec": 67.33,
+      "shout": {
+        "startSec": 64.568,
+        "endSec": 66.96,
+        "text": "Dragonite, return! Gyarados, take the Ice Beam!"
+      },
+      "toast": "LANCE SWITCHED IN GYARADOS!",
+      "phaseLabel": "LANCE SWITCHED IN GYARADOS!"
+    },
+    {
+      "type": "ability",
+      "side": "right",
+      "startSec": 69.71,
+      "endSec": 72.51,
+      "subtitle": "TENTACRUEL'S ABILITY",
+      "title": "CLEAR BODY",
+      "effect": "BLOCKED INTIMIDATE!"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 73.22,
+        "endSec": 75.25,
+        "text": "Tentacruel, fire Ice Beam!"
+      },
+      "cubeScanStartSec": 73.14,
+      "cubeLockSec": 73.77,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Ice Beam",
+      "startSec": 75.072,
+      "chargeSec": 75.072,
+      "fireSec": 75.472,
+      "endSec": 76.942,
+      "hits": [
+        {
+          "hitSec": 75.792,
+          "damage": 60,
+          "hpAfter": 271,
+          "effectiveness": "normal",
+          "badgeText": "NEUTRAL",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 77.532
+    },
+    {
+      "type": "turn",
+      "turn": 7,
+      "startSec": 77.712
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Sludge Bomb",
+      "moveType": "Poison",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#9333ea",
+      "accentColor": "#e9d5ff",
+      "shout": {
+        "startSec": 77.792,
+        "endSec": 79.822,
+        "text": "Switch to poison — Sludge Bomb!"
+      },
+      "cubeScanStartSec": 77.712,
+      "cubeLockSec": 78.342,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Sludge Bomb",
+      "startSec": 79.644,
+      "fireSec": 79.784,
+      "endSec": 81.214,
+      "hits": [
+        {
+          "hitSec": 80.264,
+          "damage": 90,
+          "hpAfter": 181,
+          "effectiveness": "normal",
+          "badgeText": "STAB",
+          "badgeStyle": "dragon",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 81.804
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Waterfall",
+      "moveType": "Water",
+      "power": "80 BP",
+      "vfx": "waterfall_drop",
+      "color": "#0284c7",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 82.064,
+        "endSec": 84.094,
+        "text": "Push back with Waterfall!"
+      },
+      "cubeScanStartSec": 81.984,
+      "cubeLockSec": 82.614,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Waterfall",
+      "startSec": 83.916,
+      "chargeSec": 83.916,
+      "dropSec": 84.096,
+      "endSec": 85.316,
+      "hits": [
+        {
+          "hitSec": 84.336,
+          "damage": 82,
+          "hpAfter": 219,
+          "effectiveness": "weak",
+          "badgeText": "RESISTED",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 85.906
+    },
+    {
+      "type": "turn",
+      "turn": 8,
+      "startSec": 86.086
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Sludge Bomb",
+      "moveType": "Poison",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#9333ea",
+      "accentColor": "#e9d5ff",
+      "shout": {
+        "startSec": 86.166,
+        "endSec": 88.196,
+        "text": "Keep the pressure on — Sludge Bomb!"
+      },
+      "cubeScanStartSec": 86.086,
+      "cubeLockSec": 86.716,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Sludge Bomb",
+      "startSec": 88.018,
+      "fireSec": 88.158,
+      "endSec": 89.588,
+      "hits": [
+        {
+          "hitSec": 88.638,
+          "damage": 90,
+          "hpAfter": 91,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 90.178
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Waterfall",
+      "moveType": "Water",
+      "power": "80 BP",
+      "vfx": "waterfall_drop",
+      "color": "#0284c7",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 90.438,
+        "endSec": 92.468,
+        "text": "Chip it down, Gyarados — Waterfall!"
+      },
+      "cubeScanStartSec": 90.358,
+      "cubeLockSec": 90.988,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Waterfall",
+      "startSec": 92.29,
+      "chargeSec": 92.29,
+      "dropSec": 92.47,
+      "endSec": 93.69,
+      "hits": [
+        {
+          "hitSec": 92.71,
+          "damage": 82,
+          "hpAfter": 137,
+          "effectiveness": "weak",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 94.28
+    },
+    {
+      "type": "turn",
+      "turn": 9,
+      "startSec": 94.46
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Sludge Bomb",
+      "moveType": "Poison",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#9333ea",
+      "accentColor": "#e9d5ff",
+      "shout": {
+        "startSec": 94.54,
+        "endSec": 96.57,
+        "text": "End it here — Sludge Bomb!"
+      },
+      "cubeScanStartSec": 94.46,
+      "cubeLockSec": 95.09,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "SLUDGE BOMB!",
+        "subtitle": "5-5 TIED!",
+        "color": "#9333ea",
+        "bg": "linear-gradient(180deg, #060b18 0%, #9333ea 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #082f49 0%, #0369a1 52%, #041326 100%)",
+        "startSec": 96.472,
+        "endSec": 97.622
+      },
+      "toast": null,
+      "phaseLabel": "Sludge Bomb (KO!)",
+      "startSec": 97.672,
+      "fireSec": 97.812,
+      "endSec": 99.242,
+      "hits": [
+        {
+          "hitSec": 98.292,
+          "damage": 92,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "5-5 TIED!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 99.342,
+          "faintDoneSec": 100.142
+        }
+      ],
+      "cubeEndSec": 101.052
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 2,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 102.312,
+      "releaseSec": 102.562,
+      "landSec": 103.122,
+      "spawnSec": 103.282,
+      "shout": {
+        "startSec": 101.282,
+        "endSec": 102.912,
+        "text": "Take the skies, Aerodactyl!"
+      },
+      "toast": "LANCE SENT OUT AERODACTYL!",
+      "phaseLabel": "LANCE SENT OUT AERODACTYL!"
+    },
+    {
+      "type": "turn",
+      "turn": 10,
+      "startSec": 105.662
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 105.742,
+        "endSec": 107.772,
+        "text": "Outspeed it, Aerodactyl — Thunder Fang!"
+      },
+      "cubeScanStartSec": 105.662,
+      "cubeLockSec": 106.292,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "THUNDER FANG!",
+        "subtitle": "2× SUPER EFFECTIVE!",
+        "color": "#eab308",
+        "bg": "linear-gradient(180deg, #060b18 0%, #eab308 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #450a0a 0%, #b91c1c 52%, #1f0a14 100%)",
+        "startSec": 107.674,
+        "endSec": 108.824
+      },
+      "toast": null,
+      "phaseLabel": "Thunder Fang (KO!)",
+      "startSec": 108.874,
+      "endSec": 110.134,
+      "hits": [
+        {
+          "slashStart": 108.954,
+          "hitSec": 109.214,
+          "slashEnd": 109.934,
+          "damage": 153,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 110.264,
+          "faintDoneSec": 111.064
+        }
+      ],
+      "cubeEndSec": 111.974
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 0,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 113.234,
+      "releaseSec": 113.484,
+      "landSec": 114.044,
+      "spawnSec": 114.204,
+      "shout": {
+        "startSec": 112.204,
+        "endSec": 113.834,
+        "text": "Wailord, summon the storm once more!"
+      },
+      "toast": "WALLACE SENT OUT WAILORD!",
+      "phaseLabel": "WALLACE SENT OUT WAILORD!"
+    },
+    {
+      "type": "turn",
+      "turn": 11,
+      "startSec": 116.584
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 116.664,
+        "endSec": 118.694,
+        "text": "Strike before it moves — Thunder Fang!"
+      },
+      "cubeScanStartSec": 116.584,
+      "cubeLockSec": 117.214,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Thunder Fang",
+      "startSec": 118.516,
+      "endSec": 119.776,
+      "hits": [
+        {
+          "slashStart": 118.596,
+          "hitSec": 118.856,
+          "slashEnd": 119.576,
+          "damage": 200,
+          "hpAfter": 174,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 120.366
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "right",
+      "moveName": "Rain Dance",
+      "moveType": "Water",
+      "power": "WEATHER",
+      "vfx": "stat_boost",
+      "color": "#38bdf8",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 120.626,
+        "endSec": 122.656,
+        "text": "One final torrent — Rain Dance!"
+      },
+      "cubeScanStartSec": 120.546,
+      "cubeLockSec": 121.176,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "RAIN POURED DOWN AGAIN! (5 TURNS)",
+      "phaseLabel": "Rain Dance",
+      "startSec": 122.478,
+      "fxStart": 122.578,
+      "fxEnd": 124.328,
+      "endSec": 124.328,
+      "cubeEndSec": 125.058
+    },
+    {
+      "type": "weather",
+      "weather": "rain",
+      "startSec": 122.578,
+      "endSec": 174.454,
+      "label": "RAIN • SWIFT SWIM",
+      "totalTurns": 5,
+      "startTurn": 11
+    },
+    {
+      "type": "turn",
+      "turn": 12,
+      "startSec": 125.238
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 125.318,
+        "endSec": 127.348,
+        "text": "Bring down the giant — Thunder Fang!"
+      },
+      "cubeScanStartSec": 125.238,
+      "cubeLockSec": 125.868,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "THUNDER FANG!",
+        "subtitle": "5-3 LANCE!",
+        "color": "#eab308",
+        "bg": "linear-gradient(180deg, #060b18 0%, #eab308 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #450a0a 0%, #b91c1c 52%, #1f0a14 100%)",
+        "startSec": 127.25,
+        "endSec": 128.4
+      },
+      "toast": null,
+      "phaseLabel": "Thunder Fang (KO!)",
+      "startSec": 128.45,
+      "endSec": 129.71,
+      "hits": [
+        {
+          "slashStart": 128.53,
+          "hitSec": 128.79,
+          "slashEnd": 129.51,
+          "damage": 200,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "5-3 LANCE!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 129.84,
+          "faintDoneSec": 130.64
+        }
+      ],
+      "cubeEndSec": 131.55
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 3,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 132.81,
+      "releaseSec": 133.06,
+      "landSec": 133.62,
+      "spawnSec": 133.78,
+      "shout": {
+        "startSec": 131.78,
+        "endSec": 133.41,
+        "text": "Dance in the rain, Ludicolo!"
+      },
+      "toast": "WALLACE SENT OUT LUDICOLO! (352 SPE)",
+      "phaseLabel": "WALLACE SENT OUT LUDICOLO! (352 SPE)"
+    },
+    {
+      "type": "turn",
+      "turn": 13,
+      "startSec": 136.16
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 3,
+      "fromFaint": false,
+      "recallStartSec": 137.07,
+      "recallEndSec": 137.72,
+      "windupSec": 138.002,
+      "releaseSec": 138.252,
+      "landSec": 138.812,
+      "spawnSec": 138.972,
+      "shout": {
+        "startSec": 136.21,
+        "endSec": 138.602,
+        "text": "Pull back, Aerodactyl! Dragonite, weather the Surf!"
+      },
+      "toast": "LANCE SWITCHED IN DRAGONITE!",
+      "phaseLabel": "LANCE SWITCHED IN DRAGONITE!"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 141.432,
+        "endSec": 143.462,
+        "text": "Full speed in the rain — Surf!"
+      },
+      "cubeScanStartSec": 141.352,
+      "cubeLockSec": 141.982,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 143.284,
+      "fireSec": 143.424,
+      "endSec": 144.854,
+      "hits": [
+        {
+          "hitSec": 143.904,
+          "damage": 74,
+          "hpAfter": 249,
+          "effectiveness": "weak",
+          "badgeText": "SWIFT SWIM",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 145.444
+    },
+    {
+      "type": "turn",
+      "turn": 14,
+      "startSec": 145.624
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 145.704,
+        "endSec": 147.734,
+        "text": "Crash through again — Surf!"
+      },
+      "cubeScanStartSec": 145.624,
+      "cubeLockSec": 146.254,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 147.556,
+      "fireSec": 147.696,
+      "endSec": 149.126,
+      "hits": [
+        {
+          "hitSec": 148.176,
+          "damage": 74,
+          "hpAfter": 175,
+          "effectiveness": "weak",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 149.716
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Wave",
+      "moveType": "Electric",
+      "power": "STATUS",
+      "vfx": "stat_boost",
+      "color": "#facc15",
+      "accentColor": "#fef9c3",
+      "shout": {
+        "startSec": 149.976,
+        "endSec": 152.006,
+        "text": "Shut down its speed — Thunder Wave!"
+      },
+      "cubeScanStartSec": 149.896,
+      "cubeLockSec": 150.526,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "LUDICOLO WAS PARALYZED!",
+      "phaseLabel": "Thunder Wave",
+      "startSec": 151.828,
+      "fxStart": 151.928,
+      "fxEnd": 153.678,
+      "endSec": 153.678,
+      "applyStatus": "PAR",
+      "popupText": "PAR!",
+      "badgeText": "THUNDER WAVE",
+      "cubeEndSec": 154.408
+    },
+    {
+      "type": "turn",
+      "turn": 15,
+      "startSec": 154.588
+    },
+    {
+      "type": "trainer_item",
+      "side": "right",
+      "startSec": 154.588,
+      "fxStart": 156.408,
+      "fxEnd": 158.258,
+      "healStart": 156.548,
+      "healEnd": 157.858,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 154.638,
+        "endSec": 156.658,
+        "text": "Full Restore! Shake off that paralysis, Ludicolo!"
+      },
+      "toast": "WALLACE USED FULL RESTORE! (1 LEFT)",
+      "phaseLabel": "WALLACE USED FULL RESTORE! (1 LEFT)"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 159.458,
+        "endSec": 161.488,
+        "text": "Punish the heal — Dragon Rush!"
+      },
+      "cubeScanStartSec": 159.378,
+      "cubeLockSec": 160.008,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Dragon Rush",
+      "startSec": 161.31,
+      "chargeSec": 161.31,
+      "rushSec": 161.49,
+      "endSec": 162.87,
+      "hits": [
+        {
+          "hitSec": 161.85,
+          "damage": 204,
+          "hpAfter": 97,
+          "effectiveness": "normal",
+          "badgeText": "PUNISHED HEAL!",
+          "badgeStyle": "dragon",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 163.46
+    },
+    {
+      "type": "turn",
+      "turn": 16,
+      "startSec": 163.64
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 163.72,
+        "endSec": 165.75,
+        "text": "One more wave, Ludicolo — Surf!"
+      },
+      "cubeScanStartSec": 163.64,
+      "cubeLockSec": 164.27,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 165.572,
+      "fireSec": 165.712,
+      "endSec": 167.142,
+      "hits": [
+        {
+          "hitSec": 166.192,
+          "damage": 74,
+          "hpAfter": 101,
+          "effectiveness": "weak",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 167.732
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 167.992,
+        "endSec": 170.022,
+        "text": "Sweep it aside — Dragon Rush!"
+      },
+      "cubeScanStartSec": 167.912,
+      "cubeLockSec": 168.542,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "DRAGON RUSH!",
+        "subtitle": "5-2 LANCE!",
+        "color": "#6366f1",
+        "bg": "linear-gradient(180deg, #060b18 0%, #6366f1 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #450a0a 0%, #b91c1c 52%, #1f0a14 100%)",
+        "startSec": 169.924,
+        "endSec": 171.074
+      },
+      "toast": null,
+      "phaseLabel": "Dragon Rush (KO!)",
+      "startSec": 171.124,
+      "chargeSec": 171.124,
+      "rushSec": 171.304,
+      "endSec": 172.684,
+      "hits": [
+        {
+          "hitSec": 171.664,
+          "damage": 204,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "5-2 LANCE!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 172.714,
+          "faintDoneSec": 173.514
+        }
+      ],
+      "cubeEndSec": 174.424
+    },
+    {
+      "type": "toast",
+      "startSec": 174.504,
+      "endSec": 176.154,
+      "text": "THE RAIN STOPPED!",
+      "color": "#94a3b8",
+      "icon": "warn"
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 4,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 175.684,
+      "releaseSec": 175.934,
+      "landSec": 176.494,
+      "spawnSec": 176.654,
+      "shout": {
+        "startSec": 174.654,
+        "endSec": 176.284,
+        "text": "Hold the line, Gyarados!"
+      },
+      "toast": "WALLACE SENT OUT GYARADOS!",
+      "phaseLabel": "WALLACE SENT OUT GYARADOS!"
+    },
+    {
+      "type": "ability",
+      "side": "right",
+      "targetSide": "left",
+      "startSec": 179.034,
+      "endSec": 181.834,
+      "subtitle": "GYARADOS'S ABILITY",
+      "title": "INTIMIDATE",
+      "effect": "DRAGONITE'S ATTACK FELL!",
+      "statChanges": [
+        {
+          "stat": "ATK",
+          "delta": -1
+        }
+      ],
+      "popupText": "▼ ATK"
+    },
+    {
+      "type": "turn",
+      "turn": 17,
+      "startSec": 182.464
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Hyper Beam",
+      "moveType": "Normal",
+      "power": "150 BP",
+      "vfx": "beam",
+      "color": "#f59e0b",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 182.544,
+        "endSec": 184.574,
+        "text": "Blast through it, Gyarados — Hyper Beam!"
+      },
+      "cubeScanStartSec": 182.464,
+      "cubeLockSec": 183.094,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "GYARADOS MUST RECHARGE!",
+      "phaseLabel": "Hyper Beam",
+      "startSec": 184.396,
+      "chargeSec": 184.396,
+      "fireSec": 184.796,
+      "endSec": 186.266,
+      "hits": [
+        {
+          "hitSec": 185.116,
+          "damage": 78,
+          "hpAfter": 23,
+          "effectiveness": "normal",
+          "badgeText": "SPECIAL SPLIT",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 186.856
+    },
+    {
+      "type": "freeze_callout",
+      "startSec": 187.286,
+      "endSec": 192.606,
+      "tag": "GEN 4 PHYSICAL/SPECIAL SPLIT",
+      "title": "WALLACE'S GYARADOS CAN'T TOUCH FLYING-TYPES!",
+      "accent": "#f59e0b",
+      "chips": [
+        {
+          "label": "EARTHQUAKE",
+          "value": "IMMUNE",
+          "tone": "damage"
+        },
+        {
+          "label": "HYPER BEAM",
+          "value": "156 SpA",
+          "tone": "warn"
+        },
+        {
+          "label": "DAMAGE",
+          "value": "ONLY -78",
+          "tone": "final"
+        }
+      ],
+      "note": "With only Earthquake as a physical move, Dragon Dance is useless against Lance’s 6 Flying-types."
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Rush",
+      "moveType": "Dragon",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#6366f1",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 193.456,
+        "endSec": 195.486,
+        "text": "Strike back while you stand — Dragon Rush!"
+      },
+      "cubeScanStartSec": 193.376,
+      "cubeLockSec": 194.006,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Dragon Rush",
+      "startSec": 195.308,
+      "chargeSec": 195.308,
+      "rushSec": 195.488,
+      "endSec": 196.868,
+      "hits": [
+        {
+          "hitSec": 195.848,
+          "damage": 124,
+          "hpAfter": 207,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 197.458
+    },
+    {
+      "type": "turn",
+      "turn": 18,
+      "startSec": 197.638
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 2,
+      "fromFaint": false,
+      "recallStartSec": 198.548,
+      "recallEndSec": 199.198,
+      "windupSec": 199.48,
+      "releaseSec": 199.73,
+      "landSec": 200.29,
+      "spawnSec": 200.45,
+      "shout": {
+        "startSec": 197.688,
+        "endSec": 200.08,
+        "text": "Free switch on the recharge! Aerodactyl, finish it!"
+      },
+      "toast": "LANCE SWITCHED IN AERODACTYL!",
+      "phaseLabel": "LANCE SWITCHED IN AERODACTYL!"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 202.91,
+        "endSec": 204.94,
+        "text": "Four times super effective — Thunder Fang!"
+      },
+      "cubeScanStartSec": 202.83,
+      "cubeLockSec": 203.46,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "THUNDER FANG!",
+        "subtitle": "4× SUPER EFFECTIVE!",
+        "color": "#eab308",
+        "bg": "linear-gradient(180deg, #060b18 0%, #eab308 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #450a0a 0%, #b91c1c 52%, #1f0a14 100%)",
+        "startSec": 204.842,
+        "endSec": 205.992
+      },
+      "toast": null,
+      "phaseLabel": "Thunder Fang (KO!)",
+      "startSec": 206.042,
+      "endSec": 207.302,
+      "hits": [
+        {
+          "slashStart": 206.122,
+          "hitSec": 206.382,
+          "slashEnd": 207.102,
+          "damage": 263,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 207.432,
+          "faintDoneSec": 208.232
+        }
+      ],
+      "cubeEndSec": 209.142
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 5,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 210.402,
+      "releaseSec": 210.652,
+      "landSec": 211.212,
+      "spawnSec": 211.372,
+      "shout": {
+        "startSec": 209.372,
+        "endSec": 211.002,
+        "text": "Five remain, and it ends with elegance. Go, Milotic!"
+      },
+      "toast": "WALLACE'S FINAL ACE — MILOTIC!",
+      "phaseLabel": "WALLACE'S FINAL ACE — MILOTIC!"
+    },
+    {
+      "type": "turn",
+      "turn": 19,
+      "startSec": 213.752
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 213.832,
+        "endSec": 215.862,
+        "text": "Keep up the voltage — Thunder Fang!"
+      },
+      "cubeScanStartSec": 213.752,
+      "cubeLockSec": 214.382,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Thunder Fang",
+      "startSec": 215.684,
+      "endSec": 216.944,
+      "hits": [
+        {
+          "slashStart": 215.764,
+          "hitSec": 216.024,
+          "slashEnd": 216.744,
+          "damage": 132,
+          "hpAfter": 199,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 217.534
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 217.794,
+        "endSec": 219.824,
+        "text": "Wash it from the sky — Surf!"
+      },
+      "cubeScanStartSec": 217.714,
+      "cubeLockSec": 218.344,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 219.646,
+      "fireSec": 219.786,
+      "endSec": 221.216,
+      "hits": [
+        {
+          "hitSec": 220.266,
+          "damage": 272,
+          "hpAfter": 29,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 221.806
+    },
+    {
+      "type": "turn",
+      "turn": 20,
+      "startSec": 221.986
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Thunder Fang",
+      "moveType": "Electric",
+      "power": "65 BP",
+      "vfx": "slash_flurry",
+      "color": "#eab308",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 222.066,
+        "endSec": 224.096,
+        "text": "One more strike, Aerodactyl — Thunder Fang!"
+      },
+      "cubeScanStartSec": 221.986,
+      "cubeLockSec": 222.616,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Thunder Fang",
+      "startSec": 223.918,
+      "endSec": 225.178,
+      "hits": [
+        {
+          "slashStart": 223.998,
+          "hitSec": 224.258,
+          "slashEnd": 224.978,
+          "damage": 132,
+          "hpAfter": 67,
+          "effectiveness": "super",
+          "immune": false,
+          "ko": false,
+          "afterProc": {
+            "variant": "berry",
+            "healAmount": 82,
+            "hpAfter": 149,
+            "toast": "MILOTIC ATE ITS SITRUS BERRY! (+82 HP)",
+            "color": "#4ade80",
+            "icon": "berry",
+            "side": "right",
+            "fxStart": 225.308,
+            "fxEnd": 226.958,
+            "healStart": 225.448,
+            "healEnd": 226.558
+          }
+        }
+      ],
+      "cubeEndSec": 227.548
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 227.808,
+        "endSec": 229.838,
+        "text": "One down, four to go — Surf!"
+      },
+      "cubeScanStartSec": 227.728,
+      "cubeLockSec": 228.358,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "SURF!",
+        "subtitle": "4-1 LANCE",
+        "color": "#2563eb",
+        "bg": "linear-gradient(180deg, #060b18 0%, #2563eb 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #082f49 0%, #0369a1 52%, #041326 100%)",
+        "startSec": 229.74,
+        "endSec": 230.89
+      },
+      "toast": null,
+      "phaseLabel": "Surf (KO!)",
+      "startSec": 230.94,
+      "fireSec": 231.08,
+      "endSec": 232.51,
+      "hits": [
+        {
+          "hitSec": 231.56,
+          "damage": 272,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "4-1 LANCE",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 232.61,
+          "faintDoneSec": 233.41
+        }
+      ],
+      "cubeEndSec": 234.32
+    },
+    {
+      "type": "turn",
+      "turn": 21,
+      "startSec": 234.5
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 4,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 235.58,
+      "releaseSec": 235.83,
+      "landSec": 236.39,
+      "spawnSec": 236.55,
+      "shout": {
+        "startSec": 234.55,
+        "endSec": 236.18,
+        "text": "Pressure it with speed, Charizard!"
+      },
+      "toast": "LANCE SENT OUT CHARIZARD!",
+      "phaseLabel": "LANCE SENT OUT CHARIZARD!"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Air Slash",
+      "moveType": "Flying",
+      "power": "75 BP",
+      "vfx": "projectile_burst",
+      "color": "#6366f1",
+      "accentColor": "#e0e7ff",
+      "shout": {
+        "startSec": 239.01,
+        "endSec": 241.04,
+        "text": "Cut it down, Charizard — Air Slash!"
+      },
+      "cubeScanStartSec": 238.93,
+      "cubeLockSec": 239.56,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Air Slash",
+      "startSec": 240.862,
+      "fireSec": 241.002,
+      "endSec": 242.432,
+      "hits": [
+        {
+          "hitSec": 241.482,
+          "damage": 80,
+          "hpAfter": 69,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 243.022
+    },
+    {
+      "type": "trainer_item",
+      "side": "right",
+      "startSec": 243.202,
+      "fxStart": 245.022,
+      "fxEnd": 246.872,
+      "healStart": 245.162,
+      "healEnd": 246.472,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 243.252,
+        "endSec": 245.272,
+        "text": "My final Full Restore! Rise back to perfection, Milotic!"
+      },
+      "toast": "WALLACE USED FULL RESTORE! (0 LEFT)",
+      "phaseLabel": "WALLACE USED FULL RESTORE! (0 LEFT)"
+    },
+    {
+      "type": "turn",
+      "turn": 22,
+      "startSec": 247.992
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Air Slash",
+      "moveType": "Flying",
+      "power": "75 BP",
+      "vfx": "projectile_burst",
+      "color": "#6366f1",
+      "accentColor": "#e0e7ff",
+      "shout": {
+        "startSec": 248.072,
+        "endSec": 250.102,
+        "text": "Keep chipping away — Air Slash!"
+      },
+      "cubeScanStartSec": 247.992,
+      "cubeLockSec": 248.622,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Air Slash",
+      "startSec": 249.924,
+      "fireSec": 250.064,
+      "endSec": 251.494,
+      "hits": [
+        {
+          "hitSec": 250.544,
+          "damage": 80,
+          "hpAfter": 251,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 252.084
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 252.344,
+        "endSec": 254.374,
+        "text": "Douse those flames — Surf!"
+      },
+      "cubeScanStartSec": 252.264,
+      "cubeLockSec": 252.894,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Surf",
+      "startSec": 254.196,
+      "fireSec": 254.336,
+      "endSec": 255.766,
+      "hits": [
+        {
+          "hitSec": 254.816,
+          "damage": 246,
+          "hpAfter": 51,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 256.356
+    },
+    {
+      "type": "turn",
+      "turn": 23,
+      "startSec": 256.536
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Air Slash",
+      "moveType": "Flying",
+      "power": "75 BP",
+      "vfx": "projectile_burst",
+      "color": "#6366f1",
+      "accentColor": "#e0e7ff",
+      "shout": {
+        "startSec": 256.616,
+        "endSec": 258.646,
+        "text": "Do not give it room to breathe — Air Slash!"
+      },
+      "cubeScanStartSec": 256.536,
+      "cubeLockSec": 257.166,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Air Slash",
+      "startSec": 258.468,
+      "fireSec": 258.608,
+      "endSec": 260.038,
+      "hits": [
+        {
+          "hitSec": 259.088,
+          "damage": 80,
+          "hpAfter": 171,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 260.628
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "right",
+      "moveName": "Recover",
+      "moveType": "Normal",
+      "power": "HEAL",
+      "vfx": "heal_or_sash",
+      "color": "#22d3ee",
+      "accentColor": "#e0f2fe",
+      "shout": {
+        "startSec": 260.888,
+        "endSec": 262.918,
+        "text": "Recover before the Dragons arrive!"
+      },
+      "cubeScanStartSec": 260.808,
+      "cubeLockSec": 261.438,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "MILOTIC RESTORED ITS HEALTH!",
+      "phaseLabel": "Recover",
+      "startSec": 262.74,
+      "fxStart": 262.84,
+      "fxEnd": 264.49,
+      "healStart": 262.96,
+      "healEnd": 264.19,
+      "healAmount": 160,
+      "hpAfter": 331,
+      "variant": "move_heal",
+      "hideIcon": true,
+      "consumesItem": false,
+      "badgeText": "RECOVER",
+      "cubeEndSec": 265.15
+    },
+    {
+      "type": "turn",
+      "turn": 24,
+      "startSec": 265.33
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Air Slash",
+      "moveType": "Flying",
+      "power": "75 BP",
+      "vfx": "projectile_burst",
+      "color": "#6366f1",
+      "accentColor": "#e0e7ff",
+      "shout": {
+        "startSec": 265.41,
+        "endSec": 267.44,
+        "text": "Give it everything, Charizard — Air Slash!"
+      },
+      "cubeScanStartSec": 265.33,
+      "cubeLockSec": 265.96,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Air Slash",
+      "startSec": 267.262,
+      "fireSec": 267.402,
+      "endSec": 268.832,
+      "hits": [
+        {
+          "hitSec": 267.882,
+          "damage": 80,
+          "hpAfter": 251,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 269.422
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Surf",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 269.682,
+        "endSec": 271.712,
+        "text": "Now bring out the Dragons — Surf!"
+      },
+      "cubeScanStartSec": 269.602,
+      "cubeLockSec": 270.232,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "SURF!",
+        "subtitle": "3-1 LANCE",
+        "color": "#2563eb",
+        "bg": "linear-gradient(180deg, #060b18 0%, #2563eb 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #082f49 0%, #0369a1 52%, #041326 100%)",
+        "startSec": 271.614,
+        "endSec": 272.764
+      },
+      "toast": null,
+      "phaseLabel": "Surf (KO!)",
+      "startSec": 272.814,
+      "fireSec": 272.954,
+      "endSec": 274.384,
+      "hits": [
+        {
+          "hitSec": 273.434,
+          "damage": 246,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "3-1 LANCE",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 274.484,
+          "faintDoneSec": 275.284
+        }
+      ],
+      "cubeEndSec": 276.194
+    },
+    {
+      "type": "turn",
+      "turn": 25,
+      "startSec": 276.374
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 3,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 277.454,
+      "releaseSec": 277.704,
+      "landSec": 278.264,
+      "spawnSec": 278.424,
+      "shout": {
+        "startSec": 276.424,
+        "endSec": 278.054,
+        "text": "Back into the fray, Dragonite!"
+      },
+      "toast": "LANCE SENT OUT DRAGONITE II! (23 HP)",
+      "phaseLabel": "LANCE SENT OUT DRAGONITE II! (23 HP)"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 280.884,
+        "endSec": 282.914,
+        "text": "Outsped — Ice Beam!"
+      },
+      "cubeScanStartSec": 280.804,
+      "cubeLockSec": 281.434,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "ICE BEAM!",
+        "subtitle": "4× SUPER EFFECTIVE!",
+        "color": "#06b6d4",
+        "bg": "linear-gradient(180deg, #060b18 0%, #06b6d4 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #082f49 0%, #0369a1 52%, #041326 100%)",
+        "startSec": 282.816,
+        "endSec": 283.966
+      },
+      "toast": null,
+      "phaseLabel": "Ice Beam (KO!)",
+      "startSec": 284.016,
+      "chargeSec": 284.016,
+      "fireSec": 284.416,
+      "endSec": 285.886,
+      "hits": [
+        {
+          "hitSec": 284.736,
+          "damage": 284,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 285.786,
+          "faintDoneSec": 286.586
+        }
+      ],
+      "cubeEndSec": 287.496
+    },
+    {
+      "type": "turn",
+      "turn": 26,
+      "startSec": 287.676
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 1,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 288.756,
+      "releaseSec": 289.006,
+      "landSec": 289.566,
+      "spawnSec": 289.726,
+      "shout": {
+        "startSec": 287.726,
+        "endSec": 289.356,
+        "text": "Hold fast, Dragonite!"
+      },
+      "toast": "LANCE SENT OUT DRAGONITE I! (163 HP)",
+      "phaseLabel": "LANCE SENT OUT DRAGONITE I! (163 HP)"
+    },
+    {
+      "type": "trainer_item",
+      "side": "left",
+      "startSec": 292.106,
+      "fxStart": 293.926,
+      "fxEnd": 295.776,
+      "healStart": 294.066,
+      "healEnd": 295.376,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 292.156,
+        "endSec": 294.176,
+        "text": "Full Restore! Hang in there, Dragonite!"
+      },
+      "toast": "LANCE USED FULL RESTORE! (1 LEFT)",
+      "phaseLabel": "LANCE USED FULL RESTORE! (1 LEFT)"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 296.976,
+        "endSec": 299.006,
+        "text": "Freeze through the heal — Ice Beam!"
+      },
+      "cubeScanStartSec": 296.896,
+      "cubeLockSec": 297.526,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Ice Beam",
+      "startSec": 298.828,
+      "chargeSec": 298.828,
+      "fireSec": 299.228,
+      "endSec": 300.698,
+      "hits": [
+        {
+          "hitSec": 299.548,
+          "damage": 284,
+          "hpAfter": 39,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 301.288
+    },
+    {
+      "type": "turn",
+      "turn": 27,
+      "startSec": 301.468
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 301.548,
+        "endSec": 303.578,
+        "text": "One dragon left — Ice Beam!"
+      },
+      "cubeScanStartSec": 301.468,
+      "cubeLockSec": 302.098,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "ICE BEAM!",
+        "subtitle": "1-1 FINAL ACE!",
+        "color": "#06b6d4",
+        "bg": "linear-gradient(180deg, #060b18 0%, #06b6d4 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #082f49 0%, #0369a1 52%, #041326 100%)",
+        "startSec": 303.48,
+        "endSec": 304.63
+      },
+      "toast": null,
+      "phaseLabel": "Ice Beam (KO!)",
+      "startSec": 304.68,
+      "chargeSec": 304.68,
+      "fireSec": 305.08,
+      "endSec": 306.55,
+      "hits": [
+        {
+          "hitSec": 305.4,
+          "damage": 284,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "1-1 FINAL ACE!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 306.45,
+          "faintDoneSec": 307.25
+        }
+      ],
+      "cubeEndSec": 308.16
+    },
+    {
+      "type": "turn",
+      "turn": 28,
+      "startSec": 308.34
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 5,
+      "fromFaint": true,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 309.42,
+      "releaseSec": 309.67,
+      "landSec": 310.23,
+      "spawnSec": 310.39,
+      "shout": {
+        "startSec": 308.39,
+        "endSec": 310.02,
+        "text": "It all comes down to my Ace! Outrage everything, Dragonite!"
+      },
+      "toast": "LANCE'S FINAL ACE — DRAGONITE!",
+      "phaseLabel": "LANCE'S FINAL ACE — DRAGONITE!"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 312.85,
+        "endSec": 314.88,
+        "text": "Speed decides this! Ice Beam!"
+      },
+      "cubeScanStartSec": 312.77,
+      "cubeLockSec": 313.4,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Ice Beam",
+      "startSec": 314.702,
+      "chargeSec": 314.702,
+      "fireSec": 315.102,
+      "endSec": 316.572,
+      "hits": [
+        {
+          "hitSec": 315.422,
+          "damage": 284,
+          "hpAfter": 39,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 317.162
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Outrage",
+      "moveType": "Dragon",
+      "power": "120 BP",
+      "vfx": "slash_flurry",
+      "color": "#dc2626",
+      "accentColor": "#fda4af",
+      "shout": {
+        "startSec": 317.422,
+        "endSec": 319.452,
+        "text": "End this sweep right now — Outrage!"
+      },
+      "cubeScanStartSec": 317.342,
+      "cubeLockSec": 317.972,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Outrage",
+      "startSec": 319.274,
+      "endSec": 320.534,
+      "hits": [
+        {
+          "slashStart": 319.354,
+          "hitSec": 319.614,
+          "slashEnd": 320.334,
+          "damage": 220,
+          "hpAfter": 31,
+          "effectiveness": "normal",
+          "badgeText": "SURVIVED AT 31 HP!",
+          "badgeStyle": "dragon",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 321.124
+    },
+    {
+      "type": "freeze_callout",
+      "startSec": 321.554,
+      "endSec": 327.154,
+      "tag": "THE 1-POINT BASE SPEED CHECKMATE",
+      "title": "MILOTIC SURVIVES OUTRAGE AT 31 HP!",
+      "accent": "#38bdf8",
+      "chips": [
+        {
+          "label": "RECOVER SETUP",
+          "value": "251 HP",
+          "tone": "heal"
+        },
+        {
+          "label": "OUTRAGE",
+          "value": "-220 DMG",
+          "tone": "damage"
+        },
+        {
+          "label": "MILOTIC LEFT",
+          "value": "31 HP",
+          "tone": "warn"
+        },
+        {
+          "label": "SPEED EDGE",
+          "value": "198 vs 196",
+          "tone": "final"
+        }
+      ],
+      "note": "Healing against Charizard left Milotic with 31 HP to spare — now 198 Speed beats Lance’s final Full Restore."
+    },
+    {
+      "type": "turn",
+      "turn": 29,
+      "startSec": 327.924
+    },
+    {
+      "type": "trainer_item",
+      "side": "left",
+      "startSec": 327.924,
+      "fxStart": 329.744,
+      "fxEnd": 331.594,
+      "healStart": 329.884,
+      "healEnd": 331.194,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 327.974,
+        "endSec": 329.994,
+        "text": "My last Full Restore! We will not fall at Indigo Plateau!"
+      },
+      "toast": "LANCE USED FULL RESTORE! (0 LEFT)",
+      "phaseLabel": "LANCE USED FULL RESTORE! (0 LEFT)"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 332.794,
+        "endSec": 334.824,
+        "text": "Not even a Full Restore saves it — Ice Beam!"
+      },
+      "cubeScanStartSec": 332.714,
+      "cubeLockSec": 333.344,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "phaseLabel": "Ice Beam",
+      "startSec": 334.646,
+      "chargeSec": 334.646,
+      "fireSec": 335.046,
+      "endSec": 336.516,
+      "hits": [
+        {
+          "hitSec": 335.366,
+          "damage": 284,
+          "hpAfter": 39,
+          "effectiveness": "quad",
+          "badgeText": "BACK TO 39 HP!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 337.106
+    },
+    {
+      "type": "turn",
+      "turn": 30,
+      "startSec": 337.286
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Ice Beam",
+      "moveType": "Ice",
+      "power": "90 BP",
+      "vfx": "beam",
+      "color": "#06b6d4",
+      "accentColor": "#bae6fd",
+      "shout": {
+        "startSec": 337.366,
+        "endSec": 339.396,
+        "text": "Take the crown of Indigo Plateau — Ice Beam!"
+      },
+      "cubeScanStartSec": 337.286,
+      "cubeLockSec": 337.916,
+      "isFinisher": true,
+      "cutin": {
+        "eyebrow": "FINAL BLOW • 1V5 REVERSE SWEEP",
+        "title": "ICE BEAM!",
+        "subtitle": "WALLACE ADVANCES TO SEMIFINAL 1",
+        "color": "#06b6d4",
+        "bg": "linear-gradient(180deg,#041326,#0284c7 50%,#082f49)",
+        "trainerBg": "linear-gradient(180deg,#082f49,#0369a1 52%,#041326)",
+        "glow": "rgba(56,189,248,0.95)",
+        "startSec": 339.318,
+        "endSec": 340.868
+      },
+      "toast": null,
+      "phaseLabel": "Ice Beam (KO!)",
+      "startSec": 340.938,
+      "chargeSec": 340.938,
+      "fireSec": 341.338,
+      "endSec": 342.808,
+      "hits": [
+        {
+          "hitSec": 341.658,
+          "damage": 284,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "1V5 REVERSE SWEEP!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 342.708,
+          "faintDoneSec": 343.508
+        }
+      ],
+      "cubeEndSec": 344.418
+    }
+  ],
+  "cameraCues": [
+    {
+      "preset": "trainer_left",
+      "startSec": 11.2,
+      "endSec": 13.132,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 13.132,
+      "endSec": 13.512,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 13.512,
+      "endSec": 14.882,
+      "cut": true
+    },
+    {
+      "preset": "weather_tilt",
+      "startSec": 17.234,
+      "endSec": 19.994,
+      "cut": false,
+      "transitionSec": 0.5,
+      "outSec": 0.5
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 19.994,
+      "endSec": 22.696,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 22.696,
+      "endSec": 24.416,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 25.186,
+      "endSec": 27.118,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 27.118,
+      "endSec": 27.458,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 27.458,
+      "endSec": 28.898,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 29.318,
+      "endSec": 32.02,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 32.02,
+      "endSec": 33.74,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 34.51,
+      "endSec": 36.442,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 36.442,
+      "endSec": 38.522,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 44.862,
+      "endSec": 46.794,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 46.794,
+      "endSec": 47.414,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 47.414,
+      "endSec": 48.704,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 49.124,
+      "endSec": 51.056,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 51.056,
+      "endSec": 51.636,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 51.636,
+      "endSec": 52.976,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 53.396,
+      "endSec": 55.328,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 56.608,
+      "endSec": 57.228,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 57.228,
+      "endSec": 59.198,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 60.088,
+      "endSec": 62.028,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 62.028,
+      "endSec": 63.748,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 64.518,
+      "endSec": 67.22,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 67.22,
+      "endSec": 68.94,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 73.14,
+      "endSec": 75.072,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 75.072,
+      "endSec": 75.752,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 75.752,
+      "endSec": 77.292,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 77.712,
+      "endSec": 79.644,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 79.644,
+      "endSec": 80.224,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 80.224,
+      "endSec": 81.564,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 81.984,
+      "endSec": 83.916,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 83.916,
+      "endSec": 84.296,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 84.296,
+      "endSec": 85.666,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 94.46,
+      "endSec": 96.392,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 97.672,
+      "endSec": 98.252,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 98.252,
+      "endSec": 100.342,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 101.232,
+      "endSec": 103.172,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 103.172,
+      "endSec": 104.892,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 105.662,
+      "endSec": 107.594,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 108.874,
+      "endSec": 109.174,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 109.174,
+      "endSec": 111.264,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 112.154,
+      "endSec": 114.094,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 114.094,
+      "endSec": 115.814,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 116.584,
+      "endSec": 118.516,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 118.516,
+      "endSec": 118.816,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 118.816,
+      "endSec": 120.126,
+      "cut": true
+    },
+    {
+      "preset": "weather_tilt",
+      "startSec": 122.478,
+      "endSec": 125.238,
+      "cut": false,
+      "transitionSec": 0.5,
+      "outSec": 0.5
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 125.238,
+      "endSec": 127.17,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 128.45,
+      "endSec": 128.75,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 128.75,
+      "endSec": 130.84,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 131.73,
+      "endSec": 133.67,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 133.67,
+      "endSec": 135.39,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 136.16,
+      "endSec": 138.862,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 138.862,
+      "endSec": 140.582,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 141.352,
+      "endSec": 143.284,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 143.284,
+      "endSec": 143.864,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 143.864,
+      "endSec": 145.204,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 149.896,
+      "endSec": 151.828,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 151.828,
+      "endSec": 154.098,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 154.588,
+      "endSec": 156.408,
+      "cut": false,
+      "transitionSec": 0.4,
+      "outSec": 0.1
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 156.408,
+      "endSec": 158.748,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 159.378,
+      "endSec": 161.31,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 161.31,
+      "endSec": 161.93,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 161.93,
+      "endSec": 163.22,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 167.912,
+      "endSec": 169.844,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 171.124,
+      "endSec": 171.744,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 171.744,
+      "endSec": 173.714,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 174.604,
+      "endSec": 176.544,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 176.544,
+      "endSec": 178.264,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 182.464,
+      "endSec": 184.396,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 184.396,
+      "endSec": 185.076,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 185.076,
+      "endSec": 186.616,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 193.376,
+      "endSec": 195.308,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "low_clash",
+      "startSec": 195.308,
+      "endSec": 195.928,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 195.928,
+      "endSec": 197.218,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 197.638,
+      "endSec": 200.34,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 200.34,
+      "endSec": 202.06,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 202.83,
+      "endSec": 204.762,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 206.042,
+      "endSec": 206.342,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 206.342,
+      "endSec": 208.432,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 209.322,
+      "endSec": 211.262,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 211.262,
+      "endSec": 212.982,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 213.752,
+      "endSec": 215.684,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 215.684,
+      "endSec": 215.984,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 215.984,
+      "endSec": 217.294,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 217.714,
+      "endSec": 219.646,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 219.646,
+      "endSec": 220.226,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 220.226,
+      "endSec": 221.566,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 221.986,
+      "endSec": 223.918,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 223.918,
+      "endSec": 224.218,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 224.218,
+      "endSec": 225.528,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 227.728,
+      "endSec": 229.66,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 230.94,
+      "endSec": 231.52,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 231.52,
+      "endSec": 233.61,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 234.5,
+      "endSec": 236.44,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 236.44,
+      "endSec": 238.16,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 238.93,
+      "endSec": 240.862,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 240.862,
+      "endSec": 241.442,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 241.442,
+      "endSec": 242.782,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 243.202,
+      "endSec": 245.022,
+      "cut": false,
+      "transitionSec": 0.4,
+      "outSec": 0.1
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 245.022,
+      "endSec": 247.362,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 252.264,
+      "endSec": 254.196,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 254.196,
+      "endSec": 254.776,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 254.776,
+      "endSec": 256.116,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 260.808,
+      "endSec": 262.74,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 262.74,
+      "endSec": 264.91,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 269.602,
+      "endSec": 271.534,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 272.814,
+      "endSec": 273.394,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 273.394,
+      "endSec": 275.484,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 276.374,
+      "endSec": 278.314,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 278.314,
+      "endSec": 280.034,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 280.804,
+      "endSec": 282.736,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 284.016,
+      "endSec": 284.696,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 284.696,
+      "endSec": 286.786,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 287.676,
+      "endSec": 289.616,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 289.616,
+      "endSec": 291.336,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 292.106,
+      "endSec": 293.926,
+      "cut": false,
+      "transitionSec": 0.4,
+      "outSec": 0.1
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 293.926,
+      "endSec": 296.266,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 296.896,
+      "endSec": 298.828,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 298.828,
+      "endSec": 299.508,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 299.508,
+      "endSec": 301.048,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 301.468,
+      "endSec": 303.4,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 304.68,
+      "endSec": 305.36,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 305.36,
+      "endSec": 307.45,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 308.34,
+      "endSec": 310.28,
+      "cut": false,
+      "transitionSec": 0.42,
+      "outSec": 0.12
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 310.28,
+      "endSec": 312,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 312.77,
+      "endSec": 314.702,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 314.702,
+      "endSec": 315.382,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 315.382,
+      "endSec": 316.922,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 317.342,
+      "endSec": 319.274,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 319.274,
+      "endSec": 319.574,
+      "cut": true
+    },
+    {
+      "preset": "closeup_right",
+      "startSec": 319.574,
+      "endSec": 320.884,
+      "cut": true
+    },
+    {
+      "preset": "trainer_left",
+      "startSec": 327.924,
+      "endSec": 329.744,
+      "cut": false,
+      "transitionSec": 0.4,
+      "outSec": 0.1
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 329.744,
+      "endSec": 332.084,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 332.714,
+      "endSec": 334.646,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 334.646,
+      "endSec": 335.326,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 335.326,
+      "endSec": 336.866,
+      "cut": true
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 337.286,
+      "endSec": 339.218,
+      "cut": false,
+      "transitionSec": 0.38,
+      "outSec": 0.08
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 340.938,
+      "endSec": 341.618,
+      "cut": true
+    },
+    {
+      "preset": "closeup_left",
+      "startSec": 341.618,
+      "endSec": 343.708,
+      "cut": true
+    },
+    {
+      "preset": "victory_orbit",
+      "startSec": 344.748,
+      "endSec": 349.498,
+      "cut": false,
+      "transitionSec": 0.7,
+      "outSec": 0.1
+    }
+  ],
+  "winnerBanner": {
+    "startSec": 345.098,
+    "side": "right",
+    "pokemonId": "wallace_milotic",
+    "subtitle": "QUARTERFINAL 1 COMPLETE • FULL 6V6",
+    "title": "QF1 WINNER — CHAMPION WALLACE'S MILOTIC",
+    "detail": "1V5 REVERSE SWEEP • SURVIVED OUTRAGE AT 31 / 331 HP",
+    "accent": "#38bdf8"
+  }
+}

@@ -106,6 +106,39 @@ function createSharedVfxTextures() {
     return t;
   })();
 
+  // Rushing vertical water texture (two independent instances so Waterfall scrolls down & Water Spout scrolls up)
+  const makeWaterColumnTex = (seed) =>
+    makePixelTexture(
+      32,
+      64,
+      (ctx, w, h) => {
+        const r = mulberry32(seed);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, 0, w, h);
+        for (let x = 0; x < w; x += 2) {
+          const baseCol = (x / 2) % 3 === 0 ? '#0369a1' : (x / 2) % 3 === 1 ? '#0ea5e9' : '#2563eb';
+          ctx.fillStyle = baseCol;
+          ctx.fillRect(x, 0, 2, h);
+        }
+        for (let i = 0; i < 44; i++) {
+          const sx = Math.floor(r() * 16) * 2;
+          const sy = Math.floor(r() * 32) * 2;
+          const sh = 6 + Math.floor(r() * 14) * 2;
+          ctx.fillStyle = r() > 0.42 ? '#bae6fd' : '#ffffff';
+          ctx.fillRect(sx, sy, 2, sh);
+        }
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 36; i++) {
+          ctx.fillRect(Math.floor(r() * 16) * 2, Math.floor(r() * 32) * 2, 2, 4);
+        }
+      },
+      2,
+      2
+    );
+
+  const waterfallTex = makeWaterColumnTex(3201);
+  const waterSpoutTex = makeWaterColumnTex(3299);
+
   const sigilTex = makePixelTexture(48, 48, (ctx) => {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
@@ -189,7 +222,6 @@ function createSharedVfxTextures() {
     ctx.fillRect(4, h - 2, w - 8, 2);
   });
 
-  // Rich earthy amber/brown boulder texture with glowing cracks (Ancient Power)
   const boulderTex = makePixelTexture(32, 32, (ctx, w, h) => {
     const r = mulberry32(7731);
     ctx.fillStyle = '#5c361a';
@@ -205,7 +237,6 @@ function createSharedVfxTextures() {
         }
       }
     }
-    // Dark stone fractures + glowing amber energy veins
     const cracks = [
       [4, 2], [6, 6], [10, 10], [14, 14], [19, 13], [24, 17], [28, 22],
       [14, 14], [12, 20], [8, 25], [6, 29],
@@ -215,12 +246,9 @@ function createSharedVfxTextures() {
     ctx.fillStyle = '#f97316';
     for (const [cx, cy] of cracks) ctx.fillRect(cx, cy, 2, 2);
     ctx.fillStyle = '#fde047';
-    for (let i = 1; i < cracks.length; i += 2) {
-      ctx.fillRect(cracks[i][0], cracks[i][1], 1, 1);
-    }
+    for (let i = 1; i < cracks.length; i += 2) ctx.fillRect(cracks[i][0], cracks[i][1], 1, 1);
   });
 
-  // Pixel-art ocean wave crest with white sea foam (Surf)
   const waterWaveTex = makePixelTexture(64, 48, (ctx, w, h) => {
     const r = mulberry32(4419);
     for (let y = 0; y < h; y += 2) {
@@ -228,28 +256,19 @@ function createSharedVfxTextures() {
         const u = y / h;
         const ripple = Math.sin((x / w) * Math.PI * 6 + u * 5) * 0.08;
         const band = u + ripple;
-        if (band < 0.2) {
-          ctx.fillStyle = r() > 0.25 ? '#ffffff' : '#e0f2fe';
-        } else if (band < 0.34) {
-          ctx.fillStyle = r() > 0.45 ? '#bae6fd' : '#38bdf8';
-        } else if (band < 0.68) {
-          ctx.fillStyle = r() > 0.5 ? '#0284c7' : '#2563eb';
-        } else {
-          ctx.fillStyle = r() > 0.4 ? '#1d4ed8' : '#1e3a8a';
-        }
+        if (band < 0.2) ctx.fillStyle = r() > 0.25 ? '#ffffff' : '#e0f2fe';
+        else if (band < 0.34) ctx.fillStyle = r() > 0.45 ? '#bae6fd' : '#38bdf8';
+        else if (band < 0.68) ctx.fillStyle = r() > 0.5 ? '#0284c7' : '#2563eb';
+        else ctx.fillStyle = r() > 0.4 ? '#1d4ed8' : '#1e3a8a';
         ctx.fillRect(x, y, 2, 2);
       }
     }
-    // Extra sparkling pixel foam flecks near the curling lip
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < 42; i++) {
-      const fx = Math.floor(r() * 32) * 2;
-      const fy = Math.floor(r() * 10) * 2;
-      ctx.fillRect(fx, fy, 2, 2);
+      ctx.fillRect(Math.floor(r() * 32) * 2, Math.floor(r() * 10) * 2, 2, 2);
     }
   });
 
-  // Sharp 8-point metallic starburst flash (Meteor Mash)
   const starburstTex = makePixelTexture(64, 64, (ctx) => {
     ctx.save();
     ctx.translate(32, 32);
@@ -284,7 +303,6 @@ function createSharedVfxTextures() {
   const slashArcTex = makePixelTexture(64, 64, (ctx) => {
     ctx.save();
     ctx.translate(32, 32);
-    ctx.fillStyle = '#ffffff';
     for (let i = 0; i < 64; i++) {
       const u = i / 63;
       const x = lerp(-28, 28, u);
@@ -346,6 +364,8 @@ function createSharedVfxTextures() {
   return {
     glowWhiteTex,
     beamVertTex,
+    waterfallTex,
+    waterSpoutTex,
     sigilTex,
     frostDecalTex,
     crystalTex,
@@ -370,11 +390,12 @@ function getMoveMeta(ev) {
 }
 
 /**
- * Creates the full reusable VFX subsystem:
- * - Poké Ball / Ultra Ball / Master Ball throw trajectories
- * - 7 color-parameterized move VFX archetypes:
+ * Reusable V8 VFX subsystem:
+ * - Poké Ball / Ultra Ball / Master Ball throws
+ * - 10 move VFX archetypes:
  *   "beam", "ground_slam", "dragon_charge", "slash_flurry",
- *   "projectile_burst", "stat_boost", "heal_or_sash"
+ *   "projectile_burst", "stat_boost", "heal_or_sash", "thunder_bolt",
+ *   "waterfall_drop", "water_spout"
  */
 export function createVfxSystem(scene, billboards, addBillboard) {
   const ballTextures = createBallTextures();
@@ -391,13 +412,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const flashColor = hexToInt(pokeCfg.flashColor, 0x7dd3fc);
 
     const { pivot: ballPivot, mesh: ballMesh } = addBillboard(
-      ballTex,
-      startPos.x,
-      startPos.y,
-      startPos.z,
-      0.72,
-      0.72,
-      0,
+      ballTex, startPos.x, startPos.y, startPos.z, 0.72, 0.72, 0,
       { centered: true, unlit: true, castShadow: false }
     );
     ballPivot.visible = false;
@@ -410,13 +425,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const trailDots = Array.from({ length: 7 }, () => {
       const tMat = new THREE.MeshBasicMaterial({
-        map: tex.glowWhiteTex,
-        color: flashColor,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        map: tex.glowWhiteTex, color: flashColor, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       const tMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.45), tMat);
       const tPivot = new THREE.Group();
@@ -428,25 +438,14 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const { pivot: flashPivot, mesh: flashMesh, mat: flashMat } = addBillboard(
-      tex.glowWhiteTex,
-      pokeCfg.x,
-      1.15,
-      pokeCfg.z,
-      1,
-      1,
-      0,
+      tex.glowWhiteTex, pokeCfg.x, 1.15, pokeCfg.z, 1, 1, 0,
       { centered: true, unlit: true, additive: true, castShadow: false }
     );
     flashPivot.visible = false;
 
     const pillarMat = new THREE.MeshBasicMaterial({
-      map: tex.beamVertTex,
-      color: flashColor,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.beamVertTex, color: flashColor, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.15, 6.2, 20, 1, true), pillarMat);
     pillar.position.set(pokeCfg.x, 3.1, pokeCfg.z);
@@ -454,11 +453,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     scene.add(pillar);
 
     const waveMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const wave = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 28), waveMat);
     wave.rotation.x = -Math.PI / 2;
@@ -480,39 +475,16 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const sparkGeom = new THREE.BufferGeometry();
     sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.24,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xffffff, size: 0.24, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const sparks = new THREE.Points(sparkGeom, sparkMat);
     sparks.visible = false;
     scene.add(sparks);
 
     pokeballEvents.push({
-      trainerDir: throwDir,
-      timing,
-      startPos,
-      endPos,
-      ballPivot,
-      ballMesh,
-      ballShadow,
-      ballShadowMat,
-      trailDots,
-      flashPivot,
-      flashMesh,
-      flashMat,
-      pillar,
-      pillarMat,
-      wave,
-      waveMat,
-      flashLight,
-      sparks,
-      sparkGeom,
-      sparkMat,
-      sparkVel,
+      trainerDir: throwDir, timing, startPos, endPos, ballPivot, ballMesh, ballShadow, ballShadowMat,
+      trailDots, flashPivot, flashMesh, flashMat, pillar, pillarMat, wave, waveMat, flashLight,
+      sparks, sparkGeom, sparkMat, sparkVel,
     });
   }
 
@@ -597,7 +569,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 1: "beam" (Ice Beam -> frost/crystals | Hyper Beam -> energy blast)
+  // ARCHETYPE 1: "beam" (Ice Beam -> crystals | Hyper Beam -> energy blast)
   // =========================================================================
   const beamPool = (() => {
     const group = new THREE.Group();
@@ -605,25 +577,15 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     scene.add(group);
 
     const sigilMat = new THREE.MeshBasicMaterial({
-      map: tex.sigilTex,
-      color: 0xa5f3fc,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.sigilTex, color: 0xa5f3fc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const sigil = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), sigilMat);
     group.add(sigil);
 
     const chargeMat = new THREE.MeshBasicMaterial({
-      map: tex.glowWhiteTex,
-      color: 0x67e8f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.glowWhiteTex, color: 0x67e8f9, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const chargePivot = new THREE.Group();
     const chargeMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), chargeMat);
@@ -633,11 +595,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const mkBeam = (r1, r2, col, op) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: col,
-        transparent: true,
-        opacity: op,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        color: col, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, 1, 12, 1, true), mat);
       group.add(mesh);
@@ -648,11 +606,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const core = mkBeam(0.11, 0.14, 0xffffff, 0.98);
 
     const helixMat = new THREE.MeshBasicMaterial({
-      color: 0xe0f2fe,
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xe0f2fe, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const helixGeom = new THREE.OctahedronGeometry(0.18, 0);
     const helixNodes = Array.from({ length: 28 }, (_, i) => {
@@ -662,71 +616,45 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const decalMat = new THREE.MeshBasicMaterial({
-      map: tex.frostDecalTex,
-      color: 0x67e8f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      map: tex.frostDecalTex, color: 0x67e8f9, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const decal = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 4.8), decalMat);
     decal.rotation.x = -Math.PI / 2;
     group.add(decal);
 
     const waveMat = new THREE.MeshBasicMaterial({
-      color: 0x67e8f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0x67e8f9, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const wave = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 32), waveMat);
     wave.rotation.x = -Math.PI / 2;
     group.add(wave);
 
-    // Secondary staggered shockwave ring for non-Ice energy beams (Hyper Beam)
     const wave2Mat = new THREE.MeshBasicMaterial({
-      color: 0xfef08a,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xfef08a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const wave2 = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.0, 32), wave2Mat);
     wave2.rotation.x = -Math.PI / 2;
     group.add(wave2);
 
-    // Glowing energy blast sphere + core for Hyper Beam impact
     const blastOuterMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xfacc15, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const blastOuter = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 2), blastOuterMat);
     group.add(blastOuter);
 
     const blastCoreMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const blastCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.78, 1), blastCoreMat);
     group.add(blastCore);
 
-    // Radial energy spark streaks for non-Ice beam explosions
     const randBlast = mulberry32(5599);
     const upVec = new THREE.Vector3(0, 1, 0);
     const blastStreaks = Array.from({ length: 12 }, (_, i) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? 0xfef08a : 0xf59e0b,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        color: i % 2 === 0 ? 0xfef08a : 0xf59e0b, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.9, 0.13), mat);
       const az = (i / 12) * Math.PI * 2 + (randBlast() - 0.5) * 0.25;
@@ -738,13 +666,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const impactMat = new THREE.MeshBasicMaterial({
-      map: tex.glowWhiteTex,
-      color: 0xa5f3fc,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.glowWhiteTex, color: 0xa5f3fc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const impactPivot = new THREE.Group();
     const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), impactMat);
@@ -753,14 +676,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     billboards.push(impactPivot);
 
     const crystalMat = new THREE.MeshStandardMaterial({
-      map: tex.crystalTex,
-      color: 0x67e8f9,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.9,
-      roughness: 0.12,
-      metalness: 0.2,
-      transparent: true,
-      opacity: 0.9,
+      map: tex.crystalTex, color: 0x67e8f9, emissive: 0x38bdf8, emissiveIntensity: 0.9,
+      roughness: 0.12, metalness: 0.2, transparent: true, opacity: 0.9,
     });
     const rand = mulberry32(5501);
     const crystals = [];
@@ -788,12 +705,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const shardGeom = new THREE.BufferGeometry();
     shardGeom.setAttribute('position', new THREE.BufferAttribute(shardPos, 3));
     const shardMat = new THREE.PointsMaterial({
-      color: 0xe0f2fe,
-      size: 0.3,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xe0f2fe, size: 0.3, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const shards = new THREE.Points(shardGeom, shardMat);
     group.add(shards);
@@ -805,8 +717,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       group, sigil, sigilMat, chargePivot, chargeMesh, chargeMat,
       halo, outer, core, helixNodes, helixMat, decal, decalMat,
       wave, waveMat, wave2, wave2Mat, blastOuter, blastOuterMat, blastCore, blastCoreMat, blastStreaks,
-      impactPivot, impactMesh, impactMat,
-      crystals, crystalMat, shards, shardGeom, shardMat, shardVel, light,
+      impactPivot, impactMesh, impactMat, crystals, crystalMat, shards, shardGeom, shardMat, shardVel, light,
     };
   })();
 
@@ -964,7 +875,6 @@ export function createVfxSystem(scene, billboards, addBillboard) {
         p.wave2.visible = p.blastOuter.visible = p.blastCore.visible = false;
         p.blastStreaks.forEach((s) => (s.mesh.visible = false));
       } else {
-        // Non-Ice Energy Beam (e.g. Hyper Beam): glowing blast sphere + dual shockwaves + radial streaks
         p.decal.visible = false;
         p.crystals.forEach((c) => (c.mesh.visible = false));
 
@@ -1024,7 +934,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 2: "ground_slam" (Earthquake amber / etc.)
+  // ARCHETYPE 2: "ground_slam" (Earthquake amber)
   // =========================================================================
   const slamPool = (() => {
     const group = new THREE.Group();
@@ -1033,11 +943,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const waves = [0, 0.16, 0.32].map((delay, i) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: i === 0 ? 0xfef08a : 0xf59e0b,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        color: i === 0 ? 0xfef08a : 0xf59e0b, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 36), mat);
       mesh.rotation.x = -Math.PI / 2;
@@ -1046,22 +953,14 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const fissureMat = new THREE.MeshBasicMaterial({
-      map: tex.fissureTex,
-      color: 0xf59e0b,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
+      map: tex.fissureTex, color: 0xf59e0b, transparent: true, opacity: 0, depthWrite: false,
     });
     const fissure = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.8), fissureMat);
     fissure.rotation.x = -Math.PI / 2;
     group.add(fissure);
 
     const blockMat = new THREE.MeshStandardMaterial({
-      map: tex.rockTex,
-      color: 0xffffff,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.35,
-      roughness: 0.9,
+      map: tex.rockTex, color: 0xffffff, emissive: 0xf59e0b, emissiveIntensity: 0.35, roughness: 0.9,
     });
     const rand = mulberry32(6602);
     const pillars = [];
@@ -1072,11 +971,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       const jx = (rand() - 0.5) * 1.1;
       const jz = (rand() - 0.5) * 2.2;
       const altZ = -0.75 - rand() * 0.95;
-      [
-        [0.74, 0.52, 0.26],
-        [0.54, 0.48, 0.74],
-        [0.32, 0.38, 1.14],
-      ].forEach(([w, h, y], j) => {
+      [[0.74, 0.52, 0.26], [0.54, 0.48, 0.74], [0.32, 0.38, 1.14]].forEach(([w, h, y], j) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h * hs, w), blockMat);
         m.position.set(j ? (rand() - 0.5) * 0.08 : 0, y * hs, j ? (rand() - 0.5) * 0.08 : 0);
         m.rotation.y = rand() * 1.1;
@@ -1095,16 +990,9 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       const sp = 1.5 + rand() * 3.1;
       group.add(mesh);
       debris.push({
-        mesh,
-        atOrigin: i < 10,
-        ox: (rand() - 0.5) * 1.4,
-        oz: (rand() - 0.5) * 1.4,
-        vx: Math.cos(a) * sp,
-        vy: 3.2 + rand() * 3.5,
-        vz: Math.sin(a) * sp,
-        delay: i < 10 ? 0 : 0.25,
-        rx: (rand() - 0.5) * 8,
-        rz: (rand() - 0.5) * 8,
+        mesh, atOrigin: i < 10, ox: (rand() - 0.5) * 1.4, oz: (rand() - 0.5) * 1.4,
+        vx: Math.cos(a) * sp, vy: 3.2 + rand() * 3.5, vz: Math.sin(a) * sp,
+        delay: i < 10 ? 0 : 0.25, rx: (rand() - 0.5) * 8, rz: (rand() - 0.5) * 8,
       });
     }
 
@@ -1155,9 +1043,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       if (pil.group.visible) {
         const bx = lerp(fromPos.x + dirSign * 0.5, toPos.x + dirSign * 0.5, pil.u) + pil.jx;
         let bz = lerp(fromPos.z, toPos.z, pil.u) + pil.jz;
-        if (Math.abs(bx - toPos.x) < 1.25 && bz > toPos.z - 0.25 && bz < toPos.z + 1.8) {
-          bz = pil.altZ;
-        }
+        if (Math.abs(bx - toPos.x) < 1.25 && bz > toPos.z - 0.25 && bz < toPos.z + 1.8) bz = pil.altZ;
         pil.group.position.set(bx, 0.02, bz);
         pil.group.scale.set(1, Math.max(0.001, easeOutBack(clamp01(st / 0.16)) * (1 - clamp01((st - 0.65) / 0.38))), 1);
       }
@@ -1180,7 +1066,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 3: "slash_flurry" (Dual Chop / Outrage / Meteor Mash comet smash)
+  // ARCHETYPE 3: "slash_flurry" (Dual Chop / Outrage / Meteor Mash / Thunder Fang)
   // =========================================================================
   const slashPool = (() => {
     const group = new THREE.Group();
@@ -1189,13 +1075,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const blades = [0, 1, 2].map((i) => {
       const mat = new THREE.MeshBasicMaterial({
-        map: tex.slashArcTex,
-        color: i === 2 ? 0xffffff : 0xa855f7,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        map: tex.slashArcTex, color: i === 2 ? 0xffffff : 0xa855f7, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       const pivot = new THREE.Group();
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), mat);
@@ -1206,13 +1087,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const flashMat = new THREE.MeshBasicMaterial({
-      map: tex.glowWhiteTex,
-      color: 0xe879f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.glowWhiteTex, color: 0xe879f9, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const flashPivot = new THREE.Group();
     const flashMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), flashMat);
@@ -1220,29 +1096,19 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     group.add(flashPivot);
     billboards.push(flashPivot);
 
-    // Meteor Mash metallic comet streak + 8-point starburst + outer crater ring
     const cometGroup = new THREE.Group();
     cometGroup.visible = false;
     group.add(cometGroup);
 
     const cometCoreMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const cometCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 1), cometCoreMat);
     cometGroup.add(cometCore);
 
     const cometTailMat = new THREE.MeshBasicMaterial({
-      map: tex.beamVertTex,
-      color: 0xe2e8f0,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.beamVertTex, color: 0xe2e8f0, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const cometTailGeom = new THREE.ConeGeometry(0.68, 4.4, 12, 1, true);
     cometTailGeom.translate(0, -2.2, 0);
@@ -1250,13 +1116,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     cometGroup.add(cometTail);
 
     const starburstMat = new THREE.MeshBasicMaterial({
-      map: tex.starburstTex,
-      color: 0xf8fafc,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.starburstTex, color: 0xf8fafc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const starburstPivot = new THREE.Group();
     const starburstMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), starburstMat);
@@ -1266,24 +1127,16 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     billboards.push(starburstPivot);
 
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xa855f7,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      color: 0xa855f7, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1.0, 28), ringMat);
     ring.rotation.x = -Math.PI / 2;
     group.add(ring);
 
     const craterRingMat = new THREE.MeshBasicMaterial({
-      color: 0xe2e8f0,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      color: 0xe2e8f0, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const craterRing = new THREE.Mesh(new THREE.RingGeometry(0.76, 1.0, 32), craterRingMat);
     craterRing.rotation.x = -Math.PI / 2;
@@ -1301,12 +1154,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const sparkGeom = new THREE.BufferGeometry();
     sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: 0xf5d0fe,
-      size: 0.28,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xf5d0fe, size: 0.28, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const sparks = new THREE.Points(sparkGeom, sparkMat);
     group.add(sparks);
@@ -1383,7 +1231,6 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const he = sec - activeHit.hitSec;
 
-    // Meteor Mash: descending silver-white comet streak + sharp metallic starburst + ground crater ring
     if (isMeteor) {
       const dirX = fromPos && toPos.x < fromPos.x ? -1 : 1;
       const cometStart = new THREE.Vector3(toPos.x - dirX * 3.1, 5.4, toPos.z - 0.5);
@@ -1439,11 +1286,11 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     if (p.sparks.visible) {
       const st = clamp01((he + 0.05) / 0.78);
       p.sparkMat.color.setHex(isMeteor ? 0xe0f2fe : accentColor);
-      p.sparkMat.size = isMeteor ? 0.34 : 0.28;
+      p.sparkMat.size = isMeteor ? 0.35 : 0.28;
       p.sparkMat.opacity = Math.pow(1 - st, 1.3);
       const pa = p.sparkGeom.attributes.position;
       const dt = Math.max(0, he + 0.05);
-      const mult = isMeteor ? 1.25 : 0.9;
+      const mult = isMeteor ? 1.25 : 0.95;
       for (let i = 0; i < p.sparkVel.length; i++) {
         const [vx, vy, vz] = p.sparkVel[i];
         pa.setXYZ(i, toPos.x + vx * dt * mult, Math.max(0.12, 1.55 + vy * dt - 4.0 * dt * dt), toPos.z + vz * dt * mult);
@@ -1458,53 +1305,35 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 4: "projectile_burst" (Surf wave / Ancient Power boulders / Orbs)
+  // ARCHETYPE 4: "projectile_burst" (Surf wave / Boulders / Energy Orbs)
   // =========================================================================
   const projPool = (() => {
     const group = new THREE.Group();
     group.visible = false;
     scene.add(group);
 
-    // Default glowing orbs (Shadow Ball / Air Slash / Energy volley)
     const orbGeom = new THREE.OctahedronGeometry(0.28, 1);
     const orbs = Array.from({ length: 5 }, (_, i) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: 0xf59e0b,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        color: 0xf59e0b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(orbGeom, mat);
       group.add(mesh);
       return { mesh, mat, delay: i * 0.075, arcH: 0.75 + (i % 3) * 0.55, zOff: ((i % 3) - 1) * 0.45 };
     });
 
-    // Opaque textured rock boulders with warm glow cracks (Ancient Power)
     const boulderGeom = new THREE.DodecahedronGeometry(0.38, 0);
     const boulderMat = new THREE.MeshStandardMaterial({
-      map: tex.boulderTex,
-      color: 0xffffff,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.32,
-      roughness: 0.85,
-      metalness: 0.05,
+      map: tex.boulderTex, color: 0xffffff, emissive: 0xd97706, emissiveIntensity: 0.32, roughness: 0.85, metalness: 0.05,
     });
     const boulders = Array.from({ length: 6 }, (_, i) => {
       const mesh = new THREE.Mesh(boulderGeom, boulderMat);
       mesh.castShadow = true;
       mesh.visible = false;
       group.add(mesh);
-      return {
-        mesh,
-        delay: i * 0.065,
-        arcH: 0.95 + (i % 3) * 0.65,
-        zOff: ((i % 3) - 1) * 0.62,
-        scale: 0.82 + (i % 3) * 0.24,
-      };
+      return { mesh, delay: i * 0.065, arcH: 0.95 + (i % 3) * 0.65, zOff: ((i % 3) - 1) * 0.62, scale: 0.82 + (i % 3) * 0.24 };
     });
 
-    // Curved pixel-art ocean wave crest for Surf
     const surfWaveGroup = new THREE.Group();
     surfWaveGroup.visible = false;
     group.add(surfWaveGroup);
@@ -1515,9 +1344,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
         const vy = pos.getY(i);
-        const u = (vy + height * 0.5) / height; // 0 = bottom, 1 = curling crest
+        const u = (vy + height * 0.5) / height;
         const y = u * height;
-        // Arch forward at the lip and gently curve sides backward
         const z = Math.sin(u * Math.PI * 0.85) * 0.95 + Math.pow(u, 2.2) * 0.65 - Math.pow(vx / (width * 0.5), 2) * 0.45;
         pos.setXYZ(i, vx, y, z);
       }
@@ -1526,46 +1354,28 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     };
 
     const surfMainMat = new THREE.MeshBasicMaterial({
-      map: tex.waterWaveTex,
-      color: 0x7dd3fc,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: THREE.DoubleSide,
+      map: tex.waterWaveTex, color: 0x7dd3fc, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
     });
     const surfMain = new THREE.Mesh(makeCurvedWaveGeom(4.4, 2.65), surfMainMat);
     surfWaveGroup.add(surfMain);
 
     const surfBackMat = new THREE.MeshBasicMaterial({
-      map: tex.waterWaveTex,
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.waterWaveTex, color: 0x38bdf8, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const surfBack = new THREE.Mesh(makeCurvedWaveGeom(4.0, 2.15), surfBackMat);
     surfBack.position.set(0, 0.04, -0.58);
     surfWaveGroup.add(surfBack);
 
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xf59e0b,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xf59e0b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 1.0, 28), ringMat);
     ring.rotation.x = -Math.PI / 2;
     group.add(ring);
 
     const ring2Mat = new THREE.MeshBasicMaterial({
-      color: 0xe0f2fe,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xe0f2fe, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.0, 32), ring2Mat);
     ring2.rotation.x = -Math.PI / 2;
@@ -1573,13 +1383,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     group.add(ring2);
 
     const impactMat = new THREE.MeshBasicMaterial({
-      map: tex.glowWhiteTex,
-      color: 0xbae6fd,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.glowWhiteTex, color: 0xbae6fd, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const impactPivot = new THREE.Group();
     const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), impactMat);
@@ -1588,7 +1393,6 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     group.add(impactPivot);
     billboards.push(impactPivot);
 
-    // Heavy splash / foam / impact particle burst (40 particles)
     const randSplash = mulberry32(6142);
     const splashVel = [];
     const splashPos = new Float32Array(40 * 3);
@@ -1600,12 +1404,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const splashGeom = new THREE.BufferGeometry();
     splashGeom.setAttribute('position', new THREE.BufferAttribute(splashPos, 3));
     const splashMat = new THREE.PointsMaterial({
-      color: 0xe0f2fe,
-      size: 0.36,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xe0f2fe, size: 0.36, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const splash = new THREE.Points(splashGeom, splashMat);
     splash.visible = false;
@@ -1635,10 +1434,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       label.includes('surf') ||
       label.includes('hydro') ||
       label.includes('wave') ||
-      type === 'water' ||
-      mainColor === 0x2563eb ||
-      mainColor === 0x0284c7 ||
-      mainColor === 0x1d4ed8;
+      (type === 'water' && !label.includes('pulse') && !label.includes('gun') && !label.includes('waterfall') && !label.includes('water spout'));
 
     const isRock =
       !isSurf &&
@@ -1724,7 +1520,6 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       return true;
     }
 
-    // Hide Surf wave for non-Surf projectiles
     p.surfWaveGroup.visible = false;
     p.ring2.visible = false;
 
@@ -1807,7 +1602,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 5: "stat_boost" (Dragon Dance / Quiver Dance / Swords Dance)
+  // ARCHETYPE 5: "stat_boost" (Dragon Dance / Rain Dance / Thunder Wave)
   // =========================================================================
   const statPool = (() => {
     const group = new THREE.Group();
@@ -1816,12 +1611,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const rings = [0, 0.25, 0.5, 0.75].map((phase, idx) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: idx % 2 === 0 ? 0xf59e0b : 0xc084fc,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        color: idx % 2 === 0 ? 0xf59e0b : 0xc084fc, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.38, 6), mat);
       mesh.rotation.x = -Math.PI / 2;
@@ -1830,34 +1621,21 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const columnMat = new THREE.MeshBasicMaterial({
-      map: tex.beamVertTex,
-      color: 0xf59e0b,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.beamVertTex, color: 0xf59e0b, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const column = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 3.8, 18, 1, true), columnMat);
     group.add(column);
 
     const rand = mulberry32(9311);
     const sparkData = Array.from({ length: 22 }, (_, i) => ({
-      ang: (i / 22) * Math.PI * 2,
-      rad: 0.7 + rand() * 0.75,
-      phase: rand(),
-      speed: 1.4 + rand() * 0.9,
+      ang: (i / 22) * Math.PI * 2, rad: 0.7 + rand() * 0.75, phase: rand(), speed: 1.4 + rand() * 0.9,
     }));
     const sparkPos = new Float32Array(22 * 3);
     const sparkGeom = new THREE.BufferGeometry();
     sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: 0xfef08a,
-      size: 0.26,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xfef08a, size: 0.26, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const sparks = new THREE.Points(sparkGeom, sparkMat);
     group.add(sparks);
@@ -1915,7 +1693,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 6: "heal_or_sash" (Sitrus Berry / Focus Sash / Recover)
+  // ARCHETYPE 6: "heal_or_sash" (Sitrus Berry / Focus Sash / Recover / Full Restore)
   // =========================================================================
   const itemPool = (() => {
     const group = new THREE.Group();
@@ -1924,12 +1702,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const rings = [0, 0.33, 0.66].map((phase) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: 0x4ade80,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        color: 0x4ade80, transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.4, 32), mat);
       mesh.rotation.x = -Math.PI / 2;
@@ -1942,32 +1716,22 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       const a = (i / 16) * Math.PI * 2 + rand() * 0.4;
       const r = 0.55 + rand() * 1.1;
       const { pivot, mesh, mat } = addBillboard(tex.plusTex, 0, 0.2, 0, 0.42, 0.42, 0, {
-        centered: true,
-        unlit: true,
-        transparent: true,
-        castShadow: false,
+        centered: true, unlit: true, transparent: true, castShadow: false,
       });
       pivot.visible = false;
       return { pivot, mesh, mat, ox: Math.cos(a) * r, oz: Math.sin(a) * r, phase: rand(), speed: 1.5 + rand() * 0.9 };
     });
 
     const domeMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      wireframe: true,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xfacc15, wireframe: true, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(1.65, 1), domeMat);
     dome.visible = false;
     group.add(dome);
 
     const icon = addBillboard(tex.sitrusBerryTex, 0, 2.5, 0, 0.95, 0.95, 0, {
-      centered: true,
-      unlit: true,
-      transparent: true,
-      castShadow: false,
+      centered: true, unlit: true, transparent: true, castShadow: false,
     });
     icon.pivot.visible = false;
 
@@ -2044,43 +1808,97 @@ export function createVfxSystem(scene, billboards, addBillboard) {
   }
 
   // =========================================================================
-  // ARCHETYPE 7: "dragon_charge" (Surging Draconic Aura Wave + Energy Streaks)
+  // ARCHETYPE 7: "dragon_charge" (Draconic Energy Arrow + Spinning Aura Rings)
   // =========================================================================
   const dragonPool = (() => {
     const group = new THREE.Group();
     group.visible = false;
     scene.add(group);
 
-    const auraOuterMat = new THREE.MeshBasicMaterial({
-      color: 0x6366f1,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+    // Sleek layered draconic arrow / spearhead oriented along +Y (rotated to charge dir)
+    const arrowGroup = new THREE.Group();
+    const arrowOuterMat = new THREE.MeshBasicMaterial({
+      color: 0x818cf8, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
-    const auraOuter = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.6, 16, 1, true), auraOuterMat);
-    group.add(auraOuter);
+    const arrowOuter = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.55, 6, 1, true), arrowOuterMat);
+    arrowOuter.position.y = 0.2;
+    arrowGroup.add(arrowOuter);
 
-    const auraCoreMat = new THREE.MeshBasicMaterial({
-      color: 0xe879f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
+    const arrowCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false,
       blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
     });
-    const auraCore = new THREE.Mesh(new THREE.ConeGeometry(0.82, 2.9, 14, 1, true), auraCoreMat);
-    group.add(auraCore);
+    const arrowCore = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2.15, 6), arrowCoreMat);
+    arrowCore.position.y = 0.35;
+    arrowGroup.add(arrowCore);
+
+    // Swept-back draconic energy chevron fins
+    const finMat = new THREE.MeshBasicMaterial({
+      color: 0xe879f9, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const finGeom = new THREE.ConeGeometry(0.42, 1.85, 4, 1, true);
+    for (const side of [-1, 1]) {
+      const fin = new THREE.Mesh(finGeom, finMat);
+      fin.position.set(side * 0.52, -0.45, 0);
+      fin.rotation.z = side * 0.32;
+      arrowGroup.add(fin);
+    }
+    group.add(arrowGroup);
+
+    // 6 spinning draconic aura rings trailing along the charge path
+    const auraRings = Array.from({ length: 6 }, (_, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0x6366f1 : 0xe879f9,
+        transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const rad = 0.65 + (i / 6) * 0.68;
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(rad * 0.72, rad, 8), mat);
+      group.add(mesh);
+      return { mesh, mat, idx: i, trailLag: i * 0.11 };
+    });
+
+    // 14 orbiting draconic crystal shards spiraling around the charge vector
+    const shardGeom = new THREE.OctahedronGeometry(0.18, 0);
+    const orbitShards = Array.from({ length: 14 }, (_, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? 0xf0abfc : i % 2 === 0 ? 0x818cf8 : 0xc026d3,
+        transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(shardGeom, mat);
+      group.add(mesh);
+      return { mesh, mat, phase: (i / 14) * Math.PI * 2, lag: (i / 14) * 0.42, rad: 0.45 + (i % 3) * 0.28 };
+    });
+
+    const leadGlowMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xe879f9, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const leadGlowPivot = new THREE.Group();
+    const leadGlowMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), leadGlowMat);
+    leadGlowPivot.add(leadGlowMesh);
+    group.add(leadGlowPivot);
+    billboards.push(leadGlowPivot);
+
+    const impactArcs = [0, 1].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex.slashArcTex, color: i === 0 ? 0xe879f9 : 0xffffff, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), mat);
+      pivot.add(mesh);
+      group.add(pivot);
+      billboards.push(pivot);
+      return { pivot, mesh, mat, rotBase: i === 0 ? 0.6 : -0.7 };
+    });
 
     const shockRings = [0, 1, 2, 3].map((i) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? 0x818cf8 : 0xc026d3,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        color: i % 2 === 0 ? 0x818cf8 : 0xc026d3, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.08, 32), mat);
       mesh.rotation.x = -Math.PI / 2;
@@ -2089,37 +1907,22 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     });
 
     const rand = mulberry32(7419);
-    const streaks = Array.from({ length: 14 }, (_, i) => {
+    const streaks = Array.from({ length: 16 }, (_, i) => {
       const mat = new THREE.MeshBasicMaterial({
         color: i % 3 === 0 ? 0xf43f5e : i % 2 === 0 ? 0xa855f7 : 0x6366f1,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
       });
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.9 + rand() * 1.1, 0.11 + rand() * 0.08, 0.11), mat);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.8 + rand() * 1.1, 0.1 + rand() * 0.07, 0.1), mat);
       group.add(mesh);
-      return {
-        mesh,
-        mat,
-        yOff: 0.65 + rand() * 2.1,
-        zOff: (rand() - 0.5) * 1.9,
-        delay: (i / 14) * 0.24,
-        speed: 1.0 + rand() * 0.35,
-      };
+      return { mesh, mat, yOff: 0.7 + rand() * 2.1, zOff: (rand() - 0.5) * 1.8, delay: (i / 16) * 0.24, speed: 1.05 + rand() * 0.35 };
     });
 
     const impactMat = new THREE.MeshBasicMaterial({
-      map: tex.glowWhiteTex,
-      color: 0xe879f9,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      map: tex.glowWhiteTex, color: 0xe879f9, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     const impactPivot = new THREE.Group();
-    const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), impactMat);
+    const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 5.0), impactMat);
     impactPivot.add(impactMesh);
     group.add(impactPivot);
     billboards.push(impactPivot);
@@ -2134,12 +1937,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const sparkGeom = new THREE.BufferGeometry();
     sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: 0xf0abfc,
-      size: 0.32,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      color: 0xf0abfc, size: 0.32, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     const sparks = new THREE.Points(sparkGeom, sparkMat);
     group.add(sparks);
@@ -2147,7 +1945,12 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const light = new THREE.PointLight(0x8b5cf6, 0, 22, 1.5);
     scene.add(light);
 
-    return { group, auraOuter, auraOuterMat, auraCore, auraCoreMat, shockRings, streaks, impactPivot, impactMesh, impactMat, sparks, sparkGeom, sparkMat, sparkVel, light };
+    return {
+      group, arrowGroup, arrowOuterMat, arrowCoreMat, finMat,
+      auraRings, orbitShards, leadGlowPivot, leadGlowMesh, leadGlowMat,
+      impactArcs, shockRings, streaks, impactPivot, impactMesh, impactMat,
+      sparks, sparkGeom, sparkMat, sparkVel, light,
+    };
   })();
 
   function renderDragonCharge(sec, ev, fromPos, toPos) {
@@ -2165,37 +1968,77 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const vec = new THREE.Vector3(toPos.x - fromPos.x, 0, toPos.z - fromPos.z);
     const dir = vec.clone().normalize();
-    const coneQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
+    const arrowQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const ringQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
 
-    p.auraOuterMat.color.setHex(mainColor);
-    p.auraCoreMat.color.setHex(accentColor);
+    p.arrowOuterMat.color.setHex(mainColor);
+    p.finMat.color.setHex(accentColor);
+    p.leadGlowMat.color.setHex(accentColor);
     p.impactMat.color.setHex(accentColor);
     p.sparkMat.color.setHex(accentColor);
     p.light.color.setHex(mainColor);
 
-    const rushU = clamp01((sec - rushSec) / Math.max(0.08, hitSec - rushSec + 0.14));
-    const auraFade = sec < hitSec + 0.1 ? clamp01((sec - chargeSec) / 0.18) : 1 - clamp01((sec - (hitSec + 0.1)) / 0.45);
+    const rushU = clamp01((sec - rushSec) / Math.max(0.08, hitSec - rushSec + 0.1));
+    const auraFade = sec < hitSec + 0.08 ? clamp01((sec - chargeSec) / 0.16) : 1 - clamp01((sec - (hitSec + 0.08)) / 0.36);
     const curX = lerp(fromPos.x, toPos.x, easeOutCubic(rushU));
     const curZ = lerp(fromPos.z, toPos.z, easeOutCubic(rushU));
 
-    p.auraOuter.visible = p.auraCore.visible = auraFade > 0.01;
-    if (p.auraOuter.visible) {
-      p.auraOuter.position.set(curX, 1.55, curZ);
-      p.auraOuter.quaternion.copy(coneQuat);
-      p.auraOuter.rotateY(sec * 11);
-      const pulse = 1 + Math.sin(sec * 42) * 0.12;
-      p.auraOuter.scale.set(pulse, lerp(0.55, 1.35, rushU), pulse);
-      p.auraOuterMat.opacity = auraFade * 0.62;
+    p.arrowGroup.visible = auraFade > 0.02;
+    if (p.arrowGroup.visible) {
+      p.arrowGroup.position.set(curX + dir.x * 0.45, 1.65, curZ + dir.z * 0.45);
+      p.arrowGroup.quaternion.copy(arrowQuat);
+      p.arrowGroup.rotateY(sec * 7.5);
+      const arrowScale = lerp(0.72, 1.24, rushU);
+      p.arrowGroup.scale.set(arrowScale, lerp(0.85, 1.35, rushU), arrowScale);
+      p.arrowOuterMat.opacity = auraFade * 0.68;
+      p.arrowCoreMat.opacity = auraFade * 0.92;
+      p.finMat.opacity = auraFade * 0.78;
+    }
 
-      p.auraCore.position.set(curX, 1.55, curZ);
-      p.auraCore.quaternion.copy(coneQuat);
-      p.auraCore.rotateY(-sec * 16);
-      p.auraCore.scale.set(pulse * 0.9, lerp(0.5, 1.25, rushU), pulse * 0.9);
-      p.auraCoreMat.opacity = auraFade * 0.85;
+    p.leadGlowPivot.visible = auraFade > 0.02;
+    if (p.leadGlowPivot.visible) {
+      p.leadGlowPivot.position.set(curX, 1.65, curZ);
+      p.leadGlowMesh.scale.setScalar((0.85 + Math.sin(sec * 38) * 0.14) * lerp(0.7, 1.25, rushU));
+      p.leadGlowMat.opacity = auraFade * 0.78;
+    }
+
+    for (const r of p.auraRings) {
+      const ru = clamp01(rushU - r.trailLag * 0.72);
+      const active = auraFade > 0.02 && rushU > r.trailLag * 0.35;
+      r.mesh.visible = active;
+      if (active) {
+        const rx = lerp(fromPos.x, toPos.x, easeOutCubic(ru));
+        const rz = lerp(fromPos.z, toPos.z, easeOutCubic(ru));
+        r.mesh.position.set(rx, 1.6, rz);
+        r.mesh.quaternion.copy(ringQuat);
+        r.mesh.rotateZ(sec * (r.idx % 2 === 0 ? 8.5 : -10.5) + r.idx);
+        r.mesh.scale.setScalar(lerp(0.65, 1.28, Math.sin(ru * Math.PI * 0.85 + 0.2)));
+        r.mat.color.setHex(r.idx % 2 === 0 ? mainColor : accentColor);
+        r.mat.opacity = auraFade * (0.85 - r.idx * 0.08);
+      }
+    }
+
+    for (const sh of p.orbitShards) {
+      const su = clamp01(rushU - sh.lag * 0.8);
+      sh.mesh.visible = auraFade > 0.02 && rushU > sh.lag * 0.25;
+      if (sh.mesh.visible) {
+        const bx = lerp(fromPos.x, toPos.x, easeOutCubic(su));
+        const bz = lerp(fromPos.z, toPos.z, easeOutCubic(su));
+        const ang = sh.phase + sec * 13;
+        sh.mesh.position.set(
+          bx + perp.x * Math.cos(ang) * sh.rad,
+          1.6 + Math.sin(ang) * sh.rad,
+          bz + perp.z * Math.cos(ang) * sh.rad
+        );
+        sh.mesh.rotation.set(sec * 9, sec * 11, sh.phase);
+        sh.mesh.scale.setScalar(0.8 + Math.sin(su * Math.PI) * 0.6);
+        sh.mat.opacity = auraFade * 0.9;
+      }
     }
 
     for (const st of p.streaks) {
-      const su = (sec - (rushSec + st.delay)) * st.speed / Math.max(0.18, hitSec - rushSec + 0.35);
+      const su = ((sec - (rushSec + st.delay)) * st.speed) / Math.max(0.18, hitSec - rushSec + 0.35);
       if (su < 0 || su > 1.15) {
         st.mesh.visible = false;
         continue;
@@ -2232,6 +2075,17 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       p.impactMesh.scale.setScalar(lerp(0.55, 1.75, easeOutCubic(impU)));
       p.impactMat.opacity = Math.pow(1 - impU, 1.3) * 0.95;
 
+      p.impactArcs.forEach((arc, i) => {
+        const au = clamp01((he - i * 0.06) / 0.36);
+        arc.pivot.visible = he >= i * 0.06 && au < 1;
+        if (arc.pivot.visible) {
+          arc.pivot.position.set(toPos.x, 1.75 - i * 0.25, toPos.z + 0.32);
+          arc.mesh.rotation.z = arc.rotBase + lerp(-0.5, 0.5, au);
+          arc.mesh.scale.setScalar(lerp(0.65, 1.45, easeOutCubic(au)));
+          arc.mat.opacity = Math.sin(au * Math.PI) * 0.96;
+        }
+      });
+
       p.sparks.visible = spU < 1;
       p.sparkMat.opacity = Math.pow(1 - spU, 1.3);
       const pa = p.sparkGeom.attributes.position;
@@ -2244,10 +2098,675 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       p.light.intensity = Math.max(0, (1 - impU) * 16);
     } else {
       p.impactPivot.visible = false;
+      p.impactArcs.forEach((arc) => (arc.pivot.visible = false));
       p.sparks.visible = false;
       p.light.position.set(curX, 1.8, curZ);
       p.light.intensity = auraFade * 12;
     }
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 8: "thunder_bolt" (True Vertical Storm Lightning Strike)
+  // =========================================================================
+  const thunderPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    const cloudMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xfacc15, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const cloudPivot = new THREE.Group();
+    const cloudMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 3.2), cloudMat);
+    cloudPivot.add(cloudMesh);
+    group.add(cloudPivot);
+    billboards.push(cloudPivot);
+
+    const segCount = 9;
+    const outerMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const mainSegs = Array.from({ length: segCount }, () => {
+      const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1, 6), outerMat);
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1, 6), coreMat);
+      group.add(outer, core);
+      return { outer, core };
+    });
+
+    const forkMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const forks = Array.from({ length: 4 }, () => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1, 5), forkMat);
+      group.add(mesh);
+      return mesh;
+    });
+
+    const rings = [0, 0.12].map((delay, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xffffff : 0xfacc15, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.62, 1.0, 28), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, delay };
+    });
+
+    const impactMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xfef08a, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const impactPivot = new THREE.Group();
+    const impactMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 4.8), impactMat);
+    impactPivot.add(impactMesh);
+    group.add(impactPivot);
+    billboards.push(impactPivot);
+
+    const rand = mulberry32(31415);
+    const sparkVel = [];
+    const sparkPos = new Float32Array(34 * 3);
+    for (let i = 0; i < 34; i++) {
+      const a = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.4;
+      const sp = 2.4 + rand() * 4.5;
+      sparkVel.push([Math.cos(a) * sp, 1.4 + rand() * 3.8, Math.sin(a) * sp]);
+    }
+    const sparkGeom = new THREE.BufferGeometry();
+    sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: 0xfef9c3, size: 0.34, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const sparks = new THREE.Points(sparkGeom, sparkMat);
+    group.add(sparks);
+
+    const light = new THREE.PointLight(0xfacc15, 0, 24, 1.5);
+    scene.add(light);
+
+    return {
+      group, cloudPivot, cloudMesh, cloudMat, mainSegs, outerMat, coreMat,
+      forks, forkMat, rings, impactPivot, impactMesh, impactMat, sparks, sparkGeom, sparkMat, sparkVel, light,
+    };
+  })();
+
+  const upAxis = new THREE.Vector3(0, 1, 0);
+  function orientCylinderBetween(mesh, a, b, radiusScale = 1) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = Math.max(0.05, dir.length());
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(upAxis, dir.normalize());
+    mesh.scale.set(radiusScale, len, radiusScale);
+  }
+
+  function renderThunderBolt(sec, ev, toPos) {
+    const chargeSec = ev.chargeSec ?? ev.startSec;
+    const strikeSec = ev.strikeSec ?? ev.fireSec ?? chargeSec + 0.24;
+    const hitSec = ev.hits?.[0]?.hitSec ?? strikeSec + 0.08;
+    const endSec = ev.endSec ?? hitSec + 0.95;
+    if (sec < chargeSec || sec > endSec + 0.3) return false;
+
+    const mainColor = hexToInt(ev.color, 0xfacc15);
+    const accentColor = hexToInt(ev.accentColor, 0xfef9c3);
+    const p = thunderPool;
+    p.group.visible = true;
+
+    const skyY = 10.6;
+    const groundY = 0.22;
+
+    p.cloudPivot.position.set(toPos.x, skyY - 1.2, toPos.z);
+    p.cloudMat.color.setHex(mainColor);
+    p.outerMat.color.setHex(mainColor);
+    p.forkMat.color.setHex(accentColor);
+    p.impactMat.color.setHex(accentColor);
+    p.sparkMat.color.setHex(accentColor);
+    p.light.color.setHex(mainColor);
+
+    if (sec < strikeSec) {
+      const cu = clamp01((sec - chargeSec) / Math.max(0.05, strikeSec - chargeSec));
+      p.cloudPivot.visible = true;
+      p.cloudMesh.scale.setScalar(lerp(0.4, 1.45, easeOutCubic(cu)));
+      p.cloudMat.opacity = cu * 0.78;
+      p.mainSegs.forEach((s) => { s.outer.visible = s.core.visible = false; });
+      p.forks.forEach((f) => (f.visible = false));
+      p.rings.forEach((r) => (r.mesh.visible = false));
+      p.impactPivot.visible = p.sparks.visible = false;
+      p.light.position.set(toPos.x, 7.2, toPos.z);
+      p.light.intensity = cu * 10;
+      return true;
+    }
+
+    const se = sec - strikeSec;
+    const boltDur = Math.max(0.35, endSec - strikeSec - 0.15);
+    const bu = clamp01(se / boltDur);
+    const descendU = clamp01(se / 0.1);
+    const flicker = 0.65 + 0.35 * (Math.floor(sec * 42) % 2);
+    const fade = (1 - Math.pow(bu, 1.5)) * flicker;
+
+    p.cloudPivot.visible = fade > 0.04;
+    p.cloudMesh.scale.setScalar(1.4 + Math.sin(sec * 50) * 0.18);
+    p.cloudMat.opacity = fade * 0.92;
+
+    const frameSeed = Math.floor(sec * 24) * 97 + 13;
+    const jRand = mulberry32(frameSeed);
+    const n = p.mainSegs.length;
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const frac = i / n;
+      const y = lerp(skyY, groundY, frac);
+      const jitterAmp = i === 0 || i === n ? 0 : Math.sin(frac * Math.PI) * 0.85;
+      pts.push(
+        new THREE.Vector3(
+          toPos.x + (jRand() - 0.5) * 2 * jitterAmp,
+          y,
+          toPos.z + (jRand() - 0.5) * 1.4 * jitterAmp
+        )
+      );
+    }
+
+    const activeSegs = Math.max(1, Math.ceil(descendU * n));
+    p.outerMat.opacity = fade * 0.78;
+    p.coreMat.opacity = fade * 0.98;
+    const thick = lerp(1.25, 0.55, bu);
+
+    for (let i = 0; i < n; i++) {
+      const seg = p.mainSegs[i];
+      if (i < activeSegs && fade > 0.04) {
+        seg.outer.visible = seg.core.visible = true;
+        orientCylinderBetween(seg.outer, pts[i], pts[i + 1], thick);
+        orientCylinderBetween(seg.core, pts[i], pts[i + 1], thick);
+      } else {
+        seg.outer.visible = seg.core.visible = false;
+      }
+    }
+
+    p.forkMat.opacity = fade * 0.82;
+    p.forks.forEach((f, idx) => {
+      const vIdx = 2 + idx * 2;
+      if (descendU > 0.5 && fade > 0.08 && pts[vIdx]) {
+        const start = pts[vIdx];
+        const side = idx % 2 === 0 ? 1 : -1;
+        const end = new THREE.Vector3(
+          start.x + side * (0.9 + jRand() * 1.1),
+          start.y - (1.1 + jRand() * 0.9),
+          start.z + (jRand() - 0.5) * 0.9
+        );
+        f.visible = true;
+        orientCylinderBetween(f, start, end, 0.85);
+      } else {
+        f.visible = false;
+      }
+    });
+
+    const he = sec - hitSec;
+    if (he >= 0) {
+      const impU = clamp01(he / 0.65);
+      p.impactPivot.visible = impU < 1;
+      p.impactPivot.position.set(toPos.x, 1.45, toPos.z + 0.25);
+      p.impactMesh.scale.setScalar(lerp(0.6, 1.85, easeOutCubic(impU)));
+      p.impactMat.opacity = Math.pow(1 - impU, 1.35) * 0.95;
+
+      for (const r of p.rings) {
+        const ru = clamp01((he - r.delay) / 0.62);
+        r.mesh.visible = he >= r.delay && ru < 1;
+        if (r.mesh.visible) {
+          r.mesh.position.set(toPos.x, 0.08, toPos.z);
+          r.mesh.scale.setScalar(lerp(0.45, 5.2, easeOutCubic(ru)));
+          r.mat.opacity = Math.pow(1 - ru, 1.45) * 0.92;
+        }
+      }
+
+      const spU = clamp01(he / 0.88);
+      p.sparks.visible = spU < 1;
+      p.sparkMat.opacity = Math.pow(1 - spU, 1.25);
+      const pa = p.sparkGeom.attributes.position;
+      for (let i = 0; i < p.sparkVel.length; i++) {
+        const [vx, vy, vz] = p.sparkVel[i];
+        pa.setXYZ(i, toPos.x + vx * he * 0.92, Math.max(0.1, 1.15 + vy * he - 4.5 * he * he), toPos.z + vz * he * 0.92);
+      }
+      pa.needsUpdate = true;
+
+      p.light.position.set(toPos.x, 2.2, toPos.z);
+      p.light.intensity = Math.max(0, (1 - impU) * 20);
+    } else {
+      p.impactPivot.visible = p.sparks.visible = false;
+      p.rings.forEach((r) => (r.mesh.visible = false));
+      p.light.position.set(toPos.x, 5.5, toPos.z);
+      p.light.intensity = 16;
+    }
+
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 9: "waterfall_drop" (Heavy Vertical Waterfall Crashing From Top)
+  // =========================================================================
+  const waterfallPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    const topVortexMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const topVortex = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.75, 28), topVortexMat);
+    topVortex.rotation.x = -Math.PI / 2;
+    group.add(topVortex);
+
+    const topGlowMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0x7dd3fc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const topGlowPivot = new THREE.Group();
+    const topGlowMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.8), topGlowMat);
+    topGlowPivot.add(topGlowMesh);
+    group.add(topGlowPivot);
+    billboards.push(topGlowPivot);
+
+    const outerColGeom = new THREE.CylinderGeometry(1.18, 1.48, 1, 20, 1, true);
+    outerColGeom.translate(0, -0.5, 0);
+    const outerColMat = new THREE.MeshBasicMaterial({
+      map: tex.waterfallTex, color: 0x7dd3fc, transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide,
+    });
+    const outerCol = new THREE.Mesh(outerColGeom, outerColMat);
+    group.add(outerCol);
+
+    const innerColGeom = new THREE.CylinderGeometry(0.56, 0.78, 1, 14, 1, true);
+    innerColGeom.translate(0, -0.5, 0);
+    const innerColMat = new THREE.MeshBasicMaterial({
+      map: tex.waterfallTex, color: 0xf0f9ff, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const innerCol = new THREE.Mesh(innerColGeom, innerColMat);
+    group.add(innerCol);
+
+    const fallRings = [0, 0.2, 0.4, 0.6, 0.8].map((phase, idx) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: idx % 2 === 0 ? 0xe0f2fe : 0x38bdf8, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.55, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, phase };
+    });
+
+    const splashRings = [0, 0.14].map((delay, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xffffff : 0x38bdf8, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.15, 32), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, delay };
+    });
+
+    const baseGlowMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xbae6fd, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const baseGlowPivot = new THREE.Group();
+    const baseGlowMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.6), baseGlowMat);
+    baseGlowPivot.add(baseGlowMesh);
+    group.add(baseGlowPivot);
+    billboards.push(baseGlowPivot);
+
+    const rand = mulberry32(4821);
+    const dropVel = [];
+    const dropPos = new Float32Array(44 * 3);
+    for (let i = 0; i < 44; i++) {
+      const a = (i / 44) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+      const sp = 2.0 + rand() * 4.4;
+      dropVel.push([Math.cos(a) * sp, 2.2 + rand() * 4.2, Math.sin(a) * sp]);
+    }
+    const dropGeom = new THREE.BufferGeometry();
+    dropGeom.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
+    const dropMat = new THREE.PointsMaterial({
+      color: 0xe0f2fe, size: 0.42, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const drops = new THREE.Points(dropGeom, dropMat);
+    group.add(drops);
+
+    const light = new THREE.PointLight(0x38bdf8, 0, 20, 1.5);
+    scene.add(light);
+
+    return {
+      group, topVortex, topVortexMat, topGlowPivot, topGlowMesh, topGlowMat,
+      outerCol, outerColMat, innerCol, innerColMat, fallRings,
+      splashRings, baseGlowPivot, baseGlowMesh, baseGlowMat,
+      drops, dropGeom, dropMat, dropVel, light,
+    };
+  })();
+
+  function renderWaterfallDrop(sec, ev, toPos) {
+    const chargeSec = ev.chargeSec ?? ev.startSec;
+    const dropSec = ev.dropSec ?? ev.fireSec ?? chargeSec + 0.16;
+    const hitSec = ev.hits?.[0]?.hitSec ?? dropSec + 0.22;
+    const endSec = ev.endSec ?? hitSec + 0.92;
+    if (sec < chargeSec || sec > endSec + 0.25) return false;
+
+    const p = waterfallPool;
+    p.group.visible = true;
+    const skyY = 8.4;
+
+    tex.waterfallTex.offset.set(0, (sec * 3.8) % 1);
+
+    p.topVortex.position.set(toPos.x, skyY, toPos.z);
+    p.topGlowPivot.position.set(toPos.x, skyY - 0.3, toPos.z);
+
+    if (sec < dropSec) {
+      const cu = clamp01((sec - chargeSec) / Math.max(0.05, dropSec - chargeSec));
+      p.topVortex.visible = p.topGlowPivot.visible = true;
+      p.topVortex.scale.setScalar(lerp(0.25, 1.25, easeOutBack(cu)));
+      p.topVortex.rotation.z = sec * 6;
+      p.topVortexMat.opacity = cu * 0.9;
+      p.topGlowMesh.scale.setScalar(lerp(0.35, 1.3, easeOutCubic(cu)));
+      p.topGlowMat.opacity = cu * 0.78;
+      p.outerCol.visible = p.innerCol.visible = false;
+      p.fallRings.forEach((r) => (r.mesh.visible = false));
+      p.splashRings.forEach((r) => (r.mesh.visible = false));
+      p.baseGlowPivot.visible = p.drops.visible = false;
+      p.light.position.set(toPos.x, skyY - 1.5, toPos.z);
+      p.light.intensity = cu * 10;
+      return true;
+    }
+
+    const fallU = clamp01((sec - dropSec) / Math.max(0.08, hitSec - dropSec));
+    const fadeStart = endSec - 0.3;
+    const fadeOut = sec < fadeStart ? 1 : 1 - clamp01((sec - fadeStart) / 0.35);
+    const curHeight = Math.max(0.1, skyY * easeOutCubic(fallU));
+    const pulse = 1 + Math.sin(sec * 34) * 0.08;
+
+    p.topVortex.visible = p.topGlowPivot.visible = fadeOut > 0.02;
+    p.topVortex.rotation.z = sec * 9;
+    p.topVortex.scale.setScalar(1.25 * fadeOut);
+    p.topVortexMat.opacity = 0.85 * fadeOut;
+    p.topGlowMesh.scale.setScalar(1.35 * fadeOut);
+    p.topGlowMat.opacity = 0.75 * fadeOut;
+
+    p.outerCol.visible = p.innerCol.visible = fadeOut > 0.02;
+    if (p.outerCol.visible) {
+      p.outerCol.position.set(toPos.x, skyY, toPos.z);
+      p.outerCol.rotation.y = sec * 2.8;
+      p.outerCol.scale.set(pulse * lerp(0.8, 1.08, fallU) * fadeOut, curHeight, pulse * lerp(0.8, 1.08, fallU) * fadeOut);
+      p.outerColMat.opacity = 0.88 * fadeOut;
+
+      p.innerCol.position.set(toPos.x, skyY, toPos.z);
+      p.innerCol.rotation.y = -sec * 4.2;
+      p.innerCol.scale.set(pulse * fadeOut, curHeight, pulse * fadeOut);
+      p.innerColMat.opacity = 0.72 * fadeOut;
+    }
+
+    for (const r of p.fallRings) {
+      const ru = ((sec - dropSec) * 2.6 + r.phase) % 1;
+      const ry = skyY - ru * curHeight;
+      r.mesh.visible = fadeOut > 0.02 && ry > 0.08;
+      if (r.mesh.visible) {
+        r.mesh.position.set(toPos.x, ry, toPos.z);
+        r.mesh.rotation.z = sec * 5;
+        r.mesh.scale.setScalar(lerp(0.85, 1.35, ru) * fadeOut);
+        r.mat.opacity = Math.sin(ru * Math.PI) * 0.82 * fadeOut;
+      }
+    }
+
+    const he = sec - hitSec;
+    if (he >= 0) {
+      const impU = clamp01(he / 0.78);
+      p.baseGlowPivot.visible = fadeOut > 0.02;
+      p.baseGlowPivot.position.set(toPos.x, 1.1, toPos.z + 0.35);
+      p.baseGlowMesh.scale.setScalar(lerp(0.65, 1.55, easeOutCubic(clamp01(he / 0.32))) * fadeOut);
+      p.baseGlowMat.opacity = 0.9 * fadeOut;
+
+      for (const sr of p.splashRings) {
+        const sru = clamp01((he - sr.delay) / 0.72);
+        sr.mesh.visible = he >= sr.delay && sru < 1;
+        if (sr.mesh.visible) {
+          sr.mesh.position.set(toPos.x, 0.085, toPos.z);
+          sr.mesh.scale.setScalar(lerp(0.6, 5.2, easeOutCubic(sru)));
+          sr.mat.opacity = Math.pow(1 - sru, 1.35) * 0.92;
+        }
+      }
+
+      p.drops.visible = impU < 1;
+      p.dropMat.opacity = Math.pow(1 - impU, 1.25);
+      const pa = p.dropGeom.attributes.position;
+      for (let i = 0; i < p.dropVel.length; i++) {
+        const [vx, vy, vz] = p.dropVel[i];
+        pa.setXYZ(i, toPos.x + vx * he * 0.95, Math.max(0.1, 0.45 + vy * he * 1.1 - 6.0 * he * he), toPos.z + vz * he * 0.95);
+      }
+      pa.needsUpdate = true;
+
+      p.light.position.set(toPos.x, 1.8, toPos.z);
+      p.light.intensity = 16 * fadeOut;
+    } else {
+      p.baseGlowPivot.visible = p.drops.visible = false;
+      p.splashRings.forEach((r) => (r.mesh.visible = false));
+      p.light.position.set(toPos.x, skyY - curHeight * 0.5, toPos.z);
+      p.light.intensity = 12;
+    }
+
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 10: "water_spout" (High-Pressure Geyser Erupting From Ground)
+  // =========================================================================
+  const spoutPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    const sealRings = [0, 1].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xe0f2fe : 0x0284c7, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.65 + i * 0.55, 0.98 + i * 0.65, 32), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat };
+    });
+
+    const outerJetGeom = new THREE.CylinderGeometry(1.55, 1.15, 1, 20, 1, true);
+    outerJetGeom.translate(0, 0.5, 0);
+    const outerJetMat = new THREE.MeshBasicMaterial({
+      map: tex.waterSpoutTex, color: 0x38bdf8, transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide,
+    });
+    const outerJet = new THREE.Mesh(outerJetGeom, outerJetMat);
+    group.add(outerJet);
+
+    const innerJetGeom = new THREE.CylinderGeometry(0.75, 0.58, 1, 16, 1, true);
+    innerJetGeom.translate(0, 0.5, 0);
+    const innerJetMat = new THREE.MeshBasicMaterial({
+      map: tex.waterSpoutTex, color: 0xffffff, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const innerJet = new THREE.Mesh(innerJetGeom, innerJetMat);
+    group.add(innerJet);
+
+    const riseRings = [0, 0.16, 0.33, 0.5, 0.66, 0.83].map((phase, idx) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: idx % 2 === 0 ? 0xffffff : 0x7dd3fc, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.48, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, phase };
+    });
+
+    const baseHaloMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xbae6fd, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const baseHaloPivot = new THREE.Group();
+    const baseHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 3.4), baseHaloMat);
+    baseHaloPivot.add(baseHaloMesh);
+    group.add(baseHaloPivot);
+    billboards.push(baseHaloPivot);
+
+    const crownHaloMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xe0f2fe, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const crownHaloPivot = new THREE.Group();
+    const crownHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.4), crownHaloMat);
+    crownHaloPivot.add(crownHaloMesh);
+    group.add(crownHaloPivot);
+    billboards.push(crownHaloPivot);
+
+    const shockRings = [0, 0.15].map((delay, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xbae6fd : 0x0284c7, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.05, 32), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, delay };
+    });
+
+    const rand = mulberry32(5193);
+    const fountainVel = [];
+    const fountainPos = new Float32Array(48 * 3);
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+      const sp = 1.2 + rand() * 3.8;
+      fountainVel.push([Math.cos(a) * sp, 6.2 + rand() * 4.6, Math.sin(a) * sp]);
+    }
+    const fountainGeom = new THREE.BufferGeometry();
+    fountainGeom.setAttribute('position', new THREE.BufferAttribute(fountainPos, 3));
+    const fountainMat = new THREE.PointsMaterial({
+      color: 0xf0f9ff, size: 0.44, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const fountain = new THREE.Points(fountainGeom, fountainMat);
+    group.add(fountain);
+
+    const light = new THREE.PointLight(0x0ea5e9, 0, 22, 1.5);
+    scene.add(light);
+
+    return {
+      group, sealRings, outerJet, outerJetMat, innerJet, innerJetMat,
+      riseRings, baseHaloPivot, baseHaloMesh, baseHaloMat,
+      crownHaloPivot, crownHaloMesh, crownHaloMat,
+      shockRings, fountain, fountainGeom, fountainMat, fountainVel, light,
+    };
+  })();
+
+  function renderWaterSpout(sec, ev, toPos) {
+    const chargeSec = ev.chargeSec ?? ev.startSec;
+    const eruptSec = ev.eruptSec ?? ev.fireSec ?? chargeSec + 0.18;
+    const hitSec = ev.hits?.[0]?.hitSec ?? eruptSec + 0.16;
+    const endSec = ev.endSec ?? hitSec + 1.0;
+    if (sec < chargeSec || sec > endSec + 0.25) return false;
+
+    const p = spoutPool;
+    p.group.visible = true;
+    const maxHeight = 9.0;
+
+    tex.waterSpoutTex.offset.set(0, ((-sec * 4.4) % 1 + 1) % 1);
+
+    if (sec < eruptSec) {
+      const cu = clamp01((sec - chargeSec) / Math.max(0.05, eruptSec - chargeSec));
+      p.sealRings.forEach((sr, i) => {
+        sr.mesh.visible = true;
+        sr.mesh.position.set(toPos.x, 0.065 + i * 0.01, toPos.z);
+        sr.mesh.scale.setScalar(lerp(0.3, 1.35, easeOutCubic(cu)) * (1 + Math.sin(sec * 36) * 0.07));
+        sr.mat.opacity = cu * 0.92;
+      });
+      p.baseHaloPivot.visible = true;
+      p.baseHaloPivot.position.set(toPos.x, 0.4, toPos.z + 0.25);
+      p.baseHaloMesh.scale.setScalar(lerp(0.3, 1.1, cu));
+      p.baseHaloMat.opacity = cu * 0.72;
+
+      p.outerJet.visible = p.innerJet.visible = p.crownHaloPivot.visible = p.fountain.visible = false;
+      p.riseRings.forEach((r) => (r.mesh.visible = false));
+      p.shockRings.forEach((r) => (r.mesh.visible = false));
+      p.light.position.set(toPos.x, 0.8, toPos.z);
+      p.light.intensity = cu * 11;
+      return true;
+    }
+
+    const riseU = clamp01((sec - eruptSec) / Math.max(0.1, hitSec - eruptSec + 0.12));
+    const fadeStart = endSec - 0.32;
+    const fadeOut = sec < fadeStart ? 1 : 1 - clamp01((sec - fadeStart) / 0.36);
+    const curHeight = Math.max(0.15, maxHeight * easeOutCubic(riseU));
+    const pulse = 1 + Math.sin(sec * 38) * 0.09;
+
+    p.sealRings.forEach((sr, i) => {
+      sr.mesh.visible = fadeOut > 0.02;
+      sr.mesh.position.set(toPos.x, 0.07 + i * 0.01, toPos.z);
+      sr.mesh.scale.setScalar((1.3 + i * 0.25) * pulse * fadeOut);
+      sr.mat.opacity = 0.85 * fadeOut;
+    });
+
+    p.outerJet.visible = p.innerJet.visible = fadeOut > 0.02;
+    if (p.outerJet.visible) {
+      p.outerJet.position.set(toPos.x, 0.02, toPos.z);
+      p.outerJet.rotation.y = sec * 3.4;
+      p.outerJet.scale.set(pulse * lerp(0.85, 1.15, riseU) * fadeOut, curHeight, pulse * lerp(0.85, 1.15, riseU) * fadeOut);
+      p.outerJetMat.opacity = 0.9 * fadeOut;
+
+      p.innerJet.position.set(toPos.x, 0.02, toPos.z);
+      p.innerJet.rotation.y = -sec * 4.8;
+      p.innerJet.scale.set(pulse * fadeOut, curHeight, pulse * fadeOut);
+      p.innerJetMat.opacity = 0.78 * fadeOut;
+    }
+
+    for (const r of p.riseRings) {
+      const ru = ((sec - eruptSec) * 2.8 + r.phase) % 1;
+      const ry = 0.12 + ru * curHeight;
+      r.mesh.visible = fadeOut > 0.02 && ry <= curHeight;
+      if (r.mesh.visible) {
+        r.mesh.position.set(toPos.x, ry, toPos.z);
+        r.mesh.rotation.z = -sec * 6;
+        r.mesh.scale.setScalar(lerp(0.85, 1.65, ru) * fadeOut);
+        r.mat.opacity = Math.sin(ru * Math.PI) * 0.85 * fadeOut;
+      }
+    }
+
+    p.baseHaloPivot.visible = fadeOut > 0.02;
+    p.baseHaloPivot.position.set(toPos.x, 0.95, toPos.z + 0.35);
+    p.baseHaloMesh.scale.setScalar(1.35 * pulse * fadeOut);
+    p.baseHaloMat.opacity = 0.88 * fadeOut;
+
+    p.crownHaloPivot.visible = fadeOut > 0.02 && riseU > 0.35;
+    p.crownHaloPivot.position.set(toPos.x, curHeight - 0.3, toPos.z + 0.2);
+    p.crownHaloMesh.scale.setScalar(lerp(0.7, 1.45, riseU) * fadeOut);
+    p.crownHaloMat.opacity = 0.78 * fadeOut;
+
+    const ee = sec - eruptSec;
+    for (const sr of p.shockRings) {
+      const sru = clamp01((ee - sr.delay) / 0.78);
+      sr.mesh.visible = ee >= sr.delay && sru < 1;
+      if (sr.mesh.visible) {
+        sr.mesh.position.set(toPos.x, 0.085, toPos.z);
+        sr.mesh.scale.setScalar(lerp(0.55, 5.8, easeOutCubic(sru)));
+        sr.mat.opacity = Math.pow(1 - sru, 1.35) * 0.92;
+      }
+    }
+
+    const fU = clamp01(ee / 1.05);
+    p.fountain.visible = fU < 1;
+    if (p.fountain.visible) {
+      p.fountainMat.opacity = Math.pow(1 - fU, 1.15);
+      const pa = p.fountainGeom.attributes.position;
+      for (let i = 0; i < p.fountainVel.length; i++) {
+        const [vx, vy, vz] = p.fountainVel[i];
+        pa.setXYZ(i, toPos.x + vx * ee * 0.92, Math.max(0.1, 0.25 + vy * ee - 9.2 * ee * ee), toPos.z + vz * ee * 0.92);
+      }
+      pa.needsUpdate = true;
+    }
+
+    p.light.position.set(toPos.x, 2.2, toPos.z);
+    p.light.intensity = 18 * fadeOut;
     return true;
   }
 
@@ -2268,11 +2787,14 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     itemPool.icon.pivot.visible = false;
     itemPool.crosses.forEach((c) => (c.pivot.visible = false));
     itemPool.light.intensity = 0;
+    thunderPool.group.visible = false;
+    thunderPool.light.intensity = 0;
+    waterfallPool.group.visible = false;
+    waterfallPool.light.intensity = 0;
+    spoutPool.group.visible = false;
+    spoutPool.light.intensity = 0;
   }
 
-  /**
-   * Evaluates all battle events at `sec` and renders any active archetype pools.
-   */
   function updateMoveVfx(sec, compiled, sidePositions) {
     resetAllMovePools();
 
@@ -2287,13 +2809,28 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       const toPos = sidePositions[ev.target || (ev.actor === 'left' ? 'right' : 'left')];
       if (!fromPos || !toPos) continue;
 
-      if (ev.vfx === 'beam') renderBeam(sec, ev, fromPos, toPos);
-      else if (ev.vfx === 'ground_slam') renderGroundSlam(sec, ev, fromPos, toPos);
-      else if (ev.vfx === 'dragon_charge') renderDragonCharge(sec, ev, fromPos, toPos);
-      else if (ev.vfx === 'slash_flurry') renderSlashFlurry(sec, ev, toPos, fromPos);
-      else if (ev.vfx === 'projectile_burst') renderProjectileBurst(sec, ev, fromPos, toPos);
-      else if (ev.vfx === 'stat_boost') renderStatBoost(sec, ev, toPos);
-      else if (ev.vfx === 'heal_or_sash') renderHealOrSash(sec, ev, toPos);
+      const { label } = getMoveMeta(ev);
+      if (ev.vfx === 'waterfall_drop' || label.includes('waterfall')) {
+        renderWaterfallDrop(sec, ev, toPos);
+      } else if (ev.vfx === 'water_spout' || label.includes('water spout')) {
+        renderWaterSpout(sec, ev, toPos);
+      } else if (ev.vfx === 'thunder_bolt' || (ev.vfx === 'beam' && label === 'thunder')) {
+        renderThunderBolt(sec, ev, toPos);
+      } else if (ev.vfx === 'beam') {
+        renderBeam(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'ground_slam') {
+        renderGroundSlam(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'dragon_charge') {
+        renderDragonCharge(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'slash_flurry') {
+        renderSlashFlurry(sec, ev, toPos, fromPos);
+      } else if (ev.vfx === 'projectile_burst') {
+        renderProjectileBurst(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'stat_boost') {
+        renderStatBoost(sec, ev, toPos);
+      } else if (ev.vfx === 'heal_or_sash') {
+        renderHealOrSash(sec, ev, toPos);
+      }
 
       if (Array.isArray(ev.hits)) {
         for (const h of ev.hits) {
