@@ -54,6 +54,32 @@ function makeFallbackPixelSprite(label = 'PKMN', accent = '#38bdf8') {
   };
 }
 
+const spriteBytesCache = new Map();
+
+async function fetchSpriteBytes(url, timeoutMs = 6000) {
+  if (spriteBytesCache.has(url)) {
+    const cached = spriteBytesCache.get(url);
+    return cached ? cached.slice(0) : null;
+  }
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!resp.ok) {
+      spriteBytesCache.set(url, null);
+      return null;
+    }
+    const buf = await resp.arrayBuffer();
+    spriteBytesCache.set(url, buf);
+    return buf.slice(0);
+  } catch {
+    spriteBytesCache.set(url, null);
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /**
  * Decodes APNG/GIF/PNG/WebP sprites deterministically via ImageDecoder, crops
  * tightly to opaque bounds, preserves NearestFilter pixel fidelity, and exports
@@ -63,9 +89,8 @@ export async function loadSpriteSources(sources, flipX = false, fallbackLabel = 
   const list = Array.isArray(sources) ? sources : [];
   for (const url of list) {
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) continue;
-      const buf = await resp.arrayBuffer();
+      const buf = await fetchSpriteBytes(url);
+      if (!buf) continue;
       const mime = detectMime(new Uint8Array(buf));
       if (!mime) continue;
 

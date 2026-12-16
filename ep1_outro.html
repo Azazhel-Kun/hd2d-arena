@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EP1 Closing Sequence — Style 03 Manga Ink &amp; Gold</title>
+  <style>
+    :root {
+      --font-display: 'Impact', 'Bahnschrift', 'Arial Black', sans-serif;
+      --font-ui: 'Bahnschrift', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bg-deep: #09090b;
+      --gold: #fde047;
+      --gold-soft: #fef08a;
+      --cyan: #0ea5e9;
+      --cyan-bright: #38bdf8;
+      --crimson: #ff2d3c;
+      --violet: #a855f7;
+      --emerald: #22c55e;
+      --text-main: #ffffff;
+      --text-dim: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #04060d; font-family: var(--font-ui); color: var(--text-main); user-select: none;
+    }
+    #viewport {
+      width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #stage {
+      position: relative; width: 1920px; height: 1080px; overflow: hidden;
+      background: #05070e; transform-origin: center center;
+    }
+
+    canvas.anim-sprite {
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    /* =========================================================================
+       DYNAMIC MULTI-LAYER BACKGROUNDS (LIVE KO CLIPS + REAL BATTLE STILLS)
+       ========================================================================= */
+    #chamber-bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+    #chamber-bg img {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 64%;
+      transform: scale(1.12);
+      filter: brightness(0.42) saturate(1.1);
+      will-change: transform, opacity;
+    }
+
+    /* Real Game Battle Still Layers for Parts 2 & 3 (MVP & Turning Points) */
+    #battle-bg-layer {
+      position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0;
+    }
+    .battle-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 50%;
+      filter: brightness(0.48) saturate(1.12) contrast(1.06);
+      opacity: 0; will-change: transform, opacity;
+    }
+    .battle-bg-vignette {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 6, 14, 0.84) 0%, rgba(4, 6, 14, 0.36) 24%, rgba(4, 6, 14, 0.44) 72%, rgba(4, 6, 14, 0.94) 100%),
+        radial-gradient(ellipse 78% 72% at 50% 48%, rgba(4, 6, 14, 0.16) 24%, rgba(3, 5, 11, 0.86) 100%);
+    }
+
+    /* Live Milotic 5-KO Rapid Montage Layer for Part 1 (0.0s – 5.2s) */
+    #ko-montage-layer {
+      position: absolute; inset: 0; z-index: 4; overflow: hidden; opacity: 0; visibility: hidden;
+    }
+    #ko-montage-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: brightness(0.92) saturate(1.08) contrast(1.05);
+      will-change: transform;
+    }
+    .ko-montage-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(5, 7, 14, 0.72) 0%, rgba(5, 7, 14, 0.08) 22%, rgba(5, 7, 14, 0.12) 64%, rgba(5, 7, 14, 0.92) 100%),
+        radial-gradient(ellipse 84% 76% at 50% 46%, transparent 45%, rgba(5, 7, 14, 0.65) 100%);
+    }
+
+    #kinetic-bg {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+      background:
+        radial-gradient(ellipse 46% 20% at 50% 0%, rgba(253, 224, 71, 0.14) 0%, transparent 100%),
+        radial-gradient(ellipse 62% 72% at 50% 48%, rgba(16, 20, 34, 0.74) 0%, rgba(7, 9, 16, 0.92) 60%, #05070e 100%);
+    }
+    .bg-slash-left {
+      position: absolute; top: -120px; left: -190px; width: 680px; height: 1320px;
+      transform: skewX(-16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.1) 1.4px, transparent 1.9px),
+        linear-gradient(155deg, rgba(255, 45, 60, 0.3) 0%, rgba(127, 29, 29, 0.12) 55%, transparent 88%);
+      background-size: 13px 13px, 100% 100%;
+      border-right: 3px solid rgba(255, 45, 60, 0.42);
+    }
+    .bg-slash-right {
+      position: absolute; top: -120px; right: -190px; width: 680px; height: 1320px;
+      transform: skewX(16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.1) 1.4px, transparent 1.9px),
+        linear-gradient(205deg, rgba(14, 165, 233, 0.34) 0%, rgba(12, 74, 110, 0.14) 55%, transparent 88%);
+      background-size: 13px 13px, 100% 100%;
+      border-left: 3px solid rgba(14, 165, 233, 0.45);
+    }
+    .bg-rays {
+      position: absolute; left: 50%; top: 46%; width: 1560px; height: 1560px;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.04) 0deg 6deg, transparent 6deg 18deg);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 12%, transparent 66%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 12%, transparent 66%);
+    }
+    .bg-speedlines {
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(-20deg, transparent 0 46px, rgba(255, 255, 255, 0.025) 46px 47.5px, transparent 47.5px 110px),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.3px);
+      background-size: 100% 100%, 26px 26px;
+    }
+
+    #fx-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 7; pointer-events: none; }
+    .scene { position: absolute; inset: 0; z-index: 10; opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* =========================================================================
+       TOP CREST (STYLE 03 MANGA INK & GOLD)
+       ========================================================================= */
+    .top-crest {
+      position: absolute; top: 26px; left: 50%; transform: translateX(-50%) skewX(-14deg) rotate(-0.8deg);
+      display: inline-flex; align-items: center; z-index: 35;
+      background: #09090b; border: 3.5px solid #ffffff;
+      box-shadow: 7px 7px 0 #fde047, 0 14px 28px rgba(0, 0, 0, 0.92);
+    }
+    .crest-tag {
+      height: 48px; padding: 0 24px; background: #0ea5e9; border-right: 3px solid #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .crest-tag > span, .crest-sub > span {
+      font-family: var(--font-display); font-size: 17px; font-weight: 400;
+      letter-spacing: 0.08em; color: #ffffff; white-space: nowrap; text-transform: uppercase;
+    }
+    .crest-title-box {
+      height: 48px; padding: 0 34px; background: #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .crest-title {
+      font-family: var(--font-display); font-size: 26px; font-weight: 400;
+      letter-spacing: 0.06em; color: #ffffff; white-space: nowrap; text-transform: uppercase;
+    }
+    .crest-sub {
+      height: 48px; padding: 0 24px; background: #ff2d3c; border-left: 3px solid #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* =========================================================================
+       YOUTUBE 16:9 SAFE-SPACE CAPTIONS (32px, NO BOTTOM FOOTER!)
+       ========================================================================= */
+    #vo-caption-wrap {
+      position: absolute; left: 50%; bottom: 52px; z-index: 48;
+      transform: translateX(-50%); pointer-events: none;
+      width: 1520px; max-width: 82%; opacity: 0; visibility: hidden;
+      display: flex; justify-content: center;
+    }
+    #vo-caption-box {
+      padding: 13px 34px;
+      background: rgba(9, 9, 11, 0.94);
+      border: 3px solid #ffffff;
+      box-shadow: 6px 6px 0 #fde047, 0 14px 30px rgba(0, 0, 0, 0.92);
+      transform: skewX(-8deg);
+      max-width: 100%;
+    }
+    #vo-caption-text {
+      transform: skewX(8deg);
+      font-family: var(--font-ui); font-size: 32px; font-weight: 800; line-height: 1.24;
+      letter-spacing: 0.015em; color: #ffffff; text-align: center;
+      text-shadow: 2px 2px 0 #09090b;
+    }
+    #vo-caption-text .hl-gold { color: #fde047; }
+    #vo-caption-text .hl-red { color: #ff6b77; }
+    #vo-caption-text .hl-cyan { color: #38bdf8; }
+
+    /* =========================================================================
+       SCENE 1A: LIVE MILOTIC 5-KO MONTAGE + MEME OVERLAY (0.0s – 5.2s)
+       ========================================================================= */
+    #meme-overlay {
+      position: absolute; inset: 0; opacity: 0;
+    }
+    .ko-tracker-pill {
+      position: absolute; top: 96px; left: 50%; transform: translateX(-50%) skewX(-12deg);
+      display: inline-flex; align-items: center; gap: 18px; padding: 9px 28px;
+      background: rgba(9, 9, 11, 0.92); border: 3.5px solid #ffffff;
+      box-shadow: 6px 6px 0 #0ea5e9, 0 14px 28px rgba(0, 0, 0, 0.85);
+    }
+    .ko-tracker-in {
+      transform: skewX(12deg); display: flex; align-items: center; gap: 18px;
+    }
+    .ko-pips { display: flex; align-items: center; gap: 8px; }
+    .ko-pip {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #27272a; border: 2.5px solid rgba(255,255,255,0.4);
+    }
+    .ko-pip.lit {
+      background: #fde047; border-color: #ffffff;
+      box-shadow: 0 0 14px #fde047;
+    }
+    .ko-victim-label {
+      font-family: var(--font-display); font-style: italic; font-size: 26px; letter-spacing: 0.06em;
+      color: #ffffff; text-transform: uppercase;
+    }
+    .ko-victim-label span { color: #fde047; }
+
+    .meme-bottom-banner {
+      position: absolute; left: 50%; bottom: 162px; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 16px; width: 1560px;
+    }
+    .meme-score-row {
+      display: flex; align-items: center; justify-content: center; gap: 32px;
+    }
+    .score-pill-bad {
+      position: relative; padding: 15px 44px; overflow: visible;
+      background: #ff2d3c; border: 4.5px solid #ffffff; transform: skewX(-12deg);
+      box-shadow: 8px 8px 0 #09090b, 0 16px 32px rgba(0,0,0,0.88);
+      font-family: var(--font-display); font-style: italic; font-size: 46px; letter-spacing: 0.05em; color: #ffffff;
+      text-shadow: 3px 3px 0 #09090b;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .score-pill-bad.hovered {
+      border-color: #fde047;
+      box-shadow: 10px 10px 0 #fde047, 0 0 34px rgba(255, 45, 60, 0.78);
+      transform: skewX(-12deg) translateY(-8px) scale(1.06);
+    }
+    .score-pill-bad.slashed {
+      filter: brightness(0.62) saturate(0.7);
+      transform: skewX(-12deg) scale(0.95);
+      box-shadow: 5px 5px 0 #09090b;
+    }
+    .slash-svg-overlay {
+      position: absolute; left: -34px; right: -34px; top: -26px; bottom: -26px;
+      width: calc(100% + 68px); height: calc(100% + 52px);
+      pointer-events: none; z-index: 9; overflow: visible;
+    }
+    .score-arrow {
+      font-family: var(--font-display); font-size: 62px; color: #fde047;
+      text-shadow: 4px 4px 0 #09090b;
+    }
+    .score-pill-clutch {
+      padding: 15px 48px;
+      background: #0ea5e9; border: 4.5px solid #ffffff; transform: skewX(-12deg);
+      box-shadow: 9px 9px 0 #fde047, 0 18px 36px rgba(0,0,0,0.9);
+      font-family: var(--font-display); font-style: italic; font-size: 46px; letter-spacing: 0.05em; color: #ffffff;
+      text-shadow: 3px 3px 0 #09090b; opacity: 0;
+    }
+    .score-pill-clutch.hovered {
+      border-color: #fde047;
+      box-shadow: 11px 11px 0 #fde047, 0 0 42px rgba(56, 189, 248, 0.88);
+    }
+
+    /* =========================================================================
+       SCENE 1B: MVP SPOTLIGHT CARD OVER REAL BATTLE BG (5.2s – 11.5s)
+       ========================================================================= */
+    #mvp-card {
+      position: absolute; top: 124px; left: 50%; transform: translateX(-50%);
+      width: 1580px; opacity: 0;
+      display: grid; grid-template-columns: 560px 1fr; gap: 38px; align-items: center;
+    }
+    .mvp-visual-box {
+      position: relative; height: 590px;
+      background:
+        radial-gradient(rgba(9,9,11,0.18) 2px, transparent 2.5px),
+        linear-gradient(155deg, rgba(14,165,233,0.94) 0%, rgba(3,105,161,0.94) 52%, rgba(8,47,73,0.96) 100%);
+      background-size: 11px 11px, 100% 100%;
+      border: 5px solid #ffffff; transform: skewX(-6deg) rotate(-0.8deg);
+      box-shadow: 12px 12px 0 #fde047, 0 24px 52px rgba(0,0,0,0.92);
+      overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .mvp-rays {
+      position: absolute; inset: -140px;
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.2) 0 4deg, transparent 4deg 16deg);
+      opacity: 0.55; mix-blend-mode: screen;
+    }
+    .mvp-badge-ribbon {
+      position: absolute; top: 20px; left: 50%; transform: translateX(-50%) skewX(6deg); z-index: 8;
+      padding: 8px 28px; background: #fde047; border: 3.5px solid #09090b;
+      box-shadow: 6px 6px 0 #09090b; white-space: nowrap;
+      font-family: var(--font-display); font-size: 23px; letter-spacing: 0.12em; color: #09090b;
+    }
+    .mvp-sprites-pair {
+      position: relative; width: 100%; height: 100%; z-index: 4; transform: skewX(6deg);
+    }
+    .mvp-poke-cvs {
+      position: absolute; right: 6px; bottom: 10px; z-index: 3;
+      filter: drop-shadow(8px 8px 0 rgba(9,9,11,0.88)) drop-shadow(0 0 26px rgba(125,211,252,0.8));
+    }
+    .mvp-trainer-cvs {
+      position: absolute; left: 16px; bottom: 14px; z-index: 6;
+      filter: drop-shadow(7px 7px 0 rgba(9,9,11,0.92)) drop-shadow(0 0 12px rgba(255,255,255,0.35));
+    }
+
+    .mvp-info-col { display: flex; flex-direction: column; gap: 22px; }
+    .mvp-header-plate {
+      padding: 22px 38px;
+      background: rgba(9, 9, 11, 0.94); border: 4.5px solid #ffffff; transform: skewX(-6deg);
+      box-shadow: 10px 10px 0 #0ea5e9, 0 18px 36px rgba(0,0,0,0.88);
+    }
+    .mvp-header-in { transform: skewX(6deg); }
+    .mvp-sub {
+      font-family: var(--font-display); font-size: 20px; letter-spacing: 0.14em; color: #fde047;
+    }
+    .mvp-title {
+      font-family: var(--font-display); font-style: italic; font-size: 68px; line-height: 1.02;
+      color: #ffffff; text-shadow: 4px 4px 0 #09090b; margin-top: 4px;
+    }
+    .mvp-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .mvp-stat-tile {
+      padding: 20px 22px; background: rgba(9, 9, 11, 0.94); border: 3.5px solid #ffffff;
+      transform: skewX(-8deg); box-shadow: 7px 7px 0 #09090b;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .mvp-stat-tile.hovered {
+      border-color: #fde047;
+      box-shadow: 8px 8px 0 #fde047, 0 0 26px rgba(253,224,71,0.45);
+      transform: skewX(-8deg) translateY(-8px) scale(1.04);
+    }
+    .mvp-stat-in { transform: skewX(8deg); }
+    .mvp-stat-label {
+      font-family: var(--font-ui); font-size: 16px; font-weight: 800; letter-spacing: 0.1em;
+      color: #38bdf8; text-transform: uppercase;
+    }
+    .mvp-stat-val {
+      font-family: var(--font-display); font-style: italic; font-size: 46px; line-height: 1.06;
+      color: #ffffff; margin-top: 4px;
+    }
+    .mvp-stat-note {
+      font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: #cbd5e1; margin-top: 6px;
+    }
+
+    /* =========================================================================
+       SCENE 2: THE 3 TURNING POINTS OVER REAL BATTLE BGS (11.5s – 28.5s)
+       ========================================================================= */
+    #scene-turns {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 108px 72px 158px; gap: 28px;
+    }
+    .turns-head {
+      padding: 10px 38px; background: rgba(9, 9, 11, 0.94); border: 4px solid #ffffff;
+      transform: skewX(-10deg); box-shadow: 8px 8px 0 #fde047, 0 14px 28px rgba(0,0,0,0.85);
+    }
+    .turns-head span {
+      display: inline-block; transform: skewX(10deg);
+      font-family: var(--font-display); font-style: italic; font-size: 46px;
+      letter-spacing: 0.05em; color: #ffffff; text-transform: uppercase;
+    }
+    .turns-head .accent { color: #fde047; }
+
+    .turns-grid { width: 1740px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+    .turn-card {
+      position: relative; padding: 28px 30px 30px; min-height: 520px;
+      background:
+        radial-gradient(rgba(255,255,255,0.05) 1.5px, transparent 2px),
+        rgba(9, 9, 11, 0.92);
+      background-size: 10px 10px, 100% 100%;
+      border: 4.5px solid #ffffff; transform: skewX(-5deg);
+      box-shadow: 9px 9px 0 var(--tc-accent, #0ea5e9), 0 20px 40px rgba(0,0,0,0.9);
+      display: flex; flex-direction: column; justify-content: space-between; opacity: 0;
+    }
+    .turn-card.hovered {
+      border-color: #fde047;
+      box-shadow: 12px 12px 0 #fde047, 0 0 38px rgba(253, 224, 71, 0.42);
+    }
+    .turn-card-in {
+      transform: skewX(5deg); display: flex; flex-direction: column; gap: 16px; height: 100%;
+    }
+    .turn-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .turn-num-pill {
+      padding: 5px 16px; background: var(--tc-accent, #0ea5e9); border: 2.5px solid #ffffff;
+      font-family: var(--font-display); font-size: 20px; letter-spacing: 0.1em; color: #ffffff;
+    }
+    .turn-num-pill.dark-txt { color: #09090b; border-color: #09090b; }
+    .turn-step { font-family: var(--font-display); font-size: 28px; color: rgba(255,255,255,0.34); }
+    .turn-title {
+      font-family: var(--font-display); font-style: italic; font-size: 40px; line-height: 1.06;
+      color: #ffffff; text-transform: uppercase; text-shadow: 3px 3px 0 #09090b;
+    }
+    .turn-metric-box {
+      padding: 16px 20px; background: #14141c; border: 2.5px solid rgba(255,255,255,0.28);
+      border-left: 7px solid var(--tc-accent, #0ea5e9);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .turn-metric-val {
+      font-family: var(--font-display); font-size: 38px; color: #fde047; letter-spacing: 0.04em;
+    }
+    .turn-metric-sub {
+      font-family: var(--font-ui); font-size: 16px; font-weight: 800; color: #cbd5e1;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .turn-desc { font-family: var(--font-ui); font-size: 21px; font-weight: 700; line-height: 1.38; color: #f1f5f9; }
+    .turn-footer-tag {
+      margin-top: auto; padding-top: 12px; border-top: 2px solid rgba(255,255,255,0.16);
+      font-family: var(--font-display); font-size: 18px; letter-spacing: 0.1em;
+      color: var(--tc-accent, #38bdf8); text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       SCENE 3: LIVE BRACKET ADVANCEMENT + LARGE POKEBALL (28.5s – 40.5s)
+       ========================================================================= */
+    #scene-bracket { overflow: hidden; }
+    #bracket-camera { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+    .bracket-pokeball-bg {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 780px; height: 780px; opacity: 0.11; pointer-events: none; z-index: 1;
+    }
+    #bracket-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 2; pointer-events: none; }
+
+    .b-node {
+      position: absolute; width: 276px; height: 92px; z-index: 5;
+      background: linear-gradient(135deg, #171923 0%, #09090b 100%);
+      border: 3.5px solid #ffffff;
+      border-left: 8px solid var(--node-acc, #38bdf8);
+      transform: skewX(-8deg); box-shadow: 7px 7px 0 #09090b, 0 10px 22px rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; gap: 12px; padding: 6px 14px;
+    }
+    .b-node.right-side {
+      transform: skewX(8deg); flex-direction: row-reverse; text-align: right;
+      border-left: 3.5px solid #ffffff; border-right: 8px solid var(--node-acc, #f43f5e);
+      box-shadow: -7px 7px 0 #09090b, 0 10px 22px rgba(0, 0, 0, 0.55);
+    }
+    .b-node-in { display: flex; align-items: center; gap: 12px; width: 100%; transform: skewX(8deg); }
+    .b-node.right-side .b-node-in { transform: skewX(-8deg); flex-direction: row-reverse; }
+    .b-av-box {
+      width: 66px; height: 66px; flex-shrink: 0;
+      background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.16) 0%, #12141d 76%);
+      border: 2.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .b-name { font-family: var(--font-display); font-style: italic; font-size: 27px; color: #ffffff; letter-spacing: 0.04em; line-height: 1; text-shadow: 2px 2px 0 #09090b; }
+    .b-sub { font-family: var(--font-ui); font-size: 13px; font-weight: 800; color: #cbd5e1; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+    .b-node.eliminated { border-color: #ef4444; border-left-color: #ef4444; background: #0c0a0d; }
+    .b-node.eliminated .b-node-in { filter: grayscale(0.92) brightness(0.38); }
+    .b-elim-stamp {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%) rotate(-8deg);
+      padding: 4px 11px; background: #ff2d3c; border: 2.5px solid #ffffff;
+      box-shadow: 4px 4px 0 #09090b;
+      font-family: var(--font-display); font-size: 14px; letter-spacing: 0.12em; color: #ffffff;
+      opacity: 0; z-index: 8;
+    }
+    .b-node.winner-glow {
+      background: linear-gradient(135deg, #0c4a6e 0%, #09090b 88%);
+      border-color: #fde047; border-left-color: #38bdf8;
+      box-shadow: 8px 8px 0 #fde047, 0 0 30px rgba(56, 189, 248, 0.72);
+    }
+    .b-node.next-focus { border-color: #fde047; box-shadow: 8px 8px 0 #fde047, 0 0 34px rgba(253, 224, 71, 0.55); }
+
+    .sf-slot {
+      position: absolute; width: 266px; height: 88px; z-index: 5;
+      background:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.035) 0 10px, transparent 10px 22px),
+        linear-gradient(135deg, rgba(20, 24, 38, 0.94) 0%, rgba(9, 9, 11, 0.96) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.34);
+      transform: skewX(-8deg);
+      box-shadow: 6px 6px 0 rgba(9, 9, 11, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-style: italic; font-size: 20px; letter-spacing: 0.1em; color: rgba(226, 232, 240, 0.48);
+    }
+    .sf-slot.right-side {
+      transform: skewX(8deg);
+      box-shadow: -6px 6px 0 rgba(9, 9, 11, 0.85);
+    }
+    .sf-slot > span { transform: skewX(8deg); }
+    .sf-slot.right-side > span { transform: skewX(-8deg); }
+    .sf-slot.filled {
+      background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 48%, #09090b 100%);
+      border: 4px solid #fde047;
+      box-shadow: 8px 8px 0 #fde047, 0 0 38px rgba(56, 189, 248, 0.82);
+      padding: 6px 14px; justify-content: flex-start;
+    }
+    .sf-slot-tag {
+      position: absolute; top: -17px; left: 14px; padding: 3px 12px;
+      background: #fde047; border: 2.5px solid #09090b; box-shadow: 3px 3px 0 #09090b;
+      font-family: var(--font-display); font-size: 13px; letter-spacing: 0.1em; color: #09090b;
+    }
+    .trophy-center {
+      position: absolute; left: 50%; top: 512px; transform: translate(-50%, -50%);
+      width: 248px; height: 248px; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .trophy-medallion {
+      width: 176px; height: 176px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 44%, rgba(253,224,71,0.22) 0%, rgba(9,9,11,0.88) 72%);
+      border: 4px solid #fde047;
+      box-shadow: 0 0 0 6px rgba(9,9,11,0.92), 0 0 38px rgba(253, 224, 71, 0.48), 0 12px 26px rgba(0,0,0,0.75);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .trophy-label {
+      margin-top: -12px; padding: 5px 18px; background: #fde047; border: 3px solid #09090b;
+      box-shadow: 5px 5px 0 #09090b; transform: skewX(-10deg);
+      font-family: var(--font-display); font-size: 17px; letter-spacing: 0.12em; color: #09090b;
+    }
+    .trophy-sub {
+      padding: 2px 12px; background: #09090b; border: 2px solid rgba(255,255,255,0.65);
+      transform: skewX(-10deg);
+      font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: #e2e8f0;
+    }
+    .qf-pill {
+      position: absolute; z-index: 7; padding: 4px 14px;
+      background: #09090b; border: 2.5px solid #ffffff; box-shadow: 4px 4px 0 #09090b;
+      transform: skewX(-10deg);
+      font-family: var(--font-display); font-size: 15px; letter-spacing: 0.1em; color: #fde047;
+    }
+    .qf-pill.right-side { transform: skewX(10deg); box-shadow: -4px 4px 0 #09090b; }
+    .qf-pill.active-next { background: #fde047; color: #09090b; border-color: #09090b; box-shadow: 4px 4px 0 #ff2d3c; }
+
+    /* =========================================================================
+       SCENE 4: POLISHED AAA QF2 HERO CARDS (STEVEN vs. DIANTHA) — NO END BOXES!
+       ========================================================================= */
+    #scene-qf2 {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding: 102px 64px 146px; gap: 24px;
+    }
+    .qf2-stage {
+      position: relative; width: 1700px; height: 596px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    .qf2-hero-card {
+      position: relative; overflow: hidden;
+      border: 5px solid #ffffff; transform: skewX(-6deg);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 24px 36px 26px;
+      box-shadow: 12px 12px 0 #09090b, 0 26px 54px rgba(0, 0, 0, 0.92);
+    }
+    .qf2-hero-card.steven {
+      background:
+        radial-gradient(rgba(255,255,255,0.12) 1.6px, transparent 2.1px),
+        repeating-linear-gradient(-35deg, rgba(125,211,252,0.08) 0 18px, transparent 18px 42px),
+        linear-gradient(140deg, #0284c7 0%, #1e3a8a 46%, #0b1120 100%);
+      background-size: 12px 12px, 100% 100%, 100% 100%;
+      box-shadow: 12px 12px 0 #38bdf8, 0 26px 54px rgba(0, 0, 0, 0.92);
+    }
+    .qf2-hero-card.diantha {
+      background:
+        radial-gradient(rgba(255,255,255,0.12) 1.6px, transparent 2.1px),
+        repeating-linear-gradient(35deg, rgba(244,114,182,0.09) 0 18px, transparent 18px 42px),
+        linear-gradient(220deg, #db2777 0%, #6b21a8 46%, #130b24 100%);
+      background-size: 12px 12px, 100% 100%, 100% 100%;
+      box-shadow: -12px 12px 0 #f472b6, 0 26px 54px rgba(0, 0, 0, 0.92);
+    }
+    .qf2-card-rays {
+      position: absolute; width: 920px; height: 920px; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.14) 0 4deg, transparent 4deg 18deg);
+      opacity: 0.52; mix-blend-mode: screen; pointer-events: none;
+    }
+    .qf2-top-row {
+      position: relative; z-index: 5; transform: skewX(6deg);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .qf2-hero-card.diantha .qf2-top-row { flex-direction: row-reverse; }
+    .qf2-seed-pill {
+      padding: 6px 18px; background: #fde047; border: 3px solid #09090b;
+      box-shadow: 4px 4px 0 #09090b;
+      font-family: var(--font-display); font-size: 18px; letter-spacing: 0.1em; color: #09090b;
+    }
+    .qf2-region-tag {
+      padding: 6px 18px; background: rgba(9, 9, 11, 0.88); border: 2.5px solid #ffffff;
+      font-family: var(--font-display); font-size: 18px; letter-spacing: 0.12em; color: #ffffff;
+    }
+
+    .qf2-center-showcase {
+      position: relative; z-index: 5; transform: skewX(6deg);
+      flex: 1; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px 0;
+    }
+    .qf2-hero-card.diantha .qf2-center-showcase { flex-direction: row-reverse; text-align: right; }
+
+    /* Giant Ace Pokémon layered BEHIND the Champion trainer on the inner side */
+    .qf2-ace-bg-cvs {
+      position: absolute; bottom: -16px; z-index: 2; pointer-events: none;
+      filter: drop-shadow(10px 10px 0 rgba(9,9,11,0.85)) drop-shadow(0 0 28px var(--ped-col, rgba(56,189,248,0.68)));
+    }
+    .qf2-hero-card.steven .qf2-ace-bg-cvs { right: 105px; left: auto; }
+    .qf2-hero-card.diantha .qf2-ace-bg-cvs { left: 148px; right: auto; }
+
+    .qf2-identity-col {
+      position: relative; z-index: 6;
+      display: flex; flex-direction: column; gap: 10px; max-width: 390px;
+    }
+    .qf2-hero-card.diantha .qf2-identity-col { align-items: flex-end; }
+    .qf2-role-sub {
+      font-family: var(--font-display); font-size: 21px; letter-spacing: 0.14em; color: #fde047;
+      text-shadow: 3px 3px 0 #09090b, 0 0 12px rgba(9,9,11,0.95);
+    }
+    .qf2-big-name {
+      font-family: var(--font-display); font-style: italic; font-size: 92px; line-height: 0.92;
+      color: #ffffff; text-shadow: 6px 6px 0 #09090b, -2px -2px 0 #09090b, 0 6px 24px rgba(9,9,11,0.95);
+      letter-spacing: 0.02em;
+    }
+    .qf2-types-row { display: flex; gap: 8px; margin-top: 4px; }
+    .qf2-type-pill {
+      padding: 4px 14px; border: 2.5px solid #ffffff; box-shadow: 4px 4px 0 #09090b;
+      font-family: var(--font-display); font-size: 15px; letter-spacing: 0.1em; color: #ffffff;
+    }
+    .qf2-quote-mini {
+      margin-top: 6px; font-family: var(--font-ui); font-size: 20px; font-weight: 800;
+      color: #ffffff; line-height: 1.28;
+      text-shadow: 2px 2px 0 #09090b, 0 2px 14px rgba(9,9,11,0.98);
+    }
+
+    /* Champion Trainer stands cleanly on the inner/VS side (no platform!) */
+    .qf2-trainer-wrap {
+      position: relative; z-index: 7; display: flex; align-items: flex-end; justify-content: center;
+      height: 360px; width: 250px; flex-shrink: 0;
+    }
+    .qf2-hero-card.diantha .qf2-trainer-wrap { transform: translateX(-14px); }
+    .qf2-trainer-cvs {
+      position: relative; z-index: 7; margin-bottom: -6px;
+      filter: drop-shadow(8px 8px 0 rgba(9,9,11,0.92)) drop-shadow(0 0 16px rgba(255,255,255,0.24));
+    }
+    .qf2-hero-card.hovered {
+      border-color: #fde047;
+      filter: brightness(1.09);
+    }
+    .qf2-hero-card.steven.hovered {
+      box-shadow: 14px 14px 0 #fde047, 0 0 46px rgba(56, 189, 248, 0.72), 0 26px 54px rgba(0, 0, 0, 0.92);
+    }
+    .qf2-hero-card.diantha.hovered {
+      box-shadow: -14px 14px 0 #fde047, 0 0 46px rgba(244, 114, 182, 0.72), 0 26px 54px rgba(0, 0, 0, 0.92);
+    }
+    .cta-debate-bar.hovered {
+      border-color: #fde047;
+      box-shadow: 9px 9px 0 #fde047, 0 0 34px rgba(253, 224, 71, 0.45);
+    }
+    .subscribe-pill-card.hovered {
+      border-color: #fde047;
+      box-shadow: 9px 9px 0 #fde047, 0 0 40px rgba(255, 45, 60, 0.78);
+    }
+
+    /* Signature Build Strip along bottom of each Champion Card */
+    .qf2-build-strip {
+      position: relative; z-index: 8; transform: skewX(6deg);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 13px 22px; background: #09090b; border: 3.5px solid #ffffff;
+      box-shadow: 6px 6px 0 #fde047;
+    }
+    .qf2-hero-card.diantha .qf2-build-strip { flex-direction: row-reverse; box-shadow: -6px 6px 0 #fde047; }
+    .qf2-build-ace {
+      font-family: var(--font-display); font-style: italic; font-size: 27px; color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+    .qf2-build-ace span { color: #fde047; }
+    .qf2-build-move {
+      padding: 5px 16px; background: var(--move-col, #0ea5e9); border: 2px solid #ffffff;
+      font-family: var(--font-display); font-size: 17px; letter-spacing: 0.08em; color: #ffffff;
+    }
+
+    /* Sleeker Compact Center Comic VS Diamond */
+    .qf2-vs-badge {
+      position: absolute; left: 50%; top: 50%; z-index: 15;
+      transform: translate(-50%, -50%) rotate(-9deg);
+      width: 88px; height: 88px;
+      background: #fde047; border: 4.5px solid #09090b;
+      box-shadow: 6px 6px 0 #ffffff, 0 16px 32px rgba(0, 0, 0, 0.94);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-style: italic; font-size: 46px; color: #09090b;
+    }
+
+    /* Clean Centered Debate + Subscribe CTA Bar (NO dashed boxes!) */
+    .qf2-bottom-cta {
+      width: 1620px; display: flex; align-items: center; justify-content: center; gap: 28px;
+    }
+    .cta-debate-bar {
+      flex: 1; padding: 18px 36px;
+      background: #09090b; border: 4.5px solid #fde047; transform: skewX(-8deg);
+      box-shadow: 9px 9px 0 #0ea5e9, 0 18px 36px rgba(0, 0, 0, 0.9);
+    }
+    .cta-debate-in { transform: skewX(8deg); }
+    .cta-debate-q {
+      font-family: var(--font-display); font-style: italic; font-size: 38px; letter-spacing: 0.04em;
+      color: #ffffff; text-transform: uppercase; line-height: 1.08;
+    }
+    .cta-debate-q .gold { color: #fde047; }
+    .cta-debate-sub {
+      font-family: var(--font-ui); font-size: 18px; font-weight: 800; color: #cbd5e1;
+      letter-spacing: 0.06em; margin-top: 4px; text-transform: uppercase;
+    }
+
+    .subscribe-pill-card {
+      padding: 20px 44px; background: #ff2d3c; border: 4.5px solid #ffffff;
+      transform: skewX(-8deg); box-shadow: 9px 9px 0 #fde047, 0 16px 34px rgba(0, 0, 0, 0.92);
+      flex-shrink: 0;
+    }
+    .subscribe-in { transform: skewX(8deg); text-align: center; }
+    .sub-title {
+      font-family: var(--font-display); font-style: italic; font-size: 38px; color: #ffffff;
+      letter-spacing: 0.05em; text-shadow: 3px 3px 0 #09090b; line-height: 1.05;
+    }
+    .sub-note {
+      font-family: var(--font-ui); font-size: 15px; font-weight: 800; color: #fef08a;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px;
+    }
+
+    #transition-flash {
+      position: absolute; inset: 0; z-index: 60; background: #ffffff; opacity: 0; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <!-- Base Indigo Chamber Backdrop (used for Bracket & QF2) -->
+      <div id="chamber-bg">
+        <img id="chamber-img" src="./assets/bg/indigo_dragon_chamber.png" alt="Indigo Dragon Chamber" />
+      </div>
+
+      <!-- Real Game Battle Still Backgrounds (for Part 2 MVP & Part 3 Turning Points) -->
+      <div id="battle-bg-layer">
+        <img class="battle-bg-img" id="bg-mvp" src="./assets/bg/outro_bgs/mvp_milotic.jpg" alt="" />
+        <img class="battle-bg-img" id="bg-turn1" src="./assets/bg/outro_bgs/turn03_thunder.jpg" alt="" />
+        <img class="battle-bg-img" id="bg-turn2" src="./assets/bg/outro_bgs/turn17_hyperbeam.jpg" alt="" />
+        <img class="battle-bg-img" id="bg-turn3" src="./assets/bg/outro_bgs/turn28_outrage.jpg" alt="" />
+        <div class="battle-bg-vignette"></div>
+      </div>
+
+      <!-- Live Milotic 5-KO Rapid Montage Layer (for Part 1 Meme Hook) -->
+      <div id="ko-montage-layer">
+        <img id="ko-montage-img" src="./assets/bg/milotic_kos/ko_0001.jpg" alt="" />
+        <div class="ko-montage-vignette"></div>
+      </div>
+
+      <!-- Kinetic Style 03 Halftone Backdrop (Bracket & QF2) -->
+      <div id="kinetic-bg">
+        <div class="bg-slash-left"></div>
+        <div class="bg-slash-right"></div>
+        <div class="bg-rays" id="bg-rays"></div>
+        <div class="bg-speedlines"></div>
+      </div>
+
+      <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Top Style 03 Crest -->
+      <div class="top-crest" id="top-crest">
+        <div class="crest-tag"><span id="crest-left">QF1 COMPLETE</span></div>
+        <div class="crest-title-box"><span class="crest-title" id="crest-title">POST-MATCH BREAKDOWN</span></div>
+        <div class="crest-sub"><span id="crest-right">WALLACE ADVANCES</span></div>
+      </div>
+
+      <!-- ===============================================================
+           SCENE 1: LIVE 5-KO MEME MONTAGE (0–5.2s) -> MVP SPOTLIGHT (5.2–11.5s)
+           =============================================================== -->
+      <div class="scene" id="scene-meme">
+        <div id="meme-overlay">
+          <div class="ko-tracker-pill">
+            <div class="ko-tracker-in">
+              <div class="ko-pips">
+                <span class="ko-pip" id="kp-1"></span>
+                <span class="ko-pip" id="kp-2"></span>
+                <span class="ko-pip" id="kp-3"></span>
+                <span class="ko-pip" id="kp-4"></span>
+                <span class="ko-pip" id="kp-5"></span>
+              </div>
+              <div class="ko-victim-label" id="ko-victim-label">MILOTIC KO <span>1/5</span> • AERODACTYL</div>
+            </div>
+          </div>
+
+          <div class="meme-bottom-banner">
+            <div class="meme-score-row">
+              <div class="score-pill-bad" id="meme-bad-score">
+                DOWN 5 - 1 TO LANCE
+                <svg class="slash-svg-overlay" id="meme-slash-svg" viewBox="0 0 560 130" preserveAspectRatio="none" style="opacity:0;">
+                  <defs>
+                    <linearGradient id="slashGold" x1="0" y1="1" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#fde047" stop-opacity="0"/>
+                      <stop offset="22%" stop-color="#fde047" stop-opacity="1"/>
+                      <stop offset="55%" stop-color="#ffffff" stop-opacity="1"/>
+                      <stop offset="85%" stop-color="#38bdf8" stop-opacity="1"/>
+                      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                    </linearGradient>
+                    <clipPath id="slashClip">
+                      <rect id="slash-clip-rect" x="0" y="0" width="0" height="130"/>
+                    </clipPath>
+                  </defs>
+                  <g clip-path="url(#slashClip)">
+                    <!-- Tapered Anime Katana Crescent Slash -->
+                    <path d="M 8 112 Q 260 54 552 14 Q 275 74 14 118 Z" fill="url(#slashGold)" style="filter: drop-shadow(0 0 12px #fde047) drop-shadow(0 0 22px #38bdf8);" />
+                    <path d="M 26 108 Q 270 59 536 20 Q 275 68 28 112 Z" fill="#ffffff" />
+                    <!-- Secondary crisp cross-spark streaks -->
+                    <path d="M 140 86 L 196 58" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M 356 48 L 418 22" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.92"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="score-arrow" id="meme-arrow">➔</div>
+              <div class="score-pill-clutch" id="meme-clutch-pill">CLUTCH 1V5 REVERSE SWEEP!</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mvp-card">
+          <div class="mvp-visual-box">
+            <div class="mvp-rays" id="mvp-rays"></div>
+            <div class="mvp-badge-ribbon">★ MATCH MVP ★</div>
+            <div class="mvp-sprites-pair">
+              <canvas class="anim-sprite mvp-poke-cvs" data-gif="./assets/sprites/milotic_anim.gif" width="445" height="475"></canvas>
+              <canvas class="anim-sprite mvp-trainer-cvs" data-gif="./assets/sprites/wallace_anim.gif" width="245" height="350"></canvas>
+            </div>
+          </div>
+          <div class="mvp-info-col">
+            <div class="mvp-header-plate">
+              <div class="mvp-header-in">
+                <div class="mvp-sub">CHAMPION WALLACE'S UNSTOPPABLE ACE</div>
+                <div class="mvp-title">MILOTIC GOES FULL CLUTCH</div>
+              </div>
+            </div>
+            <div class="mvp-stats-grid">
+              <div class="mvp-stat-tile" id="mvp-s1">
+                <div class="mvp-stat-in">
+                  <div class="mvp-stat-label">ELIMINATIONS</div>
+                  <div class="mvp-stat-val">5 STRAIGHT</div>
+                  <div class="mvp-stat-note">Swept Aerodactyl, Charizard &amp; 3 Dragonites</div>
+                </div>
+              </div>
+              <div class="mvp-stat-tile" id="mvp-s2">
+                <div class="mvp-stat-in">
+                  <div class="mvp-stat-label">SURVIVAL MARGIN</div>
+                  <div class="mvp-stat-val">31 / 331 HP</div>
+                  <div class="mvp-stat-note">Lived Ace Dragonite's 120 BP Outrage</div>
+                </div>
+              </div>
+              <div class="mvp-stat-tile" id="mvp-s3">
+                <div class="mvp-stat-in">
+                  <div class="mvp-stat-label">SPEED CHECKMATE</div>
+                  <div class="mvp-stat-val">81 vs 80</div>
+                  <div class="mvp-stat-note">1 Base Speed point sealed Ice Beam KO</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           SCENE 2: THE 3 TURNING POINTS OVER REAL BATTLE FOOTAGE (11.5–28.5s)
+           =============================================================== -->
+      <div class="scene" id="scene-turns">
+        <div class="turns-head">
+          <span>THE <span class="accent">3 TURNING POINTS</span> THAT DECIDED QF1</span>
+        </div>
+        <div class="turns-grid">
+          <div class="turn-card" id="tc-1" style="--tc-accent: #facc15;">
+            <div class="turn-card-in">
+              <div class="turn-badge-row">
+                <span class="turn-num-pill dark-txt">TURN 03 • HARD READ</span>
+                <span class="turn-step">01</span>
+              </div>
+              <div class="turn-title">WHISCASH DENIES RAIN THUNDER</div>
+              <div class="turn-metric-box">
+                <div class="turn-metric-val">100% ACC ➔ 0 DMG</div>
+                <div class="turn-metric-sub">GROUND IMMUNITY SHIELD</div>
+              </div>
+              <div class="turn-desc">
+                Wallace predicted Lance's 100%-accurate Rain Thunder and hard-switched Whiscash, saving Wailord and killing Lance's early sweep tempo.
+              </div>
+              <div class="turn-footer-tag">◆ MOMENTUM STOLEN</div>
+            </div>
+          </div>
+
+          <div class="turn-card" id="tc-2" style="--tc-accent: #ff2d3c;">
+            <div class="turn-card-in">
+              <div class="turn-badge-row">
+                <span class="turn-num-pill">TURN 17 • MECHANICS TRAP</span>
+                <span class="turn-step">02</span>
+              </div>
+              <div class="turn-title">THE GEN 4 SPLIT TRAP</div>
+              <div class="turn-metric-box">
+                <div class="turn-metric-val">HYPER BEAM: -78 HP</div>
+                <div class="turn-metric-sub">LANCE SURGES TO A 5 - 1 LEAD</div>
+              </div>
+              <div class="turn-desc">
+                With only Earthquake as a physical move, Wallace's Gyarados couldn't touch Lance's 6 Flying-types—letting Lance snowball to a commanding 5-1 advantage.
+              </div>
+              <div class="turn-footer-tag">◆ LANCE IN FULL CONTROL</div>
+            </div>
+          </div>
+
+          <div class="turn-card" id="tc-3" style="--tc-accent: #0ea5e9;">
+            <div class="turn-card-in">
+              <div class="turn-badge-row">
+                <span class="turn-num-pill">TURN 23 &amp; 28 • CHECKMATE</span>
+                <span class="turn-step">03</span>
+              </div>
+              <div class="turn-title">CLUTCH RECOVER &amp; 1 SPEED POINT</div>
+              <div class="turn-metric-box">
+                <div class="turn-metric-val">31 HP LEFT • 198 vs 196</div>
+                <div class="turn-metric-sub">1V5 REVERSE SWEEP CLINCHED</div>
+              </div>
+              <div class="turn-desc">
+                Milotic's optimal Recover vs. Charizard preserved 31 HP after Outrage—and its 1-point Base Speed edge (81 vs 80) outsped Ace Dragonite for the final Ice Beam.
+              </div>
+              <div class="turn-footer-tag">◆ WALLACE TAKES QF1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           SCENE 3: LIVE BRACKET ADVANCEMENT + LARGE POKEBALL (28.5–40.5s)
+           =============================================================== -->
+      <div class="scene" id="scene-bracket">
+        <div id="bracket-camera">
+          <svg class="bracket-pokeball-bg" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="92" stroke="#ffffff" stroke-width="10"/>
+            <path d="M8 100 H72 M128 100 H192" stroke="#ffffff" stroke-width="10"/>
+            <circle cx="100" cy="100" r="28" stroke="#ffffff" stroke-width="10"/>
+            <circle cx="100" cy="100" r="12" fill="#fde047"/>
+          </svg>
+
+          <svg id="bracket-svg" viewBox="0 0 1920 1080">
+            <!-- Base tournament tree lines: exact vertical midpoint from every QF pair to its SF slot, and from both SF slots to the Grand Champion center -->
+            <g stroke="rgba(255,255,255,0.28)" stroke-width="4" stroke-linejoin="round" fill="none">
+              <!-- Left QF1 (y=242 & y=362 -> midpoint y=302) -->
+              <path d="M 358 242 H 432 V 362 H 358" />
+              <path d="M 432 302 H 495" />
+              <!-- Left QF2 (y=662 & y=782 -> midpoint y=722) -->
+              <path d="M 358 662 H 432 V 782 H 358" />
+              <path d="M 432 722 H 495" />
+              <!-- Left Semis -> Grand Final (y=302 & y=722 -> midpoint y=512) -->
+              <path d="M 761 302 H 834 V 722 H 761" />
+              <path d="M 834 512 H 872" />
+
+              <!-- Right QF3 (y=242 & y=362 -> midpoint y=302) -->
+              <path d="M 1562 242 H 1488 V 362 H 1562" />
+              <path d="M 1488 302 H 1425" />
+              <!-- Right QF4 (y=662 & y=782 -> midpoint y=722) -->
+              <path d="M 1562 662 H 1488 V 782 H 1562" />
+              <path d="M 1488 722 H 1425" />
+              <!-- Right Semis -> Grand Final (y=302 & y=722 -> midpoint y=512) -->
+              <path d="M 1159 302 H 1086 V 722 H 1159" />
+              <path d="M 1086 512 H 1048" />
+            </g>
+            <!-- Clean junction nodes at every midpoint split -->
+            <g fill="#09090b" stroke="rgba(255,255,255,0.52)" stroke-width="2.5">
+              <circle cx="432" cy="722" r="5.5" />
+              <circle cx="834" cy="512" r="5.5" />
+              <circle cx="1488" cy="302" r="5.5" />
+              <circle cx="1488" cy="722" r="5.5" />
+              <circle cx="1086" cy="512" r="5.5" />
+            </g>
+            <!-- Animated winning path from Wallace (y=362) up to QF1 midpoint (y=302) and into Semifinal 1 -->
+            <path id="win-path-glow" d="M 358 362 H 432 V 302 H 495"
+                  stroke="#fde047" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+                  fill="none" stroke-dasharray="220" stroke-dashoffset="220"
+                  style="filter: drop-shadow(0 0 12px #fde047);" />
+            <path id="win-path-core" d="M 358 362 H 432 V 302 H 495"
+                  stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                  fill="none" stroke-dasharray="220" stroke-dashoffset="220" />
+            <circle id="qf1-dot" cx="432" cy="302" r="6" fill="#09090b" stroke="rgba(255,255,255,0.52)" stroke-width="2.5" />
+          </svg>
+
+          <div class="qf-pill" style="left: 96px; top: 158px;">QF1 • COMPLETE</div>
+          <div class="qf-pill active-next" id="qf2-pill" style="left: 96px; top: 578px;">QF2 • UP NEXT</div>
+          <div class="qf-pill right-side" style="right: 96px; top: 158px;">QF3 • UPCOMING</div>
+          <div class="qf-pill right-side" style="right: 96px; top: 578px;">QF4 • UPCOMING</div>
+
+          <div class="b-node" id="bn-lance" style="left: 82px; top: 196px; --node-acc: #ef4444;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/lance_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">LANCE</div><div class="b-sub">KANTO / JOHTO</div></div>
+            </div>
+            <div class="b-elim-stamp" id="lance-elim">ELIMINATED</div>
+          </div>
+          <div class="b-node" id="bn-wallace" style="left: 82px; top: 316px; --node-acc: #38bdf8;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/wallace_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">WALLACE</div><div class="b-sub" style="color:#7dd3fc;">HOENN • 1-0</div></div>
+            </div>
+          </div>
+          <div class="b-node" id="bn-steven" style="left: 82px; top: 616px; --node-acc: #60a5fa;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/steven_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">STEVEN</div><div class="b-sub">HOENN STEEL</div></div>
+            </div>
+          </div>
+          <div class="b-node" id="bn-diantha" style="left: 82px; top: 736px; --node-acc: #f472b6;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/diantha.png" width="58" height="62"></canvas></div>
+              <div><div class="b-name">DIANTHA</div><div class="b-sub">KALOS FAIRY</div></div>
+            </div>
+          </div>
+
+          <div class="b-node right-side" style="right: 82px; top: 196px; --node-acc: #f97316;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/alder_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">ALDER</div><div class="b-sub">UNOVA</div></div>
+            </div>
+          </div>
+          <div class="b-node right-side" style="right: 82px; top: 316px; --node-acc: #a855f7;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/leon.png" width="58" height="62"></canvas></div>
+              <div><div class="b-name">LEON</div><div class="b-sub">GALAR</div></div>
+            </div>
+          </div>
+          <div class="b-node right-side" style="right: 82px; top: 616px; --node-acc: #facc15;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/cynthia_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">CYNTHIA</div><div class="b-sub">SINNOH</div></div>
+            </div>
+          </div>
+          <div class="b-node right-side" style="right: 82px; top: 736px; --node-acc: #ec4899;">
+            <div class="b-node-in">
+              <div class="b-av-box"><canvas class="anim-sprite" data-gif="./assets/sprites/iris_anim.gif" width="58" height="62"></canvas></div>
+              <div><div class="b-name">IRIS</div><div class="b-sub">UNOVA</div></div>
+            </div>
+          </div>
+
+          <div class="sf-slot" id="sf1-top" style="left: 495px; top: 258px;">
+            <span class="sf-slot-tag" id="sf1-tag" style="opacity:0;">ADVANCES!</span>
+            <div class="b-node-in" id="sf1-wallace" style="opacity:0;">
+              <div class="b-av-box" style="border-color:#fde047;"><canvas class="anim-sprite" data-gif="./assets/sprites/wallace_anim.gif" width="56" height="60"></canvas></div>
+              <div><div class="b-name" style="color:#fde047;">WALLACE</div><div class="b-sub" style="color:#7dd3fc;">SEMIFINAL 1</div></div>
+            </div>
+          </div>
+          <div class="sf-slot" style="left: 495px; top: 678px;"><span>QF2 WINNER</span></div>
+          <div class="sf-slot right-side" style="right: 495px; top: 258px;"><span>QF3 WINNER</span></div>
+          <div class="sf-slot right-side" style="right: 495px; top: 678px;"><span>QF4 WINNER</span></div>
+
+          <div class="trophy-center">
+            <div class="trophy-medallion">
+              <svg width="116" height="128" viewBox="0 0 140 156" fill="none">
+                <defs>
+                  <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="50%" stop-color="#facc15"/>
+                    <stop offset="100%" stop-color="#ca8a04"/>
+                  </linearGradient>
+                </defs>
+                <path d="M34 20 H106 V60 C106 86 88 102 70 102 C52 102 34 86 34 60 Z" fill="url(#tg)" stroke="#09090b" stroke-width="5"/>
+                <path d="M34 30 H14 C14 58 24 72 38 72" stroke="#fde047" stroke-width="8" stroke-linecap="round"/>
+                <path d="M106 30 H126 C126 58 116 72 102 72" stroke="#fde047" stroke-width="8" stroke-linecap="round"/>
+                <rect x="61" y="102" width="18" height="24" fill="url(#tg)" stroke="#09090b" stroke-width="4"/>
+                <rect x="38" y="126" width="64" height="16" rx="3" fill="#09090b" stroke="#fde047" stroke-width="4"/>
+                <circle cx="70" cy="56" r="18" fill="#09090b" stroke="#ffffff" stroke-width="3.5"/>
+                <path d="M52 56 H88" stroke="#ffffff" stroke-width="3.5"/>
+                <circle cx="70" cy="56" r="6" fill="#fde047"/>
+              </svg>
+            </div>
+            <div class="trophy-label">GRAND CHAMPION</div>
+            <div class="trophy-sub">8 CHAMPIONS • 1 CROWN</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           SCENE 4: POLISHED AAA QF2 HERO CARDS (STEVEN vs. DIANTHA)
+           =============================================================== -->
+      <div class="scene" id="scene-qf2">
+        <div class="qf2-stage">
+          <!-- CHAMPION STEVEN CARD -->
+          <div class="qf2-hero-card steven" id="qf2-left" style="--ped-col: rgba(56,189,248,0.7); --move-col: #0284c7;">
+            <div class="qf2-card-rays" id="qf2-rays-l"></div>
+            <div class="qf2-top-row">
+              <span class="qf2-seed-pill">QF2 • CONTENDER</span>
+              <span class="qf2-region-tag">HOENN REGION</span>
+            </div>
+            <div class="qf2-center-showcase">
+              <canvas class="anim-sprite qf2-ace-bg-cvs" data-gif="./assets/sprites/metagross_anim.gif" data-flip="1" width="465" height="445"></canvas>
+              <div class="qf2-identity-col">
+                <div class="qf2-role-sub">STEEL-TYPE MASTER</div>
+                <div class="qf2-big-name">STEVEN</div>
+                <div class="qf2-types-row">
+                  <span class="qf2-type-pill" style="background:#64748b;">STEEL</span>
+                  <span class="qf2-type-pill" style="background:#ec4899;">PSYCHIC</span>
+                </div>
+                <div class="qf2-quote-mini">Unbreakable defensive core backed by crushing Tough Claws Steel power.</div>
+              </div>
+              <div class="qf2-trainer-wrap">
+                <canvas class="anim-sprite qf2-trainer-cvs" data-gif="./assets/sprites/steven_anim.gif" data-flip="1" width="230" height="340"></canvas>
+              </div>
+            </div>
+            <div class="qf2-build-strip">
+              <div class="qf2-build-ace">ACE • <span>MEGA METAGROSS</span></div>
+              <div class="qf2-build-move">METEOR MASH • 90 BP</div>
+            </div>
+          </div>
+
+          <!-- CHAMPION DIANTHA CARD -->
+          <div class="qf2-hero-card diantha" id="qf2-right" style="--ped-col: rgba(244,114,182,0.72); --move-col: #db2777;">
+            <div class="qf2-card-rays" id="qf2-rays-r"></div>
+            <div class="qf2-top-row">
+              <span class="qf2-seed-pill">QF2 • CONTENDER</span>
+              <span class="qf2-region-tag">KALOS REGION</span>
+            </div>
+            <div class="qf2-center-showcase">
+              <canvas class="anim-sprite qf2-ace-bg-cvs" data-gif="./assets/sprites/gardevoir_anim.gif" data-flip="0" width="315" height="325"></canvas>
+              <div class="qf2-identity-col">
+                <div class="qf2-role-sub">FAIRY GRANDMASTER</div>
+                <div class="qf2-big-name">DIANTHA</div>
+                <div class="qf2-types-row">
+                  <span class="qf2-type-pill" style="background:#ec4899;">PSYCHIC</span>
+                  <span class="qf2-type-pill" style="background:#f472b6;">FAIRY</span>
+                </div>
+                <div class="qf2-quote-mini">Blistering special offense led by Pixilate Hyper Voice &amp; Moonblast.</div>
+              </div>
+              <div class="qf2-trainer-wrap">
+                <canvas class="anim-sprite qf2-trainer-cvs" data-gif="./assets/sprites/diantha.png" data-flip="0" width="225" height="340"></canvas>
+              </div>
+            </div>
+            <div class="qf2-build-strip">
+              <div class="qf2-build-ace">ACE • <span>MEGA GARDEVOIR</span></div>
+              <div class="qf2-build-move">MOONBLAST • 95 BP</div>
+            </div>
+          </div>
+
+          <div class="qf2-vs-badge" id="qf2-vs">VS</div>
+        </div>
+
+        <div class="qf2-bottom-cta">
+          <div class="cta-debate-bar" id="cta-debate">
+            <div class="cta-debate-in">
+              <div class="cta-debate-q">WHO TAKES <span class="gold">QUARTERFINAL 2</span>? DROP YOUR PREDICTION BELOW!</div>
+              <div class="cta-debate-sub">WINNER ADVANCES TO FACE CHAMPION WALLACE IN SEMIFINAL 1</div>
+            </div>
+          </div>
+          <div class="subscribe-pill-card" id="sub-pill">
+            <div class="subscribe-in">
+              <div class="sub-title">SUBSCRIBE FOR EP. 2</div>
+              <div class="sub-note">CHAMPIONS 6V6 SERIES</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burned-In Safe-Space Captions -->
+      <div id="vo-caption-wrap">
+        <div id="vo-caption-box"><div id="vo-caption-text"></div></div>
+      </div>
+
+      <div id="transition-flash"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const BASE_DURATION = 68.598;
+    const DURATION_SEC = Math.max(20, Number(params.get('dur') || BASE_DURATION));
+    const T_SCALE = DURATION_SEC / BASE_DURATION;
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const c = clamp01(t);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const c1 = 1.70158, c3 = c1 + 1, x = clamp01(t);
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const stageEl = document.getElementById('stage');
+    function fitStage() {
+      const sx = window.innerWidth / 1920;
+      const sy = window.innerHeight / 1080;
+      stageEl.style.transform = `scale(${Math.min(sx, sy)})`;
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    // Live Milotic 5-KO Montage Scrubber (157 frames @ 30fps across 0.0s – 8.55s)
+    const KO_TOTAL_FRAMES = 157;
+    const KO_VICTIMS = [
+      { idx: 1, name: 'AERODACTYL', move: 'SURF' },
+      { idx: 2, name: 'CHARIZARD', move: 'SURF' },
+      { idx: 3, name: 'DRAGONITE II', move: 'ICE BEAM' },
+      { idx: 4, name: 'DRAGONITE I', move: 'ICE BEAM' },
+      { idx: 5, name: 'ACE DRAGONITE', move: 'FINAL BLOW' },
+    ];
+    const koMontageImg = document.getElementById('ko-montage-img');
+    let lastKoFrame = -1;
+    function updateKoMontage(bSec) {
+      const u = clamp01(bSec / 8.55);
+      const idx = Math.min(KO_TOTAL_FRAMES, Math.max(1, Math.floor(u * KO_TOTAL_FRAMES) + 1));
+      if (idx !== lastKoFrame) {
+        lastKoFrame = idx;
+        koMontageImg.src = `./assets/bg/milotic_kos/ko_${String(idx).padStart(4, '0')}.jpg`;
+      }
+      const victimIdx = Math.min(4, Math.floor(u * 5));
+      const v = KO_VICTIMS[victimIdx];
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`kp-${i}`).classList.toggle('lit', i <= v.idx);
+      }
+      document.getElementById('ko-victim-label').innerHTML = `MILOTIC KO <span>${v.idx}/5</span> • ${v.name}`;
+    }
+
+    // Audio-Synced Captions (exact 1:1 match to outro_script.mp3 = 68.598s, auto-scaled by T_SCALE)
+    const CAPTIONS = [
+      [0.0, 3.55, 'Okay, <span class="hl-cyan">Wallace</span> had us in the first half, <span class="hl-gold">not gonna lie!</span>'],
+      [3.85, 6.48, 'Down <span class="hl-red">5 to 1</span> with Lance\'s dragons closing in,'],
+      [6.55, 8.40, 'it looked completely over—'],
+      [8.55, 13.25, 'until <span class="hl-cyan">Milotic</span> went full clutch mode and pulled off a <span class="hl-gold">5-straight reverse sweep!</span>'],
+      [13.48, 15.50, 'Three moments decided this match.'],
+      [15.72, 20.55, 'First: <span class="hl-gold">Wallace</span> reading Thunder on Turn 3 with <span class="hl-cyan">Whiscash</span> to kill Lance\'s early tempo.'],
+      [20.88, 26.85, 'Second: the <span class="hl-red">Gen 4 split</span> trapping Wallace\'s Gyarados and handing Lance a huge <span class="hl-red">5-1 lead</span>.'],
+      [27.12, 37.18, 'And finally: <span class="hl-cyan">Milotic\'s</span> clutch Recover against Charizard—leaving <span class="hl-gold">31 HP</span> to win by <span class="hl-gold">1 base speed!</span>'],
+      [37.55, 40.70, 'With that insane comeback, <span class="hl-red">Lance is eliminated</span>—'],
+      [40.82, 44.75, 'and <span class="hl-cyan">Champion Wallace</span> punches the very first ticket into <span class="hl-gold">Semifinal 1!</span>'],
+      [45.10, 52.30, 'Now all eyes shift to <span class="hl-gold">Quarterfinal 2</span>—Hoenn\'s Steel Titan <span class="hl-cyan">Steven</span> collides with Kalos Champion <span class="hl-red">Diantha!</span>'],
+      [52.60, 56.05, '<span class="hl-cyan">Steven\'s Mega Metagross</span> versus <span class="hl-red">Diantha\'s Mega Gardevoir</span>—'],
+      [56.18, 59.58, 'unstoppable <span class="hl-cyan">Steel power</span> against <span class="hl-red">Fairy-type elegance!</span>'],
+      [59.80, 63.98, 'Who\'s moving on to face Wallace? <span class="hl-gold">Drop your prediction in the comments!</span>'],
+      [64.08, 68.45, 'Hit <span class="hl-red">Subscribe</span> so you don\'t miss Episode 2—see you in <span class="hl-gold">Quarterfinal 2!</span>'],
+    ];
+
+    // Deterministic 1.0x Animated Sprite Decoder
+    const decodedSprites = new Map();
+    const animCanvases = Array.from(document.querySelectorAll('canvas.anim-sprite'));
+
+    async function decodeSpriteUrl(url) {
+      if (decodedSprites.has(url)) return decodedSprites.get(url);
+      const isGif = url.toLowerCase().endsWith('.gif');
+      try {
+        const resp = await fetch(url);
+        const buf = await resp.arrayBuffer();
+        if (isGif && typeof ImageDecoder !== 'undefined') {
+          const decoder = new ImageDecoder({ data: buf, type: 'image/gif' });
+          await decoder.tracks.ready;
+          const count = decoder.tracks.selectedTrack?.frameCount || 1;
+          const frames = [];
+          let cumMs = 0;
+          for (let i = 0; i < count; i++) {
+            const { image } = await decoder.decode({ frameIndex: i });
+            const durMs = Math.max(40, Math.round((image.duration || 100000) / 1000));
+            const bmp = await createImageBitmap(image);
+            image.close();
+            cumMs += durMs;
+            frames.push({ bmp, endMs: cumMs });
+          }
+          decoder.close();
+          const entry = { frames, totalMs: Math.max(100, cumMs), isStatic: count <= 1 };
+          decodedSprites.set(url, entry);
+          return entry;
+        }
+        const blob = new Blob([buf]);
+        const bmp = await createImageBitmap(blob);
+        const entry = { frames: [{ bmp, endMs: 1000 }], totalMs: 1000, isStatic: true };
+        decodedSprites.set(url, entry);
+        return entry;
+      } catch (e) {
+        console.warn('Sprite decode fallback:', url, e);
+        const entry = { frames: [], totalMs: 1000, isStatic: true };
+        decodedSprites.set(url, entry);
+        return entry;
+      }
+    }
+
+    function drawAnimSprites(sec) {
+      for (const cvs of animCanvases) {
+        const url = cvs.dataset.gif;
+        const entry = decodedSprites.get(url);
+        if (!entry || entry.frames.length === 0) continue;
+        const ctx = cvs.getContext('2d');
+        const W = cvs.width, H = cvs.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingEnabled = false;
+
+        let bmp = entry.frames[0].bmp;
+        let bobY = 0;
+        if (!entry.isStatic) {
+          const tMs = ((sec * 1000) % entry.totalMs + entry.totalMs) % entry.totalMs;
+          for (const fr of entry.frames) {
+            if (tMs <= fr.endMs) { bmp = fr.bmp; break; }
+          }
+        } else {
+          bobY = Math.sin(sec * 5.0) * 2.5;
+        }
+        const scale = Math.min((W - 8) / bmp.width, (H - 8) / bmp.height);
+        const dw = Math.round(bmp.width * scale);
+        const dh = Math.round(bmp.height * scale);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round(H - dh - 4 + bobY);
+        if (cvs.dataset.flip === '1') {
+          ctx.save();
+          ctx.translate(W, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(bmp, dx, dy, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.drawImage(bmp, dx, dy, dw, dh);
+        }
+      }
+    }
+
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const rng = mulberry32(20261215);
+    const motes = Array.from({ length: 68 }, () => ({
+      x: rng() * 1920, y: rng() * 1080, r: 2 + rng() * 3,
+      vy: 14 + rng() * 24, vx: (rng() - 0.5) * 14,
+      gold: rng() > 0.45, phase: rng() * Math.PI * 2,
+    }));
+
+    function drawParticles(sec, alphaMult) {
+      fxCtx.clearRect(0, 0, 1920, 1080);
+      if (alphaMult <= 0.02) return;
+      for (const m of motes) {
+        const x = ((m.x + m.vx * sec) % 1920 + 1920) % 1920;
+        const y = ((m.y - m.vy * sec) % 1080 + 1080) % 1080;
+        const a = (0.2 + (0.5 + 0.5 * Math.sin(sec * 2.8 + m.phase)) * 0.42) * alphaMult;
+        const col = m.gold ? `rgba(253,224,71,${a})` : `rgba(56,189,248,${a})`;
+        fxCtx.save();
+        fxCtx.translate(Math.round(x), Math.round(y));
+        fxCtx.rotate(Math.PI / 4);
+        fxCtx.fillStyle = col;
+        const s = Math.round(m.r * 1.15);
+        fxCtx.fillRect(-s / 2, -s / 2, s, s);
+        fxCtx.restore();
+      }
+    }
+
+    function setSceneVis(el, alpha) {
+      if (alpha <= 0.002) {
+        el.style.visibility = 'hidden';
+        el.style.opacity = '0';
+      } else {
+        el.style.visibility = 'visible';
+        el.style.opacity = clamp01(alpha).toFixed(3);
+      }
+    }
+    function winEnv(bSec, start, end, fi = 0.36, fo = 0.34) {
+      if (bSec < start || bSec > end) return 0;
+      return Math.min(clamp01((bSec - start) / fi), clamp01((end - bSec) / fo));
+    }
+
+    const koLayer = document.getElementById('ko-montage-layer');
+    const battleBgLayer = document.getElementById('battle-bg-layer');
+    const kineticBg = document.getElementById('kinetic-bg');
+    const bgMvp = document.getElementById('bg-mvp');
+    const bgTurn1 = document.getElementById('bg-turn1');
+    const bgTurn2 = document.getElementById('bg-turn2');
+    const bgTurn3 = document.getElementById('bg-turn3');
+
+    const sMeme = document.getElementById('scene-meme');
+    const sTurns = document.getElementById('scene-turns');
+    const sBracket = document.getElementById('scene-bracket');
+    const sQf2 = document.getElementById('scene-qf2');
+    const crestLeft = document.getElementById('crest-left');
+    const crestTitle = document.getElementById('crest-title');
+    const crestRight = document.getElementById('crest-right');
+    const voCapWrap = document.getElementById('vo-caption-wrap');
+    const voCapText = document.getElementById('vo-caption-text');
+    const transFlash = document.getElementById('transition-flash');
+
+    let lastRenderedSec = 0;
+
+    function updateCaption(bSec) {
+      let active = null;
+      for (const c of CAPTIONS) {
+        if (bSec >= c[0] && bSec <= c[1]) { active = c; break; }
+      }
+      if (!active) {
+        voCapWrap.style.visibility = 'hidden';
+        voCapWrap.style.opacity = '0';
+        return;
+      }
+      const env = Math.min(clamp01((bSec - active[0]) / 0.14), clamp01((active[1] - bSec) / 0.14));
+      voCapWrap.style.visibility = 'visible';
+      voCapWrap.style.opacity = env.toFixed(3);
+      if (voCapText.innerHTML !== active[2]) voCapText.innerHTML = active[2];
+    }
+
+    function renderAtSec(sec) {
+      sec = Math.max(0, Math.min(DURATION_SEC, sec));
+      lastRenderedSec = sec;
+      const bSec = sec / T_SCALE;
+
+      drawAnimSprites(sec);
+      updateCaption(bSec);
+
+      // 1. Background Layers Switching (Audio-Synced to outro_script.mp3 = 68.598s):
+      // - 0.00–8.55s: Full-bleed live Milotic 5-KO montage
+      // - 8.55–37.25s: Real dimmed battle still backgrounds (MVP -> Turn 3 -> Turn 17 -> Turn 28)
+      // - 37.25–68.60s: Style 03 Kinetic Manga Ink backdrop (Bracket + QF2 Hero Showcase)
+      const koAlpha = winEnv(bSec, 0.0, 8.70, 0.12, 0.28);
+      setSceneVis(koLayer, koAlpha);
+      if (koAlpha > 0) {
+        updateKoMontage(bSec);
+        koMontageImg.style.transform = `scale(${lerp(1.02, 1.07, (bSec % 1.71) / 1.71).toFixed(4)})`;
+      }
+
+      const battleBgAlpha = winEnv(bSec, 8.40, 37.55, 0.30, 0.35);
+      battleBgLayer.style.opacity = battleBgAlpha.toFixed(3);
+      if (battleBgAlpha > 0) {
+        const aMvp = winEnv(bSec, 8.35, 15.85, 0.30, 0.45);
+        const aT1 = winEnv(bSec, 15.45, 21.05, 0.40, 0.45);
+        const aT2 = winEnv(bSec, 20.65, 27.30, 0.40, 0.45);
+        const aT3 = winEnv(bSec, 26.90, 37.60, 0.40, 0.40);
+        bgMvp.style.opacity = aMvp.toFixed(3);
+        bgTurn1.style.opacity = aT1.toFixed(3);
+        bgTurn2.style.opacity = aT2.toFixed(3);
+        bgTurn3.style.opacity = aT3.toFixed(3);
+        const bgZoom = lerp(1.03, 1.11, clamp01((bSec - 8.4) / 29.0)).toFixed(4);
+        bgMvp.style.transform = bgTurn1.style.transform = bgTurn2.style.transform = bgTurn3.style.transform = `scale(${bgZoom})`;
+      }
+
+      const kinAlpha = clamp01((bSec - 37.05) / 0.40);
+      kineticBg.style.opacity = (kinAlpha * 0.94).toFixed(3);
+      drawParticles(sec, bSec < 8.55 ? 0.35 : 0.95);
+
+      document.getElementById('bg-rays').style.transform = `translate(-50%, -50%) rotate(${(sec * 5.5).toFixed(2)}deg)`;
+      document.getElementById('chamber-img').style.transform = `scale(${lerp(1.12, 1.2, sec / DURATION_SEC).toFixed(4)})`;
+
+      // Crest copy (synced cleanly with exact scene boundaries)
+      if (bSec < 8.55) {
+        crestLeft.textContent = 'QF1 COMPLETE';
+        crestTitle.textContent = 'WALLACE HAD US IN THE FIRST HALF...';
+        crestRight.textContent = '1V5 REVERSE SWEEP';
+      } else if (bSec < 13.45) {
+        crestLeft.textContent = 'MATCH MVP';
+        crestTitle.textContent = 'MILOTIC GOES FULL CLUTCH';
+        crestRight.textContent = '5 STRAIGHT KOS';
+      } else if (bSec < 37.25) {
+        crestLeft.textContent = 'POST-MATCH';
+        crestTitle.textContent = '3 TURNING POINTS';
+        crestRight.textContent = 'QF1 BREAKDOWN';
+      } else if (bSec < 52.45) {
+        crestLeft.textContent = 'BRACKET UPDATE';
+        crestTitle.textContent = bSec < 45.10 ? 'WALLACE ADVANCES TO SF1' : 'UP NEXT: QUARTERFINAL 2';
+        crestRight.textContent = bSec < 45.10 ? 'QF1 COMPLETE' : 'STEVEN vs. DIANTHA';
+      } else {
+        crestLeft.textContent = 'UP NEXT • EP2';
+        crestTitle.textContent = 'QUARTERFINAL 2: STEVEN vs. DIANTHA';
+        crestRight.textContent = 'VOTE BELOW';
+      }
+
+      // SCENE 1: MEME MONTAGE OVERLAY (0.00 – 8.55s) -> MVP CARD (8.55 – 13.45s)
+      const aMeme = winEnv(bSec, 0.0, 13.55, 0.18, 0.26);
+      setSceneVis(sMeme, aMeme);
+      if (aMeme > 0) {
+        const memeOverlay = document.getElementById('meme-overlay');
+        memeOverlay.style.opacity = winEnv(bSec, 0.0, 8.62, 0.16, 0.24).toFixed(3);
+
+        const badEl = document.getElementById('meme-bad-score');
+        const slashSvg = document.getElementById('meme-slash-svg');
+        const slashRect = document.getElementById('slash-clip-rect');
+        const isBadHover = bSec >= 0.45 && bSec < 6.50;
+        const isSlashed = bSec >= 6.55;
+        badEl.classList.toggle('hovered', isBadHover);
+        badEl.classList.toggle('slashed', isSlashed);
+
+        // Animated tapered anime katana slash sweep right on "it looked completely over" (6.55s)
+        if (bSec >= 6.52 && bSec <= 8.65) {
+          const swU = easeOutCubic(clamp01((bSec - 6.52) / 0.26));
+          const glowFade = bSec < 7.8 ? 1 : 1 - clamp01((bSec - 7.8) / 0.85) * 0.25;
+          slashSvg.style.opacity = glowFade.toFixed(3);
+          slashRect.setAttribute('width', (swU * 560).toFixed(1));
+        } else {
+          slashSvg.style.opacity = '0';
+          slashRect.setAttribute('width', '0');
+        }
+
+        const clutchEl = document.getElementById('meme-clutch-pill');
+        const cU = easeOutBack(clamp01((bSec - 6.82) / 0.32));
+        const isClutchHover = bSec >= 7.14 && bSec <= 8.60;
+        clutchEl.classList.toggle('hovered', isClutchHover);
+        clutchEl.style.opacity = clamp01((bSec - 6.82) / 0.14).toFixed(3);
+        const cLift = isClutchHover ? -7 - Math.sin((bSec - 7.14) * 5.5) * 3 : 0;
+        const cScale = isClutchHover ? 1.055 : lerp(0.65, 1.0, cU);
+        clutchEl.style.transform = `skewX(-12deg) translateY(${cLift.toFixed(1)}px) scale(${cScale.toFixed(3)})`;
+
+        // MVP Card enters cleanly on "until Milotic went full clutch mode" (8.55s -> 13.45s)
+        const mvpCard = document.getElementById('mvp-card');
+        const vEnv = winEnv(bSec, 8.50, 13.52, 0.28, 0.26);
+        mvpCard.style.opacity = vEnv.toFixed(3);
+        const vSlide = easeOutCubic(clamp01((bSec - 8.50) / 0.38));
+        mvpCard.style.transform = `translateX(-50%) translateY(${lerp(42, 0, vSlide).toFixed(1)}px)`;
+        document.getElementById('mvp-rays').style.transform = `rotate(${(sec * 14).toFixed(1)}deg)`;
+
+        document.getElementById('mvp-s1').classList.toggle('hovered', bSec >= 9.05 && bSec < 10.45);
+        document.getElementById('mvp-s2').classList.toggle('hovered', bSec >= 10.45 && bSec < 11.80);
+        document.getElementById('mvp-s3').classList.toggle('hovered', bSec >= 11.80 && bSec < 13.38);
+      }
+
+      // SCENE 2: THE 3 TURNING POINTS (13.45 – 37.25s)
+      const aTurns = winEnv(bSec, 13.40, 37.35, 0.28, 0.28);
+      setSceneVis(sTurns, aTurns);
+      if (aTurns > 0) {
+        // Exact spoken windows:
+        // "Three moments decided this match" (13.56-15.32) -> all 3 enter neutrally
+        // Card 1 ("First, Wallace reading Thunder on Turn 3..."): 15.75 – 20.75s
+        // Card 2 ("Second, the Gen 4 split trapping Wallace's Gyarados..."): 20.90 – 27.05s
+        // Card 3 ("And finally, Milotic's clutch Recover..."): 27.15 – 37.25s
+        const cardStarts = [15.75, 20.90, 27.15];
+        const cardEnds = [20.75, 27.05, 37.25];
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById(`tc-${i + 1}`);
+          const u = easeOutCubic(clamp01((bSec - (13.52 + i * 0.16)) / 0.38));
+          const isHov = bSec >= cardStarts[i] && bSec < cardEnds[i];
+          el.classList.toggle('hovered', isHov);
+          el.style.opacity = u.toFixed(3);
+          el.style.transform = `skewX(-5deg) translateY(${lerp(60, isHov ? -12 : 0, u).toFixed(1)}px) scale(${isHov ? 1.035 : 1})`;
+        }
+      }
+
+      // SCENE 3: BRACKET ADVANCEMENT + 3-BEAT CAMERA (37.25 – 52.45s)
+      const aBr = winEnv(bSec, 37.15, 52.55, 0.30, 0.28);
+      setSceneVis(sBracket, aBr);
+      if (aBr > 0) {
+        // Beat 1 (39.30s): "Lance is eliminated"
+        const isElim = bSec >= 39.30;
+        document.getElementById('bn-lance').classList.toggle('eliminated', isElim);
+        const stamp = document.getElementById('lance-elim');
+        const stU = easeOutBack(clamp01((bSec - 39.30) / 0.28));
+        stamp.style.opacity = isElim ? '1' : '0';
+        stamp.style.transform = `translateY(-50%) rotate(-8deg) scale(${lerp(1.85, 1.0, stU).toFixed(3)})`;
+
+        // Beat 2 (40.90s -> 42.35s): "and Champion Wallace punches the very first ticket into Semifinal 1"
+        document.getElementById('bn-wallace').classList.toggle('winner-glow', bSec >= 40.90);
+
+        const pathU = easeInOutCubic(clamp01((bSec - 41.00) / 1.35));
+        const dash = lerp(220, 0, pathU).toFixed(1);
+        document.getElementById('win-path-glow').setAttribute('stroke-dashoffset', dash);
+        document.getElementById('win-path-core').setAttribute('stroke-dashoffset', dash);
+        const qf1Dot = document.getElementById('qf1-dot');
+        const dotLit = bSec >= 41.65;
+        qf1Dot.setAttribute('fill', dotLit ? '#fde047' : '#09090b');
+        qf1Dot.setAttribute('stroke', dotLit ? '#09090b' : 'rgba(255,255,255,0.52)');
+        qf1Dot.setAttribute('r', dotLit ? '6.5' : '5.5');
+
+        const sfFilled = bSec >= 42.35;
+        const sfSlot = document.getElementById('sf1-top');
+        sfSlot.classList.toggle('filled', sfFilled);
+        const sfU = easeOutBack(clamp01((bSec - 42.35) / 0.36));
+        document.getElementById('sf1-wallace').style.opacity = sfFilled ? clamp01((bSec - 42.35) / 0.2).toFixed(3) : '0';
+        document.getElementById('sf1-tag').style.opacity = sfFilled ? '1' : '0';
+        sfSlot.style.transform = `skewX(-8deg) scale(${sfFilled ? lerp(0.88, 1.04, sfU).toFixed(3) : 1})`;
+
+        // 3-Beat Bracket Camera Choreography:
+        // 1) 37.55 -> 39.15s: Zoom IN to Lance vs. Wallace (QF1)
+        // 2) 41.00 -> 42.55s: Pan RIGHT to follow Wallace advancing into Semifinal 1
+        // 3) 45.15 -> 47.45s: Pan DOWN + Zoom into Steven vs. Diantha (QF2)
+        let tx = 0, ty = 0, scale = 1.0;
+        if (bSec < 40.95) {
+          const u1 = easeInOutCubic(clamp01((bSec - 37.55) / 1.60));
+          tx = lerp(0, 790, u1);
+          ty = lerp(0, 385, u1);
+          scale = lerp(1.0, 1.74, u1);
+        } else if (bSec < 45.10) {
+          const u2 = easeInOutCubic(clamp01((bSec - 41.00) / 1.55));
+          tx = lerp(790, 585, u2);
+          ty = lerp(385, 395, u2);
+          scale = lerp(1.74, 1.66, u2);
+        } else {
+          const u3 = easeInOutCubic(clamp01((bSec - 45.15) / 2.25));
+          tx = lerp(585, 790, u3);
+          ty = lerp(395, -335, u3);
+          scale = lerp(1.66, 1.76, u3);
+        }
+        document.getElementById('bracket-camera').style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+
+        // Beat 3 Champion Hovers: Steven (48.00s) -> Diantha (50.10s)
+        document.getElementById('bn-steven').classList.toggle('next-focus', bSec >= 48.00);
+        document.getElementById('bn-diantha').classList.toggle('next-focus', bSec >= 50.10);
+      }
+
+      // SCENE 4: POLISHED AAA QF2 HERO CARDS (52.45 – 68.60s)
+      const aQf2 = winEnv(bSec, 52.40, 69.20, 0.30, 0.01);
+      setSceneVis(sQf2, aQf2);
+      if (aQf2 > 0) {
+        const e = Math.max(0, bSec - 52.45);
+        const sl = easeOutCubic(clamp01(e / 0.45));
+        const stevenHov = (bSec >= 52.75 && bSec < 54.35) || (bSec >= 56.25 && bSec < 57.75);
+        const dianthaHov = (bSec >= 54.35 && bSec < 56.00) || (bSec >= 57.75 && bSec < 59.55);
+
+        const qf2Left = document.getElementById('qf2-left');
+        const qf2Right = document.getElementById('qf2-right');
+        qf2Left.classList.toggle('hovered', stevenHov);
+        qf2Right.classList.toggle('hovered', dianthaHov);
+        qf2Left.style.transform = `skewX(-6deg) translateX(${lerp(-140, 0, sl).toFixed(1)}px) translateY(${stevenHov ? -8 : 0}px) scale(${stevenHov ? 1.022 : 1})`;
+        qf2Right.style.transform = `skewX(-6deg) translateX(${lerp(140, 0, sl).toFixed(1)}px) translateY(${dianthaHov ? -8 : 0}px) scale(${dianthaHov ? 1.022 : 1})`;
+
+        document.getElementById('qf2-rays-l').style.transform = `translate(-50%, -50%) rotate(${(e * 12).toFixed(1)}deg)`;
+        document.getElementById('qf2-rays-r').style.transform = `translate(-50%, -50%) rotate(${(-e * 12).toFixed(1)}deg)`;
+        const vp = easeOutBack(clamp01((e - 0.16) / 0.36));
+        document.getElementById('qf2-vs').style.transform = `translate(-50%, -50%) rotate(-9deg) scale(${lerp(0.25, 1.0, vp).toFixed(3)})`;
+
+        const debateHov = bSec >= 62.45 && bSec < 64.08;
+        const subHov = bSec >= 64.08;
+        const debateEl = document.getElementById('cta-debate');
+        const subEl = document.getElementById('sub-pill');
+        debateEl.classList.toggle('hovered', debateHov);
+        subEl.classList.toggle('hovered', subHov);
+        debateEl.style.transform = `skewX(-8deg) translateY(${debateHov ? -5 : 0}px) scale(${debateHov ? 1.02 : 1})`;
+        const pulse = subHov ? 1.035 + Math.sin(sec * 6.5) * 0.028 : 1 + Math.sin(sec * 4.5) * 0.015;
+        subEl.style.transform = `skewX(-8deg) translateY(${subHov ? -5 : 0}px) scale(${pulse.toFixed(4)})`;
+      }
+
+      // Impact flashes on each of the 5 KO cuts + clutch slash + bracket advance + QF2 slam
+      let koCutFlash = 0;
+      if (bSec >= 1.55 && bSec < 8.45) {
+        const mod = bSec % 1.71;
+        if (mod < 0.14) koCutFlash = (1 - mod / 0.14) * 0.30;
+      }
+      const f1 = bSec >= 6.55 && bSec < 6.85 ? (1 - (bSec - 6.55) / 0.3) * 0.38 : 0;
+      const f2 = bSec >= 42.32 && bSec < 42.68 ? (1 - (bSec - 42.32) / 0.36) * 0.36 : 0;
+      const f3 = bSec >= 52.42 && bSec < 52.76 ? (1 - (bSec - 52.42) / 0.34) * 0.44 : 0;
+      transFlash.style.opacity = Math.max(koCutFlash, f1, f2, f3).toFixed(3);
+    }
+
+    window.__renderFrameSec = renderAtSec;
+    window.__renderFrame = (frameIdx, totalFrames) => {
+      renderAtSec((frameIdx / Math.max(1, totalFrames)) * DURATION_SEC);
+    };
+    window.__animReady = false;
+
+    (async () => {
+      const uniqueUrls = [...new Set(animCanvases.map((c) => c.dataset.gif).filter(Boolean))];
+      await Promise.all(uniqueUrls.map((u) => decodeSpriteUrl(u)));
+      window.__animReady = true;
+      renderAtSec(lastRenderedSec);
+
+      if (params.get('render') !== '1') {
+        const t0 = performance.now();
+        const tick = (now) => {
+          renderAtSec(((now - t0) / 1000) % DURATION_SEC);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

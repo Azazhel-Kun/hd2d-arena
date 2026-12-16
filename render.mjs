@@ -35,7 +35,10 @@ const IS_SLICE = START_SEC > 0.001 || END_SEC < FULL_DURATION - 0.001;
 
 const OUT_FILE = path.resolve(args.out || `output/${compiledBattle.id}.mp4`);
 const NO_BGM = args['no-bgm'] === 'true';
-const BGM_VOLUME = Number(args['bgm-vol'] || 0.34);
+const BGM_VOLUME = Number(args['bgm-vol'] ?? rawBattle.bgmVolume ?? 0.34);
+const USE_LOSSLESS_PIPE = args['lossless-pipe'] === 'true';
+const PIPE_VCODEC = USE_LOSSLESS_PIPE ? 'png' : 'mjpeg';
+const SHOT_OPTS = USE_LOSSLESS_PIPE ? { type: 'png' } : { type: 'jpeg', quality: 96 };
 
 const SFX_DIRS = [
   path.resolve(ROOT_DIR, 'assets/audio/sfx'),
@@ -83,6 +86,16 @@ const SFX_FILE_MAP = {
   cry_tentacruel: ['cry_tentacruel.ogg', 'cry_tentacruel.wav'],
   cry_ludicolo:   ['cry_ludicolo.ogg', 'cry_ludicolo.wav'],
   cry_whiscash:   ['cry_whiscash.ogg', 'cry_whiscash.wav'],
+  cry_skarmory:   ['cry_skarmory.ogg', 'cry_skarmory.wav'],
+  cry_claydol:    ['cry_claydol.ogg', 'cry_claydol.wav'],
+  cry_aggron:     ['cry_aggron.ogg', 'cry_aggron.wav'],
+  cry_cradily:    ['cry_cradily.ogg', 'cry_cradily.wav'],
+  cry_armaldo:    ['cry_armaldo.ogg', 'cry_armaldo.wav'],
+  cry_hawlucha:   ['cry_hawlucha.ogg', 'cry_hawlucha.wav'],
+  cry_tyrantrum:  ['cry_tyrantrum.ogg', 'cry_tyrantrum.wav'],
+  cry_aurorus:    ['cry_aurorus.ogg', 'cry_aurorus.wav'],
+  cry_gourgeist:  ['cry_gourgeist.ogg', 'cry_gourgeist.wav'],
+  cry_goodra:     ['cry_goodra.ogg', 'cry_goodra.wav'],
   ui_cursor:      ['GUI sel cursor.wav', 'se_gui_vsrecorder_cursor.wav'],
   ui_confirm:     ['GUI sel decision.wav', 'se_gui_choose.wav'],
   cutin:          ['se_gui_battle_swoosh.wav', 'Cut.wav'],
@@ -258,11 +271,87 @@ function generateAccentBedWav(wavPath, durationSec, missingCues, rumbleTimes, we
       addNoise(c.t, 1.25, 0.24, 0, 0.68, 0.02, 0.28);
       [1318.5, 1760, 2093, 2637].forEach((f, idx) => addTone(c.t + 0.25 + idx * 0.022, 0.42, f, f * 0.96, 0.12, 'triangle', 0.4, 0.003, 0.32));
     } else if (c.slot === 'thunder') {
-      addNoise(c.t, 0.95, 0.36, c.pan || 0, 0.48, 0.004, 0.55);
-      addTone(c.t, 0.55, 140, 32, 0.36, 'saw', c.pan || 0, 0.005, 0.4);
+      addNoise(c.t, 0.95, 0.34, c.pan || 0, 0.48, 0.004, 0.55);
+      addTone(c.t, 0.55, 140, 32, 0.34, 'saw', c.pan || 0, 0.005, 0.4);
       for (let k = 0; k < 6; k++) {
-        addTone(c.t + k * 0.06, 0.09, 1800 + k * 210, 620, 0.12, 'square', (k % 2 ? 0.35 : -0.35), 0.002, 0.05);
+        addTone(c.t + k * 0.06, 0.09, 1800 + k * 210, 620, 0.11, 'square', (k % 2 ? 0.35 : -0.35), 0.002, 0.05);
       }
+    } else if (c.slot === 'thunder_fang') {
+      const p0 = c.pan || 0;
+      // Fast melee dash whoosh -> crunch bite -> crisp electric lightning discharge
+      addNoise(c.t, 0.22, 0.22, p0 * 0.4, 0.38, 0.01, 0.1);
+      addTone(c.t + 0.16, 0.16, 175, 46, 0.36, 'triangle', p0, 0.003, 0.11);
+      addNoise(c.t + 0.16, 0.28, 0.3, p0, 0.62, 0.002, 0.2);
+      for (let k = 0; k < 7; k++) {
+        addTone(c.t + 0.17 + k * 0.045, 0.07, 2100 + (k % 3) * 480, 740, 0.12, 'square', p0 + (k % 2 ? 0.22 : -0.22), 0.002, 0.04);
+      }
+    } else if (c.slot === 'thunder_wave') {
+      const p0 = c.pan || 0;
+      // Dragonite shout-wave electric pulses sweeping across stereo -> static paralysis crackle
+      for (let w = 0; w < 4; w++) {
+        const wt = c.t + w * 0.13;
+        const wPan = p0 * (1 - w * 0.45);
+        addTone(wt, 0.24, 520 + w * 90, 980 + w * 110, 0.16, 'triangle', wPan, 0.015, 0.14);
+        addTone(wt, 0.24, 260 + w * 45, 490 + w * 55, 0.14, 'sine', wPan, 0.015, 0.14);
+      }
+      const parT = c.t + 0.56;
+      addNoise(parT, 0.65, 0.22, -p0, 0.72, 0.01, 0.42);
+      for (let k = 0; k < 8; k++) {
+        addTone(parT + k * 0.065, 0.065, 1650 + (k % 4) * 320, 920, 0.1, 'square', -p0 + (k % 2 ? 0.18 : -0.18), 0.002, 0.035);
+      }
+    } else if (c.slot === 'dragon_dive') {
+      const p0 = c.pan || 0;
+      const hitOff = typeof c.hitOffset === 'number' ? c.hitOffset : 0.68;
+      // Supersonic sky-jump whoosh -> plunging dive whistle -> deep crater slam
+      addNoise(c.t, 0.28, 0.24, -p0, 0.34, 0.01, 0.14);
+      addTone(c.t, 0.28, 220, 920, 0.14, 'sine', -p0, 0.02, 0.12);
+      const diveSt = c.t + Math.max(0.18, hitOff - 0.28);
+      addTone(diveSt, 0.3, 1280, 210, 0.17, 'saw', p0, 0.01, 0.08);
+      addNoise(diveSt, 0.32, 0.24, p0, 0.52, 0.01, 0.1);
+      const impT = c.t + hitOff;
+      addTone(impT, 0.55, 118, 28, 0.42, 'sine', p0, 0.003, 0.42);
+      addNoise(impT, 0.62, 0.34, p0, 0.14, 0.004, 0.45);
+    } else if (c.slot === 'water_crash') {
+      const p0 = c.pan || 0;
+      // Rushing ocean torrent surge + heavy splash impact
+      addNoise(c.t, 0.55, 0.24, p0 * 0.5, 0.26, 0.05, 0.22);
+      addNoise(c.t + 0.24, 0.72, 0.34, p0, 0.46, 0.015, 0.52);
+      addTone(c.t + 0.25, 0.45, 125, 42, 0.26, 'sine', p0, 0.008, 0.35);
+    } else if (c.slot === 'sludge_bomb') {
+      const p0 = c.pan || 0;
+      // Bubbly toxic launch + viscous wet splat burst
+      for (let b = 0; b < 3; b++) {
+        addTone(c.t + b * 0.09, 0.12, 340 + b * 85, 165, 0.15, 'sine', p0 * (1 - b * 0.3), 0.008, 0.06);
+      }
+      addNoise(c.t + 0.36, 0.52, 0.32, -p0, 0.38, 0.006, 0.38);
+      addTone(c.t + 0.36, 0.32, 160, 48, 0.28, 'triangle', -p0, 0.005, 0.24);
+    } else if (c.slot === 'hyper_beam') {
+      // Escalating harmonic charge -> thunderous oscillating energy beam roar
+      for (let k = 0; k < 5; k++) {
+        addTone(c.t - 0.32 + k * 0.06, 0.18, 420 + k * 190, 680 + k * 240, 0.12, 'sine', 0, 0.008, 0.1);
+      }
+      addTone(c.t, 1.25, 108, 72, 0.32, 'saw', 0, 0.02, 0.32);
+      addTone(c.t, 1.25, 440, 310, 0.16, 'triangle', 0, 0.02, 0.32);
+      addNoise(c.t, 1.25, 0.3, 0, 0.42, 0.02, 0.34);
+    } else if (c.slot === 'air_slash') {
+      const p0 = c.pan || 0;
+      // Sharp sweeping wind-blade slice
+      addNoise(c.t, 0.36, 0.28, p0, 0.68, 0.005, 0.24);
+      addTone(c.t + 0.04, 0.24, 1950, 520, 0.16, 'sine', p0, 0.004, 0.16);
+      addTone(c.t + 0.12, 0.22, 2400, 680, 0.13, 'triangle', p0 * 0.6, 0.004, 0.14);
+    } else if (c.slot === 'mega_evolve') {
+      const p0 = c.pan || 0;
+      // Crystalline ascending Mega Stone chime -> rainbow power swell -> resonant evolution burst!
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((f, idx) => {
+        addTone(c.t + idx * 0.14, 0.42, f, f * 1.02, 0.14, 'triangle', p0 * 0.5, 0.01, 0.25);
+        addTone(c.t + idx * 0.14, 0.42, f * 0.5, f * 0.51, 0.1, 'sine', p0 * 0.5, 0.01, 0.25);
+      });
+      const bT = c.t + 1.02;
+      addTone(bT, 0.85, 130.8, 65.4, 0.34, 'sine', p0, 0.008, 0.65);
+      addTone(bT, 0.9, 523.25, 523.25, 0.15, 'triangle', -0.25, 0.01, 0.7);
+      addTone(bT, 0.9, 783.99, 783.99, 0.14, 'triangle', 0.25, 0.01, 0.7);
+      addNoise(bT, 0.72, 0.28, p0, 0.45, 0.01, 0.52);
     } else if (c.slot === 'low_hp') {
       for (let k = 0; k < 2; k++) {
         addTone(c.t + k * 0.4, 0.1, 1046.5, 1046.5, 0.11, 'square', c.pan, 0.003, 0.015);
@@ -354,26 +443,32 @@ async function main() {
 
   const sliceTag = IS_SLICE ? `_${Math.round(START_SEC)}_${Math.round(END_SEC)}` : '';
   const tempWav = path.resolve(path.dirname(OUT_FILE), `_${compiledBattle.id}${sliceTag}_bed.wav`);
+  const tempFilterScript = path.resolve(path.dirname(OUT_FILE), `_${compiledBattle.id}${sliceTag}_filter.txt`);
   generateAccentBedWav(tempWav, CLIP_DURATION, missingCues, RUMBLE_TIMES, WEATHER_WINDOWS);
 
   const { server, url } = await startStaticServer(ROOT_DIR);
-  const targetUrl = `${url}?battle=${encodeURIComponent(BATTLE_REL)}`;
-  console.log(`Rendering ${TOTAL_FRAMES} frames (${width}x${height} @ ${FPS}fps) from ${targetUrl} -> ${OUT_FILE}`);
+  const targetUrl = `${url}?battle=${encodeURIComponent(BATTLE_REL)}&render=1`;
+  console.log(`Rendering ${TOTAL_FRAMES} frames (${width}x${height} @ ${FPS}fps, pipe=${PIPE_VCODEC}) from ${targetUrl} -> ${OUT_FILE}`);
 
-  const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', 'png', '-framerate', String(FPS), '-i', '-', '-i', tempWav];
-  const filterParts = [];
-  const mixInputs = ['[1:a]'];
+  const ffmpegArgs = ['-y', '-f', 'image2pipe', '-vcodec', PIPE_VCODEC, '-framerate', String(FPS), '-i', '-', '-i', tempWav];
+  const filterParts = ['[1:a]volume=0.56[bed]'];
+  const mixInputs = ['[bed]'];
   let nextIdx = 2;
 
   if (externalBgm) {
     ffmpegArgs.push('-stream_loop', '-1', '-i', externalBgm);
     const bgmIdx = nextIdx++;
     const duckExpr = buildDuckExpr(BGM_VOLUME, CUTIN_DUCK_WINDOWS);
-    const fadeIn = START_SEC <= 0.01 ? ',afade=t=in:st=0:d=0.25' : '';
-    const fadeOut =
-      END_SEC >= FULL_DURATION - 0.1
-        ? `,afade=t=out:st=${Math.max(0, CLIP_DURATION - 1.5).toFixed(2)}:d=1.5`
-        : '';
+    const fadeIn = START_SEC <= 0.01 ? ',afade=t=in:st=0:d=1.0' : '';
+    const winStartSec = compiledBattle.winnerBanner?.startSec;
+    const winInClip = typeof winStartSec === 'number' && winStartSec >= START_SEC && winStartSec <= END_SEC;
+    let fadeOut = '';
+    if (winInClip) {
+      const winFadeSt = Math.max(0, winStartSec - START_SEC - 0.75);
+      fadeOut = `,afade=t=out:st=${winFadeSt.toFixed(2)}:d=0.90`;
+    } else if (END_SEC >= FULL_DURATION - 0.1) {
+      fadeOut = `,afade=t=out:st=${Math.max(0, CLIP_DURATION - 1.5).toFixed(2)}:d=1.5`;
+    }
 
     filterParts.push(
       `[${bgmIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=start=${START_SEC}:end=${END_SEC},asetpts=PTS-STARTPTS,volume='${duckExpr}':eval=frame${fadeIn}${fadeOut}[bgm]`
@@ -381,9 +476,36 @@ async function main() {
     mixInputs.push('[bgm]');
   }
 
+  // Deduplicate unique SFX files and split streams inside -filter_complex_script to prevent Windows ENAMETOOLONG
+  const uniqueFileEntries = new Map();
   realCues.forEach((cue, i) => {
-    ffmpegArgs.push('-i', cue.file);
-    const idx = nextIdx++;
+    let entry = uniqueFileEntries.get(cue.file);
+    if (!entry) {
+      ffmpegArgs.push('-i', cue.file);
+      entry = { idx: nextIdx++, cueIndices: [] };
+      uniqueFileEntries.set(cue.file, entry);
+    }
+    entry.cueIndices.push(i);
+  });
+
+  const cueInputLabel = new Map();
+  let splitGroup = 0;
+  for (const entry of uniqueFileEntries.values()) {
+    if (entry.cueIndices.length === 1) {
+      cueInputLabel.set(entry.cueIndices[0], `[${entry.idx}:a]`);
+    } else {
+      const gid = splitGroup++;
+      const outLabels = entry.cueIndices.map((ci, k) => {
+        const lbl = `[sg${gid}_${k}]`;
+        cueInputLabel.set(ci, lbl);
+        return lbl;
+      });
+      filterParts.push(`[${entry.idx}:a]asplit=${entry.cueIndices.length}${outLabels.join('')}`);
+    }
+  }
+
+  realCues.forEach((cue, i) => {
+    const srcLabel = cueInputLabel.get(i);
     const delayMs = Math.max(0, Math.round(cue.t * 1000));
     const p = (Math.max(-1, Math.min(1, cue.pan || 0)) + 1) * 0.5;
     const lGain = Math.cos(p * Math.PI * 0.5).toFixed(3);
@@ -392,8 +514,17 @@ async function main() {
     const fadeOutSt = Math.max(0, trimDur - 0.1).toFixed(2);
     const pitchFilter = cue.pitchDown ? ',asetrate=48000*0.78,aresample=48000' : '';
 
+    const sfxScale =
+      cue.slot === 'victory_chime'
+        ? 0.72
+        : cue.slot.startsWith('cry_')
+          ? 0.30
+          : cue.slot === 'ui_cursor' || cue.slot === 'ui_confirm'
+            ? 0.24
+            : 0.36;
+    const sfxVol = (cue.vol * sfxScale).toFixed(3);
     filterParts.push(
-      `[${idx}:a]aresample=48000${pitchFilter},aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${trimDur},asetpts=PTS-STARTPTS,afade=t=out:st=${fadeOutSt}:d=0.1,volume=${cue.vol},pan=stereo|c0=${lGain}*c0|c1=${rGain}*c1,adelay=${delayMs}|${delayMs}[sfx${i}]`
+      `${srcLabel}aresample=48000${pitchFilter},aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${trimDur},asetpts=PTS-STARTPTS,afade=t=out:st=${fadeOutSt}:d=0.1,volume=${sfxVol},pan=stereo|c0=${lGain}*c0|c1=${rGain}*c1,adelay=${delayMs}|${delayMs}[sfx${i}]`
     );
     mixInputs.push(`[sfx${i}]`);
   });
@@ -401,8 +532,9 @@ async function main() {
   if (mixInputs.length === 1) {
     ffmpegArgs.push('-map', '0:v:0', '-map', '1:a:0');
   } else {
-    filterParts.push(`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`);
-    ffmpegArgs.push('-filter_complex', filterParts.join(';'), '-map', '0:v:0', '-map', '[aout]');
+    filterParts.push(`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.88:attack=3:release=45:level=false[aout]`);
+    fs.writeFileSync(tempFilterScript, filterParts.join(';\n'), 'utf8');
+    ffmpegArgs.push('-/filter_complex', tempFilterScript, '-map', '0:v:0', '-map', '[aout]');
   }
 
   ffmpegArgs.push(
@@ -422,7 +554,15 @@ async function main() {
   const browser = await chromium.launch({
     channel: 'chromium',
     headless: true,
-    args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'],
+    args: [
+      '--use-gl=angle',
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+      '--disable-dev-shm-usage',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-ipc-flooding-protection',
+    ],
   });
 
   try {
@@ -430,8 +570,9 @@ async function main() {
     page.on('pageerror', (err) => { throw new Error(`Browser pageerror: ${err.message}`); });
     page.on('console', (msg) => { if (msg.type() === 'error') console.error(`[browser] ${msg.text()}`); });
 
-    await page.goto(targetUrl, { waitUntil: 'networkidle' });
+    await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.__renderFrame === 'function', { timeout: 45000 });
+    await page.evaluate(() => Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 800))]));
 
     const startTime = Date.now();
     for (let i = 0; i < TOTAL_FRAMES; i++) {
@@ -445,7 +586,7 @@ async function main() {
           }),
         [targetSec, i, TOTAL_FRAMES]
       );
-      await writeFrame(ffmpeg.stdin, await page.screenshot({ type: 'png' }));
+      await writeFrame(ffmpeg.stdin, await page.screenshot(SHOT_OPTS));
       if ((i + 1) % 30 === 0 || i === TOTAL_FRAMES - 1) {
         process.stdout.write(
           `\rProgress: ${i + 1}/${TOTAL_FRAMES} (${(((i + 1) / TOTAL_FRAMES) * 100).toFixed(0)}%) - ${((Date.now() - startTime) / 1000).toFixed(1)}s`
@@ -461,6 +602,7 @@ async function main() {
     await browser.close();
     server.close();
     if (fs.existsSync(tempWav)) fs.unlinkSync(tempWav);
+    if (fs.existsSync(tempFilterScript)) fs.unlinkSync(tempFilterScript);
   }
 }
 

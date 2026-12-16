@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp01, lerp, easeOutCubic, easeOutBack, mulberry32, hexToInt } from './math.js';
+import { clamp01, lerp, easeInCubic, easeOutCubic, easeOutBack, mulberry32, hexToInt } from './math.js';
 import { makePixelTexture } from './environment.js';
 
 /**
@@ -361,6 +361,44 @@ function createSharedVfxTextures() {
     ctx.fillRect(9, 9, 6, 5);
   });
 
+  const shieldHexTex = makePixelTexture(64, 64, (ctx) => {
+    const cx = 32;
+    const cy = 32;
+    const drawHex = (r, fill, stroke, lw) => {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    };
+    drawHex(28, 'rgba(56, 189, 248, 0.28)', '#e0f2fe', 3.5);
+    drawHex(22, 'rgba(125, 211, 252, 0.2)', '#38bdf8', 2);
+    drawHex(14, 'rgba(253, 224, 71, 0.22)', '#fde047', 2);
+    drawHex(6, 'rgba(255, 255, 255, 0.7)', '#ffffff', 1.5);
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 - Math.PI / 6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6);
+      ctx.lineTo(cx + Math.cos(a) * 28, cy + Math.sin(a) * 28);
+      ctx.stroke();
+    }
+  });
+
   return {
     glowWhiteTex,
     beamVertTex,
@@ -378,6 +416,7 @@ function createSharedVfxTextures() {
     plusTex,
     sitrusBerryTex,
     focusSashTex,
+    shieldHexTex,
   };
 }
 
@@ -741,7 +780,10 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       label.includes('frost') ||
       (ev.crystals !== false && !label.includes('hyper') && !label.includes('solar') && blueCh > redCh + 40);
 
-    const origin = new THREE.Vector3(fromPos.x + (toPos.x > fromPos.x ? 0.7 : -0.7), 1.65, fromPos.z);
+    const oxOff = typeof ev.originXOff === 'number' ? ev.originXOff : 0.7;
+    const oy = typeof ev.originY === 'number' ? ev.originY : 1.65;
+    const ozOff = typeof ev.originZOff === 'number' ? ev.originZOff : 0;
+    const origin = new THREE.Vector3(fromPos.x + (toPos.x > fromPos.x ? oxOff : -oxOff), oy, fromPos.z + ozOff);
     const target = new THREE.Vector3(toPos.x, 1.5, toPos.z);
     const vec = new THREE.Vector3().subVectors(target, origin);
     const len = Math.max(0.1, vec.length());
@@ -1143,6 +1185,45 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     craterRing.visible = false;
     group.add(craterRing);
 
+    // Jagged 3D lightning bolts + crackling rings for Electric melee hits (Thunder Fang!)
+    const elecBolts = Array.from({ length: 4 }, (_, bi) => {
+      const bGroup = new THREE.Group();
+      const segs = [];
+      const bRand = mulberry32(9301 + bi * 313);
+      for (let s = 0; s < 5; s++) {
+        const outerMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        const outer = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.16), outerMat);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.76, 0.07), coreMat);
+        const jagX = (s % 2 === 0 ? 1 : -1) * (0.14 + bRand() * 0.22);
+        const jagZ = (bRand() - 0.5) * 0.24;
+        outer.position.set(jagX, 3.1 - s * 0.62, jagZ);
+        outer.rotation.z = (s % 2 === 0 ? -1 : 1) * (0.34 + bRand() * 0.24);
+        core.position.copy(outer.position);
+        core.rotation.copy(outer.rotation);
+        bGroup.add(outer);
+        bGroup.add(core);
+        segs.push({ outerMat, coreMat });
+      }
+      bGroup.visible = false;
+      group.add(bGroup);
+      return { group: bGroup, segs, angle: (bi / 4) * Math.PI * 2 + 0.35, rad: bi === 0 ? 0.12 : 0.68 };
+    });
+    const elecRings = [0, 1].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xfef08a : 0xfacc15, transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.86, 10), mat);
+      mesh.visible = false;
+      group.add(mesh);
+      return { mesh, mat, idx: i };
+    });
+
     const rand = mulberry32(8123);
     const sparkVel = [];
     const sparkPos = new Float32Array(30 * 3);
@@ -1167,6 +1248,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       cometGroup, cometCore, cometCoreMat, cometTail, cometTailMat,
       starburstPivot, starburstMesh, starburstMat,
       ring, ringMat, craterRing, craterRingMat,
+      elecBolts, elecRings,
       sparks, sparkGeom, sparkMat, sparkVel, light,
     };
   })();
@@ -1176,6 +1258,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const { label, type } = getMoveMeta(ev);
     const mainColor = hexToInt(ev.color, 0xa855f7);
     const accentColor = hexToInt(ev.accentColor, 0xf472b6);
+    const isElectric = label.includes('thunder') || type === 'electric';
     const isMeteor =
       label.includes('meteor') ||
       label.includes('mash') ||
@@ -1200,33 +1283,44 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
     const p = slashPool;
     p.group.visible = true;
+    const isAirSlash = label.includes('air slash');
     const u = clamp01((sec - activeHit.s) / Math.max(0.05, activeHit.e - activeHit.s));
     const flipAngle = activeIdx % 2 === 0 ? 1 : -1;
 
     p.flashPivot.position.set(toPos.x, 1.65, toPos.z + 0.25);
-    p.flashMat.color.setHex(isMeteor ? 0xf8fafc : accentColor);
+    p.flashMat.color.setHex(isMeteor ? 0xf8fafc : isAirSlash ? 0xe0f2fe : accentColor);
     const flashEnv = Math.sin(clamp01((sec - activeHit.s) / (isMeteor ? 0.48 : 0.35)) * Math.PI);
-    p.flashMesh.scale.setScalar(lerp(0.5, isMeteor ? 2.1 : 1.65, easeOutCubic(u)));
-    p.flashMat.opacity = flashEnv * 0.94;
+    p.flashMesh.scale.setScalar(lerp(0.5, isMeteor ? 2.1 : isAirSlash ? 1.95 : 1.65, easeOutCubic(u)));
+    p.flashMat.opacity = flashEnv * 0.96;
 
-    const bladeConfigs = [
-      { delay: 0.0, rot: 0.65 * flipAngle, yOff: 1.9, col: mainColor },
-      { delay: 0.11, rot: -0.75 * flipAngle, yOff: 1.45, col: accentColor },
-      { delay: 0.18, rot: 0.25 * flipAngle, yOff: 1.7, col: 0xffffff },
-    ];
+    const bladeConfigs = isAirSlash
+      ? [
+          { delay: 0.0, rot: 0.72 * flipAngle, yOff: 2.05, col: 0x38bdf8 },
+          { delay: 0.09, rot: -0.68 * flipAngle, yOff: 1.5, col: 0xffffff },
+          { delay: 0.16, rot: 0.18 * flipAngle, yOff: 1.82, col: 0x7dd3fc },
+        ]
+      : [
+          { delay: 0.0, rot: 0.65 * flipAngle, yOff: 1.9, col: mainColor },
+          { delay: 0.11, rot: -0.75 * flipAngle, yOff: 1.45, col: accentColor },
+          { delay: 0.18, rot: 0.25 * flipAngle, yOff: 1.7, col: 0xffffff },
+        ];
     p.blades.forEach((b, idx) => {
       const cfg = bladeConfigs[idx];
-      const bu = clamp01((u - cfg.delay) / 0.58);
+      const bu = clamp01((u - cfg.delay) / 0.56);
       if (bu <= 0 || bu >= 1) {
         b.pivot.visible = false;
         return;
       }
       b.pivot.visible = true;
-      b.pivot.position.set(toPos.x + lerp(-0.55 * flipAngle, 0.55 * flipAngle, bu), cfg.yOff, toPos.z + 0.32 + idx * 0.05);
-      b.mesh.rotation.z = cfg.rot + lerp(-0.55, 0.55, bu) * flipAngle;
-      b.mesh.scale.set(lerp(0.55, isMeteor ? 1.55 : 1.35, easeOutCubic(bu)), lerp(0.4, 1.15, Math.sin(bu * Math.PI)), 1);
+      b.pivot.position.set(toPos.x + lerp(-0.68 * flipAngle, 0.68 * flipAngle, bu), cfg.yOff, toPos.z + 0.36 + idx * 0.05);
+      b.mesh.rotation.z = cfg.rot + lerp(-0.62, 0.62, bu) * flipAngle;
+      b.mesh.scale.set(
+        lerp(0.6, isMeteor ? 1.55 : isAirSlash ? 1.62 : 1.35, easeOutCubic(bu)),
+        lerp(0.45, isAirSlash ? 1.32 : 1.15, Math.sin(bu * Math.PI)),
+        1
+      );
       b.mat.color.setHex(cfg.col);
-      b.mat.opacity = Math.sin(bu * Math.PI) * 0.96;
+      b.mat.opacity = Math.sin(bu * Math.PI) * 0.98;
     });
 
     const he = sec - activeHit.hitSec;
@@ -1275,6 +1369,35 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       p.cometGroup.visible = false;
       p.starburstPivot.visible = false;
       p.craterRing.visible = false;
+    }
+
+    // Thunder Fang jagged lightning discharge + crackling electric rings on impact
+    if (isElectric && he >= -0.06 && he <= 0.62) {
+      const eu = clamp01((he + 0.06) / 0.68);
+      const flicker = 0.62 + Math.abs(Math.sin(sec * 78)) * 0.38;
+      const eEnv = Math.pow(1 - eu, 1.1) * flicker;
+      p.elecBolts.forEach((eb, bi) => {
+        eb.group.visible = true;
+        const a = eb.angle + Math.floor(sec * 22) * 0.7;
+        eb.group.position.set(toPos.x + Math.cos(a) * eb.rad, 0.08 + (bi % 2) * 0.22, toPos.z + Math.sin(a) * eb.rad + 0.25);
+        eb.group.rotation.y = a + bi * 0.9;
+        eb.group.rotation.z = bi === 0 ? 0 : (bi % 2 === 0 ? 0.28 : -0.28);
+        eb.group.scale.setScalar(lerp(0.85, 1.38, easeOutCubic(Math.min(1, eu * 2.2))));
+        eb.segs.forEach((sg) => {
+          sg.outerMat.opacity = eEnv * 0.95;
+          sg.coreMat.opacity = eEnv;
+        });
+      });
+      p.elecRings.forEach((er, ri) => {
+        er.mesh.visible = true;
+        er.mesh.position.set(toPos.x, 1.25 + ri * 0.72, toPos.z + 0.28);
+        er.mesh.rotation.set(ri === 0 ? Math.PI * 0.44 : -Math.PI * 0.36, sec * (ri === 0 ? 9 : -11), sec * 7);
+        er.mesh.scale.setScalar(lerp(0.55, 2.15 + ri * 0.35, easeOutCubic(eu)));
+        er.mat.opacity = eEnv * 0.92;
+      });
+    } else {
+      p.elecBolts.forEach((eb) => (eb.group.visible = false));
+      p.elecRings.forEach((er) => (er.mesh.visible = false));
     }
 
     p.ring.position.set(toPos.x, 0.08, toPos.z);
@@ -1410,13 +1533,66 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     splash.visible = false;
     group.add(splash);
 
+    const sludgeBallMat = new THREE.MeshStandardMaterial({
+      color: 0x7e22ce, emissive: 0xa855f7, emissiveIntensity: 0.95, roughness: 0.22, metalness: 0.1,
+    });
+    const sludgeBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48, 2), sludgeBallMat);
+    sludgeBall.visible = false;
+    group.add(sludgeBall);
+
+    const sludgeHaloMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xc084fc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const sludgeHaloPivot = new THREE.Group();
+    const sludgeHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), sludgeHaloMat);
+    sludgeHaloPivot.add(sludgeHaloMesh);
+    sludgeHaloPivot.visible = false;
+    group.add(sludgeHaloPivot);
+    billboards.push(sludgeHaloPivot);
+
+    const sludgePuddleMat = new THREE.MeshBasicMaterial({
+      map: tex.frostDecalTex, color: 0x9333ea, transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide,
+    });
+    const sludgePuddle = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), sludgePuddleMat);
+    sludgePuddle.rotation.x = -Math.PI / 2;
+    sludgePuddle.visible = false;
+    group.add(sludgePuddle);
+
+    const randBubble = mulberry32(8321);
+    const bubbleGeom = new THREE.SphereGeometry(0.19, 10, 10);
+    const sludgeBubbles = Array.from({ length: 14 }, (_, i) => {
+      const ang = (i / 14) * Math.PI * 2 + randBubble() * 0.35;
+      const rad = 0.45 + randBubble() * 1.15;
+      const mat = new THREE.MeshStandardMaterial({
+        color: i % 2 === 0 ? 0xa855f7 : 0xd946ef,
+        emissive: i % 2 === 0 ? 0x7e22ce : 0xc026d3,
+        emissiveIntensity: 0.85,
+        roughness: 0.18,
+        transparent: true,
+        opacity: 0,
+      });
+      const mesh = new THREE.Mesh(bubbleGeom, mat);
+      mesh.visible = false;
+      group.add(mesh);
+      return {
+        mesh, mat, ang, rad,
+        delay: randBubble() * 0.38,
+        speed: 1.55 + randBubble() * 1.4,
+        maxScale: 0.65 + randBubble() * 0.9,
+      };
+    });
+
     const light = new THREE.PointLight(0xf59e0b, 0, 16, 1.5);
     scene.add(light);
 
     return {
       group, orbs, boulders, surfWaveGroup, surfMainMat, surfBackMat,
       ring, ringMat, ring2, ring2Mat, impactPivot, impactMesh, impactMat,
-      splash, splashGeom, splashMat, splashVel, light,
+      splash, splashGeom, splashMat, splashVel,
+      sludgeBall, sludgeBallMat, sludgeHaloPivot, sludgeHaloMesh, sludgeHaloMat,
+      sludgePuddle, sludgePuddleMat, sludgeBubbles, light,
     };
   })();
 
@@ -1424,7 +1600,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const fireSec = ev.fireSec ?? ev.startSec;
     const hitSec = ev.hits?.[0]?.hitSec ?? fireSec + 0.38;
     const endSec = ev.endSec ?? hitSec + 0.85;
-    if (sec < fireSec || sec > endSec) return false;
+    if (sec < fireSec || sec > endSec + 0.35) return false;
 
     const mainColor = hexToInt(ev.color, 0xf59e0b);
     const accentColor = hexToInt(ev.accentColor, 0xfef08a);
@@ -1436,8 +1612,13 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       label.includes('wave') ||
       (type === 'water' && !label.includes('pulse') && !label.includes('gun') && !label.includes('waterfall') && !label.includes('water spout'));
 
+    const isSludge =
+      !isSurf &&
+      (label.includes('sludge') || label.includes('poison') || type === 'poison');
+
     const isRock =
       !isSurf &&
+      !isSludge &&
       (label.includes('ancient') ||
         label.includes('rock') ||
         label.includes('stone') ||
@@ -1450,6 +1631,119 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     p.group.visible = true;
     const travelDur = Math.max(0.18, hitSec - fireSec);
     const he = sec - hitSec;
+
+    // Reset single-ball sludge meshes by default
+    p.sludgeBall.visible = false;
+    p.sludgeHaloPivot.visible = false;
+    p.sludgePuddle.visible = false;
+    p.sludgeBubbles.forEach((b) => (b.mesh.visible = false));
+
+    if (isSludge) {
+      p.orbs.forEach((o) => (o.mesh.visible = false));
+      p.boulders.forEach((b) => (b.mesh.visible = false));
+      p.surfWaveGroup.visible = false;
+
+      // 1 single bulbous toxic sludge projectile arcing from attacker to target
+      const flyU = (sec - fireSec) / travelDur;
+      if (flyU >= 0 && flyU <= 1.02) {
+        const cu = clamp01(flyU);
+        const bx = lerp(fromPos.x, toPos.x, cu);
+        const by = 1.48 + Math.sin(cu * Math.PI) * 1.55;
+        const bz = lerp(fromPos.z, toPos.z, cu);
+        const wobble = 1 + Math.sin(sec * 26) * 0.12;
+        p.sludgeBall.visible = true;
+        p.sludgeBall.position.set(bx, by, bz);
+        p.sludgeBall.rotation.set(sec * 8, sec * 11, sec * 5);
+        p.sludgeBall.scale.set(1.12 * wobble, 0.94 / wobble, 1.12 * wobble);
+
+        p.sludgeHaloPivot.visible = true;
+        p.sludgeHaloPivot.position.set(bx, by, bz);
+        p.sludgeHaloMesh.scale.setScalar(1.0 + Math.sin(cu * Math.PI) * 0.35);
+        p.sludgeHaloMat.opacity = 0.85;
+      }
+
+      // Toxic Impact Burst + Lingering Bubbling Poison After-Effect VFX
+      const afterDur = Math.max(1.05, endSec + 0.3 - hitSec);
+      if (he >= 0 && he <= afterDur) {
+        const au = clamp01(he / afterDur);
+        const fadeOut = 1 - clamp01((au - 0.62) / 0.38);
+
+        // Toxic splatter puddle decal lingering on the arena floor
+        p.sludgePuddle.visible = true;
+        p.sludgePuddle.position.set(toPos.x, 0.068, toPos.z);
+        p.sludgePuddle.rotation.z = he * 0.45;
+        p.sludgePuddle.scale.setScalar(lerp(0.35, 1.15, easeOutCubic(clamp01(he / 0.28))));
+        p.sludgePuddleMat.opacity = 0.72 * fadeOut;
+
+        // Dual expanding purple impact shockwave rings
+        const r1u = clamp01(he / 0.62);
+        p.ring.visible = r1u < 1;
+        if (p.ring.visible) {
+          p.ring.position.set(toPos.x, 0.085, toPos.z);
+          p.ring.scale.setScalar(lerp(0.45, 4.6, easeOutCubic(r1u)));
+          p.ringMat.color.setHex(0xa855f7);
+          p.ringMat.opacity = Math.pow(1 - r1u, 1.35) * 0.92;
+        }
+        const r2u = clamp01((he - 0.14) / 0.7);
+        p.ring2.visible = he >= 0.14 && r2u < 1;
+        if (p.ring2.visible) {
+          p.ring2.position.set(toPos.x, 0.095, toPos.z);
+          p.ring2.scale.setScalar(lerp(0.4, 3.8, easeOutCubic(r2u)));
+          p.ring2Mat.color.setHex(0xe879f9);
+          p.ring2Mat.opacity = Math.pow(1 - r2u, 1.4) * 0.8;
+        }
+
+        // Initial purple sludge splash flash + droplets
+        const impU = clamp01(he / 0.46);
+        p.impactPivot.visible = impU < 1;
+        if (p.impactPivot.visible) {
+          p.impactPivot.position.set(toPos.x, 1.55, toPos.z + 0.3);
+          p.impactMesh.scale.setScalar(lerp(0.55, 1.65, easeOutCubic(impU)));
+          p.impactMat.color.setHex(0xd946ef);
+          p.impactMat.opacity = Math.pow(1 - impU, 1.3) * 0.9;
+        }
+
+        const spU = clamp01(he / 0.75);
+        p.splash.visible = spU < 1;
+        if (p.splash.visible) {
+          p.splashMat.color.setHex(0xc084fc);
+          p.splashMat.size = 0.38;
+          p.splashMat.opacity = Math.pow(1 - spU, 1.25);
+          const pa = p.splashGeom.attributes.position;
+          for (let i = 0; i < p.splashVel.length; i++) {
+            const [vx, vy, vz] = p.splashVel[i];
+            pa.setXYZ(i, toPos.x + vx * he * 0.82, Math.max(0.1, 1.35 + vy * he - 5.6 * he * he), toPos.z + vz * he * 0.82);
+          }
+          pa.needsUpdate = true;
+        }
+
+        // 14 bubbling toxic poison globs rising & popping as lingering after-effect VFX
+        for (const bb of p.sludgeBubbles) {
+          const be = he - bb.delay;
+          if (be <= 0) continue;
+          const bu = clamp01(be / 0.72);
+          if (bu >= 1) continue;
+          bb.mesh.visible = true;
+          const swirl = bb.ang + bu * 1.4;
+          const bx = toPos.x + Math.cos(swirl) * bb.rad * lerp(0.85, 1.18, bu);
+          const by = 0.25 + bu * bb.speed * 1.55;
+          const bz = toPos.z + Math.sin(swirl) * bb.rad * lerp(0.85, 1.18, bu);
+          bb.mesh.position.set(bx, by, bz);
+          const popScale = bu < 0.82 ? lerp(0.25, bb.maxScale, easeOutBack(clamp01(bu / 0.35))) : lerp(bb.maxScale, bb.maxScale * 1.45, (bu - 0.82) / 0.18);
+          bb.mesh.scale.setScalar(popScale);
+          bb.mat.opacity = (bu < 0.82 ? 0.92 : (1 - (bu - 0.82) / 0.18) * 0.92) * fadeOut;
+        }
+      } else {
+        p.ring.visible = p.ring2.visible = p.impactPivot.visible = p.splash.visible = false;
+      }
+
+      p.light.color.setHex(0xa855f7);
+      p.light.position.set(he >= 0 ? toPos.x : lerp(fromPos.x, toPos.x, clamp01(flyU)), 1.85, toPos.z + 0.4);
+      p.light.intensity = he >= 0 ? 15 * (1 - clamp01(he / afterDur)) : 12;
+      return true;
+    }
+
+    if (sec > endSec) return false;
 
     if (isSurf) {
       p.orbs.forEach((o) => (o.mesh.visible = false));
@@ -1957,7 +2251,7 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const rushSec = ev.rushSec ?? ev.chargeSec ?? ev.startSec;
     if (typeof rushSec !== 'number' || !Number.isFinite(rushSec)) return false;
     const chargeSec = ev.chargeSec ?? ev.startSec ?? rushSec;
-    const hitSec = ev.hits?.[0]?.hitSec ?? rushSec + 0.24;
+    const hitSec = ev.hits?.[0]?.hitSec ?? rushSec + 0.68;
     const endSec = ev.endSec ?? hitSec + 1.05;
     if (sec < chargeSec || sec > endSec + 0.25) return false;
 
@@ -1966,11 +2260,16 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     const p = dragonPool;
     p.group.visible = true;
 
-    const vec = new THREE.Vector3(toPos.x - fromPos.x, 0, toPos.z - fromPos.z);
-    const dir = vec.clone().normalize();
-    const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
-    const arrowQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    const ringQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    const skyH = 11.5;
+    const u = clamp01((sec - rushSec) / Math.max(0.08, hitSec - rushSec));
+    const isAscending = sec >= rushSec && u < 0.44;
+    const isDiving = sec >= rushSec && u >= 0.56 && sec <= hitSec + 0.14;
+    const diveU = clamp01((u - 0.58) / 0.42);
+    const ascU = clamp01(u / 0.44);
+
+    const upQuat = new THREE.Quaternion(); // +Y default
+    const downQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0));
+    const flatRingQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
 
     p.arrowOuterMat.color.setHex(mainColor);
     p.finMat.color.setHex(accentColor);
@@ -1979,129 +2278,143 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     p.sparkMat.color.setHex(accentColor);
     p.light.color.setHex(mainColor);
 
-    const rushU = clamp01((sec - rushSec) / Math.max(0.08, hitSec - rushSec + 0.1));
-    const auraFade = sec < hitSec + 0.08 ? clamp01((sec - chargeSec) / 0.16) : 1 - clamp01((sec - (hitSec + 0.08)) / 0.36);
-    const curX = lerp(fromPos.x, toPos.x, easeOutCubic(rushU));
-    const curZ = lerp(fromPos.z, toPos.z, easeOutCubic(rushU));
+    const curX = isDiving ? toPos.x : fromPos.x + (toPos.x - fromPos.x) * 0.16 * easeInCubic(ascU);
+    const curZ = isDiving ? toPos.z : fromPos.z;
+    const curY = isDiving
+      ? lerp(skyH, 1.1, diveU * diveU)
+      : isAscending
+        ? lerp(1.5, skyH, easeInCubic(ascU))
+        : skyH;
 
-    p.arrowGroup.visible = auraFade > 0.02;
+    const diveFade = sec <= hitSec + 0.06
+      ? (isDiving ? clamp01((u - 0.56) / 0.08) : isAscending ? clamp01(u / 0.12) * (1 - clamp01((u - 0.34) / 0.10)) : 0)
+      : 1 - clamp01((sec - (hitSec + 0.06)) / 0.24);
+
+    // Vertical draconic meteor cone pointing straight UP on takeoff and STRAIGHT DOWN during dive-slam
+    p.arrowGroup.visible = diveFade > 0.02;
     if (p.arrowGroup.visible) {
-      p.arrowGroup.position.set(curX + dir.x * 0.45, 1.65, curZ + dir.z * 0.45);
-      p.arrowGroup.quaternion.copy(arrowQuat);
-      p.arrowGroup.rotateY(sec * 7.5);
-      const arrowScale = lerp(0.72, 1.24, rushU);
-      p.arrowGroup.scale.set(arrowScale, lerp(0.85, 1.35, rushU), arrowScale);
-      p.arrowOuterMat.opacity = auraFade * 0.68;
-      p.arrowCoreMat.opacity = auraFade * 0.92;
-      p.finMat.opacity = auraFade * 0.78;
+      p.arrowGroup.position.set(curX, curY + (isDiving ? 0.35 : 0.4), curZ);
+      p.arrowGroup.quaternion.copy(isDiving ? downQuat : upQuat);
+      p.arrowGroup.rotateY(sec * 9.5);
+      const arrowScale = isDiving ? lerp(0.95, 1.55, diveU) : lerp(0.7, 1.1, ascU);
+      p.arrowGroup.scale.set(arrowScale, lerp(1.0, 1.65, isDiving ? diveU : ascU), arrowScale);
+      p.arrowOuterMat.opacity = diveFade * 0.68;
+      p.arrowCoreMat.opacity = diveFade * 0.92;
+      p.finMat.opacity = diveFade * 0.78;
     }
 
-    p.leadGlowPivot.visible = auraFade > 0.02;
+    p.leadGlowPivot.visible = diveFade > 0.02;
     if (p.leadGlowPivot.visible) {
-      p.leadGlowPivot.position.set(curX, 1.65, curZ);
-      p.leadGlowMesh.scale.setScalar((0.85 + Math.sin(sec * 38) * 0.14) * lerp(0.7, 1.25, rushU));
-      p.leadGlowMat.opacity = auraFade * 0.78;
+      p.leadGlowPivot.position.set(curX, curY, curZ);
+      p.leadGlowMesh.scale.setScalar((0.9 + Math.sin(sec * 38) * 0.14) * (isDiving ? 1.35 : 1.0));
+      p.leadGlowMat.opacity = diveFade * 0.75;
     }
 
+    // Horizontal sonic-boom pressure rings stacked along the vertical takeoff / dive column
     for (const r of p.auraRings) {
-      const ru = clamp01(rushU - r.trailLag * 0.72);
-      const active = auraFade > 0.02 && rushU > r.trailLag * 0.35;
+      const active = (isDiving || isAscending) && diveFade > 0.02;
       r.mesh.visible = active;
       if (active) {
-        const rx = lerp(fromPos.x, toPos.x, easeOutCubic(ru));
-        const rz = lerp(fromPos.z, toPos.z, easeOutCubic(ru));
-        r.mesh.position.set(rx, 1.6, rz);
-        r.mesh.quaternion.copy(ringQuat);
-        r.mesh.rotateZ(sec * (r.idx % 2 === 0 ? 8.5 : -10.5) + r.idx);
-        r.mesh.scale.setScalar(lerp(0.65, 1.28, Math.sin(ru * Math.PI * 0.85 + 0.2)));
+        const yTrail = isDiving
+          ? curY + 0.6 + r.idx * 1.35
+          : Math.max(0.25, curY - 0.5 - r.idx * 1.05);
+        r.mesh.position.set(curX, yTrail, curZ);
+        r.mesh.quaternion.copy(flatRingQuat);
+        r.mesh.rotateZ(sec * (r.idx % 2 === 0 ? 9.5 : -11.5) + r.idx);
+        r.mesh.scale.setScalar(lerp(0.8, 1.65, r.idx / 6));
         r.mat.color.setHex(r.idx % 2 === 0 ? mainColor : accentColor);
-        r.mat.opacity = auraFade * (0.85 - r.idx * 0.08);
+        r.mat.opacity = diveFade * (0.85 - r.idx * 0.1);
       }
     }
 
+    // Orbiting wind/draconic shards spiraling vertically around the dive column
     for (const sh of p.orbitShards) {
-      const su = clamp01(rushU - sh.lag * 0.8);
-      sh.mesh.visible = auraFade > 0.02 && rushU > sh.lag * 0.25;
+      sh.mesh.visible = isDiving && diveFade > 0.02;
       if (sh.mesh.visible) {
-        const bx = lerp(fromPos.x, toPos.x, easeOutCubic(su));
-        const bz = lerp(fromPos.z, toPos.z, easeOutCubic(su));
-        const ang = sh.phase + sec * 13;
+        const ang = sh.phase + sec * 14;
+        const sy = curY + sh.lag * 6.5;
         sh.mesh.position.set(
-          bx + perp.x * Math.cos(ang) * sh.rad,
-          1.6 + Math.sin(ang) * sh.rad,
-          bz + perp.z * Math.cos(ang) * sh.rad
+          toPos.x + Math.cos(ang) * (sh.rad + 0.35),
+          sy,
+          toPos.z + Math.sin(ang) * (sh.rad + 0.35)
         );
         sh.mesh.rotation.set(sec * 9, sec * 11, sh.phase);
-        sh.mesh.scale.setScalar(0.8 + Math.sin(su * Math.PI) * 0.6);
-        sh.mat.opacity = auraFade * 0.9;
+        sh.mesh.scale.setScalar(0.85 + Math.sin(diveU * Math.PI) * 0.55);
+        sh.mat.opacity = diveFade * 0.88;
       }
     }
 
+    // Vertical wind streaks plunging down from the sky during dive-slam
     for (const st of p.streaks) {
-      const su = ((sec - (rushSec + st.delay)) * st.speed) / Math.max(0.18, hitSec - rushSec + 0.35);
-      if (su < 0 || su > 1.15) {
+      if (!isDiving || diveFade <= 0.02) {
+        st.mesh.visible = false;
+        continue;
+      }
+      const su = (diveU * 1.45 - st.delay * 0.85) * st.speed;
+      if (su < 0 || su > 1.1) {
         st.mesh.visible = false;
         continue;
       }
       const cu = clamp01(su);
       st.mesh.visible = true;
       st.mesh.position.set(
-        lerp(fromPos.x - dir.x * 0.6, toPos.x + dir.x * 1.4, cu),
-        st.yOff,
-        lerp(fromPos.z, toPos.z, cu) + st.zOff
+        toPos.x + Math.cos(st.delay * 28) * (0.4 + Math.abs(st.zOff) * 0.75),
+        lerp(skyH + 1.5, 0.35, cu),
+        toPos.z + Math.sin(st.delay * 28) * (0.4 + Math.abs(st.zOff) * 0.75)
       );
-      st.mesh.rotation.y = -Math.atan2(dir.z, dir.x);
-      st.mat.opacity = Math.sin(cu * Math.PI) * 0.92;
+      st.mesh.rotation.set(0, 0, Math.PI / 2);
+      st.mat.opacity = Math.sin(cu * Math.PI) * 0.9;
     }
 
+    // Ground shockwave rings: launch burst at fromPos + huge crater slam burst at toPos
     for (const sr of p.shockRings) {
       const baseT = sr.isImpact ? hitSec + sr.delay : rushSec + sr.delay;
-      const u = (sec - baseT) / 0.68;
-      sr.mesh.visible = u >= 0 && u < 1;
+      const su = (sec - baseT) / 0.72;
+      sr.mesh.visible = su >= 0 && su < 1;
       if (sr.mesh.visible) {
         const pos = sr.isImpact ? toPos : fromPos;
         sr.mesh.position.set(pos.x, 0.07, pos.z);
-        sr.mesh.scale.setScalar(lerp(0.4, sr.isImpact ? 5.8 : 3.6, easeOutCubic(u)));
-        sr.mat.opacity = Math.pow(1 - u, 1.45) * 0.9;
+        sr.mesh.scale.setScalar(lerp(0.45, sr.isImpact ? 6.6 : 3.8, easeOutCubic(su)));
+        sr.mat.opacity = Math.pow(1 - su, 1.4) * 0.94;
       }
     }
 
     const he = sec - hitSec;
     if (he >= 0) {
-      const impU = clamp01(he / 0.52);
-      const spU = clamp01(he / 0.95);
+      const impU = clamp01(he / 0.55);
+      const spU = clamp01(he / 0.98);
       p.impactPivot.visible = impU < 1;
-      p.impactPivot.position.set(toPos.x, 1.65, toPos.z + 0.25);
-      p.impactMesh.scale.setScalar(lerp(0.55, 1.75, easeOutCubic(impU)));
-      p.impactMat.opacity = Math.pow(1 - impU, 1.3) * 0.95;
+      p.impactPivot.position.set(toPos.x, 1.45, toPos.z + 0.28);
+      p.impactMesh.scale.setScalar(lerp(0.65, 2.05, easeOutCubic(impU)));
+      p.impactMat.opacity = Math.pow(1 - impU, 1.3) * 0.96;
 
       p.impactArcs.forEach((arc, i) => {
-        const au = clamp01((he - i * 0.06) / 0.36);
+        const au = clamp01((he - i * 0.06) / 0.38);
         arc.pivot.visible = he >= i * 0.06 && au < 1;
         if (arc.pivot.visible) {
-          arc.pivot.position.set(toPos.x, 1.75 - i * 0.25, toPos.z + 0.32);
+          arc.pivot.position.set(toPos.x, 1.55 - i * 0.25, toPos.z + 0.35);
           arc.mesh.rotation.z = arc.rotBase + lerp(-0.5, 0.5, au);
-          arc.mesh.scale.setScalar(lerp(0.65, 1.45, easeOutCubic(au)));
+          arc.mesh.scale.setScalar(lerp(0.75, 1.65, easeOutCubic(au)));
           arc.mat.opacity = Math.sin(au * Math.PI) * 0.96;
         }
       });
 
       p.sparks.visible = spU < 1;
-      p.sparkMat.opacity = Math.pow(1 - spU, 1.3);
+      p.sparkMat.opacity = Math.pow(1 - spU, 1.25);
       const pa = p.sparkGeom.attributes.position;
       for (let i = 0; i < p.sparkVel.length; i++) {
         const [vx, vy, vz] = p.sparkVel[i];
-        pa.setXYZ(i, toPos.x + vx * he * 0.95, Math.max(0.1, 1.4 + vy * he - 4.2 * he * he), toPos.z + vz * he * 0.95);
+        pa.setXYZ(i, toPos.x + vx * he * 1.05, Math.max(0.1, 1.1 + vy * he - 4.2 * he * he), toPos.z + vz * he * 1.05);
       }
       pa.needsUpdate = true;
-      p.light.position.set(toPos.x, 1.9, toPos.z);
-      p.light.intensity = Math.max(0, (1 - impU) * 16);
+      p.light.position.set(toPos.x, 1.8, toPos.z);
+      p.light.intensity = Math.max(0, (1 - impU) * 18);
     } else {
       p.impactPivot.visible = false;
       p.impactArcs.forEach((arc) => (arc.pivot.visible = false));
       p.sparks.visible = false;
-      p.light.position.set(curX, 1.8, curZ);
-      p.light.intensity = auraFade * 12;
+      p.light.position.set(curX, Math.min(8, curY), curZ);
+      p.light.intensity = diveFade * 12;
     }
     return true;
   }
@@ -2770,6 +3083,864 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     return true;
   }
 
+  // =========================================================================
+  // ARCHETYPE 11: RED STAT-DEBUFF VFX (Intimidate / Stat Drop Downward Aura)
+  // =========================================================================
+  const debuffPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    // 3 glowing crimson rings sweeping downward around the debuffed Pokémon
+    const rings = [0, 1, 2].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xff2d3c : i === 1 ? 0xef4444 : 0xfca5a5,
+        transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(1.05 + i * 0.16, 1.38 + i * 0.18, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, delay: i * 0.18 };
+    });
+
+    // Pulsing crimson pressure ring on the ground
+    const groundMat = new THREE.MeshBasicMaterial({
+      color: 0xdc2626, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const groundRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 2.05, 32), groundMat);
+    groundRing.rotation.x = -Math.PI / 2;
+    group.add(groundRing);
+
+    // 18 falling vertical crimson energy streaks surrounding the target
+    const r = mulberry32(424242);
+    const streakGeom = new THREE.PlaneGeometry(0.14, 0.85);
+    const streaks = Array.from({ length: 18 }, (_, i) => {
+      const ang = (i / 18) * Math.PI * 2 + r() * 0.25;
+      const rad = 0.85 + r() * 0.95;
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? 0xfca5a5 : 0xff2d3c,
+        transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(streakGeom, mat);
+      group.add(mesh);
+      return { mesh, mat, ang, rad, phase: r(), speed: 1.55 + r() * 0.65 };
+    });
+
+    // Downward crimson aura column glow
+    const colGeom = new THREE.CylinderGeometry(1.42, 1.68, 3.4, 20, 1, true);
+    colGeom.translate(0, 1.7, 0);
+    const colMat = new THREE.MeshBasicMaterial({
+      color: 0xff2d3c, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const colMesh = new THREE.Mesh(colGeom, colMat);
+    group.add(colMesh);
+
+    const light = new THREE.PointLight(0xff2d3c, 0, 13, 1.5);
+    scene.add(light);
+
+    return { group, rings, groundRing, groundMat, streaks, colMesh, colMat, light };
+  })();
+
+  function renderStatDebuff(sec, startSec, toPos) {
+    const dur = 1.28;
+    const e = sec - startSec;
+    if (e < 0 || e > dur) return false;
+    const u = clamp01(e / dur);
+    const env = Math.sin(u * Math.PI);
+    const p = debuffPool;
+    p.group.visible = true;
+
+    // Crimson aura column pulsing downward
+    p.colMesh.position.set(toPos.x, 0.08, toPos.z);
+    p.colMesh.rotation.y = -e * 2.8;
+    p.colMesh.scale.set(1 + Math.sin(e * 18) * 0.06, 1 - u * 0.12, 1 + Math.sin(e * 18) * 0.06);
+    p.colMat.opacity = env * 0.34;
+
+    // Ground crimson ring expanding & pressing down
+    p.groundRing.position.set(toPos.x, 0.09, toPos.z);
+    p.groundRing.scale.setScalar(lerp(1.45, 0.85, easeOutCubic(u)));
+    p.groundMat.opacity = env * 0.78;
+
+    // 3 crimson rings descending from top to ground
+    for (const rg of p.rings) {
+      const ru = clamp01((e - rg.delay) / 0.78);
+      rg.mesh.visible = e >= rg.delay && ru < 1;
+      if (rg.mesh.visible) {
+        const y = lerp(3.45, 0.18, easeOutCubic(ru));
+        rg.mesh.position.set(toPos.x, y, toPos.z);
+        rg.mesh.scale.setScalar(lerp(1.22, 0.82, ru));
+        rg.mat.opacity = Math.sin(ru * Math.PI) * 0.94;
+      }
+    }
+
+    // 18 falling crimson streaks around the Pokémon
+    for (const st of p.streaks) {
+      const su = (e * st.speed + st.phase) % 1;
+      st.mesh.visible = env > 0.04;
+      if (st.mesh.visible) {
+        const y = lerp(3.6, 0.25, su);
+        st.mesh.position.set(
+          toPos.x + Math.cos(st.ang) * st.rad,
+          y,
+          toPos.z + Math.sin(st.ang) * st.rad
+        );
+        st.mesh.rotation.y = -st.ang + Math.PI / 2;
+        st.mat.opacity = Math.sin(su * Math.PI) * env * 0.92;
+      }
+    }
+
+    p.light.position.set(toPos.x, 2.0, toPos.z + 0.6);
+    p.light.intensity = env * 16;
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 12: "outrage_barrage" (Long-Range Multi Red Bomb/Hit Bursts)
+  // =========================================================================
+  const outragePool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    // Attacker crimson rage aura rings (long-range dragon fury)
+    const auraRings = [0, 0.33, 0.66].map((phase) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xff2d3c, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.5, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, phase };
+    });
+
+    // 8 staggered small crimson-red bomb/hit explosions popping across the target
+    const r = mulberry32(99117);
+    const outerGeom = new THREE.IcosahedronGeometry(0.68, 2);
+    const coreGeom = new THREE.IcosahedronGeometry(0.36, 1);
+    const ringGeom = new THREE.RingGeometry(0.35, 0.72, 20);
+    const bombs = Array.from({ length: 8 }, (_, i) => {
+      const ox = (r() - 0.5) * 2.15;
+      const oy = 0.75 + r() * 2.15;
+      const oz = (r() - 0.5) * 1.1 + 0.35;
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xff2d3c : 0xdc2626, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      });
+      const outer = new THREE.Mesh(outerGeom, outerMat);
+      group.add(outer);
+
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? 0xffffff : 0xfde047, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      });
+      const core = new THREE.Mesh(coreGeom, coreMat);
+      group.add(core);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xf97316, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(ringGeom, ringMat);
+      group.add(ring);
+
+      const flashMat = new THREE.MeshBasicMaterial({
+        map: tex.glowWhiteTex, color: 0xff4d4d, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const flashPivot = new THREE.Group();
+      const flashMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), flashMat);
+      flashPivot.add(flashMesh);
+      group.add(flashPivot);
+      billboards.push(flashPivot);
+
+      return {
+        ox, oy, oz,
+        delay: i * 0.088,
+        scale: 0.78 + r() * 0.52,
+        outer, outerMat, core, coreMat, ring, ringMat, flashPivot, flashMesh, flashMat,
+      };
+    });
+
+    // Ground shockwave under target
+    const groundMat = new THREE.MeshBasicMaterial({
+      color: 0xff2d3c, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const groundRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 1.05, 32), groundMat);
+    groundRing.rotation.x = -Math.PI / 2;
+    group.add(groundRing);
+
+    // 36 fiery red/orange blast embers
+    const emberVel = [];
+    const emberPos = new Float32Array(36 * 3);
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2 + (r() - 0.5) * 0.35;
+      const sp = 2.0 + r() * 4.2;
+      emberVel.push([Math.cos(a) * sp, 1.4 + r() * 3.8, Math.sin(a) * sp]);
+    }
+    const emberGeom = new THREE.BufferGeometry();
+    emberGeom.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+    const emberMat = new THREE.PointsMaterial({
+      color: 0xfca5a5, size: 0.34, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const embers = new THREE.Points(emberGeom, emberMat);
+    group.add(embers);
+
+    const light = new THREE.PointLight(0xff2d3c, 0, 20, 1.4);
+    scene.add(light);
+
+    return { group, auraRings, bombs, groundRing, groundMat, embers, emberGeom, emberMat, emberVel, light };
+  })();
+
+  function renderOutrageBarrage(sec, ev, fromPos, toPos) {
+    const startSec = ev.startSec ?? 0;
+    const hitSec = ev.hits?.[0]?.hitSec ?? startSec + 0.25;
+    const endSec = ev.endSec ?? hitSec + 1.08;
+    if (sec < startSec || sec > endSec + 0.2) return false;
+
+    const p = outragePool;
+    p.group.visible = true;
+    const totalU = clamp01((sec - startSec) / Math.max(0.2, endSec - startSec));
+    const env = Math.sin(totalU * Math.PI);
+
+    // Attacker crimson fury aura (ranged casting pose)
+    for (const ar of p.auraRings) {
+      const au = (totalU * 2.6 + ar.phase) % 1;
+      ar.mesh.visible = env > 0.04;
+      ar.mesh.position.set(fromPos.x, 0.15 + au * 3.1, fromPos.z);
+      ar.mesh.scale.setScalar(lerp(0.85, 1.45, au));
+      ar.mat.opacity = Math.sin(au * Math.PI) * 0.85 * env;
+    }
+
+    // 8 staggered red mini-bomb explosions popping across the target
+    const barrageStart = Math.max(startSec + 0.08, hitSec - 0.14);
+    let maxBombPulse = 0;
+    for (const b of p.bombs) {
+      const be = sec - (barrageStart + b.delay);
+      const bDur = 0.42;
+      if (be < 0 || be > bDur) {
+        b.outer.visible = b.core.visible = b.ring.visible = b.flashPivot.visible = false;
+        continue;
+      }
+      const bu = clamp01(be / bDur);
+      const pop = easeOutBack(clamp01(bu / 0.34));
+      const fade = 1 - clamp01((bu - 0.3) / 0.7);
+      maxBombPulse = Math.max(maxBombPulse, fade);
+
+      const bx = toPos.x + b.ox;
+      const by = b.oy;
+      const bz = toPos.z + b.oz;
+
+      b.outer.visible = true;
+      b.outer.position.set(bx, by, bz);
+      b.outer.rotation.set(sec * 9, sec * 7, 0);
+      b.outer.scale.setScalar(b.scale * lerp(0.25, 1.35, pop) * lerp(1.0, 1.25, bu));
+      b.outerMat.opacity = fade * 0.88;
+
+      b.core.visible = bu < 0.72;
+      b.core.position.set(bx, by, bz);
+      b.core.scale.setScalar(b.scale * lerp(0.2, 1.15, pop) * (1 - bu * 0.4));
+      b.coreMat.opacity = (1 - clamp01(bu / 0.72)) * 0.98;
+
+      b.ring.visible = true;
+      b.ring.position.set(bx, by, bz + 0.15);
+      b.ring.scale.setScalar(b.scale * lerp(0.35, 2.35, easeOutCubic(bu)));
+      b.ringMat.opacity = Math.pow(1 - bu, 1.35) * 0.9;
+
+      b.flashPivot.visible = true;
+      b.flashPivot.position.set(bx, by, bz + 0.2);
+      b.flashMesh.scale.setScalar(b.scale * lerp(0.4, 1.55, easeOutCubic(bu)));
+      b.flashMat.opacity = Math.pow(1 - bu, 1.45) * 0.92;
+    }
+
+    const he = sec - barrageStart;
+    if (he >= 0 && he < 1.05) {
+      const ru = clamp01(he / 0.92);
+      p.groundRing.visible = ru < 1;
+      p.groundRing.position.set(toPos.x, 0.085, toPos.z);
+      p.groundRing.scale.setScalar(lerp(0.6, 5.2, easeOutCubic(ru)));
+      p.groundMat.opacity = Math.pow(1 - ru, 1.35) * 0.85;
+
+      const eu = clamp01(he / 1.02);
+      p.embers.visible = eu < 1;
+      p.emberMat.opacity = Math.pow(1 - eu, 1.2);
+      const pa = p.emberGeom.attributes.position;
+      for (let i = 0; i < p.emberVel.length; i++) {
+        const [vx, vy, vz] = p.emberVel[i];
+        pa.setXYZ(i, toPos.x + vx * he * 0.85, Math.max(0.12, 1.55 + vy * he - 4.4 * he * he), toPos.z + vz * he * 0.85);
+      }
+      pa.needsUpdate = true;
+    } else {
+      p.groundRing.visible = p.embers.visible = false;
+    }
+
+    p.light.position.set(toPos.x, 2.0, toPos.z + 0.6);
+    p.light.intensity = 10 * env + maxBombPulse * 14;
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 13: BLOCKED STATUS / IMMUNITY ENERGY SHIELD VFX
+  // =========================================================================
+  const shieldPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    // Hexagonal translucent energy barrier facing the incoming effect
+    const hexMat = new THREE.MeshBasicMaterial({
+      map: tex.shieldHexTex, color: 0x7dd3fc, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const hexDisc = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 2.85), hexMat);
+    group.add(hexDisc);
+
+    // Outer golden-cyan hexagonal rim frame
+    const rimMat = new THREE.MeshBasicMaterial({
+      color: 0xfde047, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const hexRim = new THREE.Mesh(new THREE.RingGeometry(1.28, 1.5, 6), rimMat);
+    group.add(hexRim);
+
+    // Protective 3D geodesic energy barrier dome around the defender
+    const domeMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(1.72, 1), domeMat);
+    group.add(dome);
+
+    // 2 expanding deflect impact ripples across the shield face
+    const ripples = [0, 0.18].map((delay, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xffffff : 0x38bdf8, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.68, 6), mat);
+      group.add(mesh);
+      return { mesh, mat, delay };
+    });
+
+    // 24 outward-deflecting cyan/gold shield sparks
+    const r = mulberry32(737373);
+    const sparkVel = [];
+    const sparkPos = new Float32Array(24 * 3);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2 + (r() - 0.5) * 0.28;
+      const sp = 1.6 + r() * 2.8;
+      sparkVel.push([Math.cos(a) * sp * 0.45, Math.sin(a) * sp, (r() - 0.5) * 2.2]);
+    }
+    const sparkGeom = new THREE.BufferGeometry();
+    sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: 0xe0f2fe, size: 0.3, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const sparks = new THREE.Points(sparkGeom, sparkMat);
+    group.add(sparks);
+
+    const light = new THREE.PointLight(0x38bdf8, 0, 14, 1.5);
+    scene.add(light);
+
+    return { group, hexDisc, hexMat, hexRim, rimMat, dome, domeMat, ripples, sparks, sparkGeom, sparkMat, sparkVel, light };
+  })();
+
+  function renderBlockedShield(sec, startSec, dur, targetPos, facingDir) {
+    const e = sec - startSec;
+    if (e < 0 || e > dur) return false;
+    const u = clamp01(e / dur);
+    const pop = easeOutBack(clamp01(e / 0.24));
+    const fadeOut = 1 - clamp01((u - 0.68) / 0.32);
+    const pulse = 1 + Math.sin(e * 26) * 0.05;
+
+    const p = shieldPool;
+    p.group.visible = true;
+
+    // Position the barrier directly in front of the defending Pokémon toward the opponent
+    const sx = targetPos.x + facingDir * 0.95;
+    const sy = 1.65;
+    const sz = targetPos.z + 0.55;
+    const yaw = facingDir > 0 ? 0.52 : -0.52;
+
+    p.hexDisc.position.set(sx, sy, sz);
+    p.hexDisc.rotation.set(0, yaw, Math.sin(e * 4) * 0.08);
+    p.hexDisc.scale.setScalar(lerp(0.35, 1.15, pop) * pulse);
+    p.hexMat.opacity = 0.92 * fadeOut;
+
+    p.hexRim.position.set(sx, sy, sz + 0.04);
+    p.hexRim.rotation.set(0, yaw, e * 0.75);
+    p.hexRim.scale.setScalar(lerp(0.35, 1.18, pop) * pulse);
+    p.rimMat.opacity = 0.88 * fadeOut;
+
+    p.dome.position.set(targetPos.x, 1.55, targetPos.z);
+    p.dome.rotation.set(e * 0.5, e * 1.1, 0);
+    p.dome.scale.setScalar(lerp(0.5, 1.08, pop));
+    p.domeMat.opacity = 0.34 * fadeOut;
+
+    for (const rp of p.ripples) {
+      const ru = clamp01((e - rp.delay) / 0.65);
+      rp.mesh.visible = e >= rp.delay && ru < 1;
+      if (rp.mesh.visible) {
+        rp.mesh.position.set(sx, sy, sz + 0.08);
+        rp.mesh.rotation.set(0, yaw, ru * 0.6);
+        rp.mesh.scale.setScalar(lerp(0.45, 2.5, easeOutCubic(ru)));
+        rp.mat.opacity = Math.pow(1 - ru, 1.35) * 0.92;
+      }
+    }
+
+    const spU = clamp01(e / 0.82);
+    p.sparks.visible = spU < 1;
+    if (p.sparks.visible) {
+      p.sparkMat.opacity = Math.pow(1 - spU, 1.3);
+      const pa = p.sparkGeom.attributes.position;
+      for (let i = 0; i < p.sparkVel.length; i++) {
+        const [vx, vy, vz] = p.sparkVel[i];
+        pa.setXYZ(i, sx + vx * e + facingDir * e * 1.1, sy + vy * e * 0.85, sz + vz * e * 0.7);
+      }
+      pa.needsUpdate = true;
+    }
+
+    p.light.position.set(sx, sy + 0.3, sz + 0.5);
+    p.light.intensity = 14 * fadeOut * pulse;
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 14: 3D CELEBRATION CONFETTI (Winner Announcement Shower)
+  // =========================================================================
+  const confettiPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    const palette = [0xfde047, 0x38bdf8, 0xffffff, 0xff2d3c, 0x4ade80, 0xc084fc, 0xfbbf24];
+    const r = mulberry32(20260777);
+    const geom = new THREE.PlaneGeometry(0.16, 0.28);
+    const pieces = Array.from({ length: 150 }, (_, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: palette[i % palette.length],
+        transparent: true,
+        opacity: 0.95,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      group.add(mesh);
+      const isBurst = i < 55;
+      return {
+        mesh,
+        mat,
+        isBurst,
+        bx: (r() - 0.5) * 9.5,
+        by: 5.2 + r() * 4.5,
+        bz: (r() - 0.5) * 5.6 + 0.6,
+        vx: (r() - 0.5) * (isBurst ? 6.2 : 1.1),
+        vy: isBurst ? 4.4 + r() * 4.2 : -(1.25 + r() * 1.45),
+        vz: (r() - 0.5) * (isBurst ? 3.8 : 0.8),
+        swayAmp: 0.25 + r() * 0.55,
+        swayFreq: 2.2 + r() * 3.4,
+        phase: r() * Math.PI * 2,
+        rxSpd: (r() - 0.5) * 9.0,
+        rySpd: (r() - 0.5) * 8.5,
+        rzSpd: (r() - 0.5) * 7.5,
+        scale: 0.72 + r() * 0.75,
+        delay: isBurst ? r() * 0.22 : r() * 2.8,
+      };
+    });
+
+    const light = new THREE.PointLight(0xfde047, 0, 16, 1.5);
+    scene.add(light);
+
+    return { group, pieces, light };
+  })();
+
+  function renderWinnerConfetti(sec, startSec, centerX) {
+    const e = sec - startSec;
+    if (e < 0) return false;
+    const p = confettiPool;
+    p.group.visible = true;
+    const fadeIn = clamp01(e / 0.25);
+
+    for (const c of p.pieces) {
+      const t = e - c.delay;
+      if (t < 0) {
+        c.mesh.visible = false;
+        continue;
+      }
+      c.mesh.visible = true;
+      let x, y, z;
+      if (c.isBurst) {
+        const drag = 1 - Math.exp(-t * 1.15);
+        x = centerX + c.vx * drag * 1.15 + Math.sin(t * c.swayFreq + c.phase) * c.swayAmp;
+        y = Math.max(0.12, 1.2 + c.vy * t - 2.35 * t * t);
+        z = 0.2 + c.vz * drag;
+        if (y <= 0.14 && t > 2.2) {
+          const lt = (t - 2.2) % 3.6;
+          x = centerX + c.bx + Math.sin(lt * c.swayFreq + c.phase) * c.swayAmp;
+          y = 6.6 - lt * 1.85;
+          z = c.bz;
+        }
+      } else {
+        const cycle = 4.6;
+        const lt = t % cycle;
+        x = centerX + c.bx + Math.sin(lt * c.swayFreq + c.phase) * c.swayAmp;
+        y = 6.8 - lt * Math.abs(c.vy);
+        z = c.bz + Math.cos(lt * c.swayFreq * 0.7 + c.phase) * 0.28;
+      }
+      c.mesh.position.set(x, y, z);
+      c.mesh.rotation.set(t * c.rxSpd + c.phase, t * c.rySpd, t * c.rzSpd);
+      c.mesh.scale.setScalar(c.scale);
+      const yFade = y < 0.45 ? clamp01((y - 0.08) / 0.37) : 1;
+      c.mat.opacity = 0.94 * fadeIn * yFade;
+    }
+
+    p.light.position.set(centerX, 4.2, 2.2);
+    p.light.intensity = fadeIn * (8.5 + Math.sin(e * 6) * 1.8);
+    return true;
+  }
+
+    // =========================================================================
+    // ARCHETYPE 12: "thunder_wave" (Dragonite Shout Wave + Paralysis Lightning Cage)
+    // =========================================================================
+  const thunderWavePool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    // 5 expanding golden shout/pulse wave rings traveling from Dragonite to target
+    const shoutRings = Array.from({ length: 5 }, (_, i) => {
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xfacc15 : 0xfef08a, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const outer = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.92, 18), outerMat);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const inner = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.82, 18), innerMat);
+      const pivot = new THREE.Group();
+      pivot.add(outer);
+      pivot.add(inner);
+      group.add(pivot);
+      return { pivot, outerMat, innerMat, idx: i, delay: i * 0.085 };
+    });
+
+    // Bright shout-burst flare right at Dragonite's mouth/chest
+    const originMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xfef08a, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const originPivot = new THREE.Group();
+    const originMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), originMat);
+    originPivot.add(originMesh);
+    group.add(originPivot);
+    billboards.push(originPivot);
+
+    // 4 jagged golden paralysis lightning arcs snapping around the target
+    const parBolts = Array.from({ length: 4 }, (_, bi) => {
+      const bGroup = new THREE.Group();
+      const segs = [];
+      const bRand = mulberry32(6151 + bi * 211);
+      for (let s = 0; s < 5; s++) {
+        const oMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        const cMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        const oMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.64, 0.13), oMat);
+        const cMesh = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.62, 0.055), cMat);
+        const jx = (s % 2 === 0 ? 1 : -1) * (0.14 + bRand() * 0.18);
+        const jz = (bRand() - 0.5) * 0.2;
+        oMesh.position.set(jx, 2.6 - s * 0.52, jz);
+        oMesh.rotation.z = (s % 2 === 0 ? -1 : 1) * (0.36 + bRand() * 0.22);
+        cMesh.position.copy(oMesh.position);
+        cMesh.rotation.copy(oMesh.rotation);
+        bGroup.add(oMesh);
+        bGroup.add(cMesh);
+        segs.push({ oMat, cMat });
+      }
+      bGroup.visible = false;
+      group.add(bGroup);
+      return { group: bGroup, segs, angle: (bi / 4) * Math.PI * 2 };
+    });
+
+    // 3 tight crackling electric paralysis rings wrapping the target
+    const parRings = [0, 1, 2].map((i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 1 ? 0xffffff : 0xfacc15, transparent: true, opacity: 0,
+        depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.18, 12), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.visible = false;
+      group.add(mesh);
+      return { mesh, mat, idx: i };
+    });
+
+    const twRand = mulberry32(4421);
+    const sparkData = Array.from({ length: 28 }, () => ({
+      ang: twRand() * Math.PI * 2,
+      rad: 0.65 + twRand() * 1.15,
+      yBase: 0.4 + twRand() * 2.2,
+      speed: 5 + twRand() * 7,
+    }));
+    const sparkPos = new Float32Array(28 * 3);
+    const sparkGeom = new THREE.BufferGeometry();
+    sparkGeom.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: 0xfef08a, size: 0.28, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const sparks = new THREE.Points(sparkGeom, sparkMat);
+    group.add(sparks);
+
+    const light = new THREE.PointLight(0xfacc15, 0, 18, 1.5);
+    scene.add(light);
+
+    return { group, shoutRings, originPivot, originMesh, originMat, parBolts, parRings, sparks, sparkGeom, sparkMat, sparkData, light };
+  })();
+
+  function renderThunderWave(sec, ev, fromPos, toPos) {
+    const startSec = ev.fxStart ?? ev.startSec;
+    const endSec = ev.fxEnd ?? startSec + 1.85;
+    if (sec < startSec || sec > endSec) return false;
+
+    const p = thunderWavePool;
+    p.group.visible = true;
+    const dur = Math.max(0.2, endSec - startSec);
+    const u = clamp01((sec - startSec) / dur);
+
+    const dirVec = new THREE.Vector3(toPos.x - fromPos.x, 0, toPos.z - fromPos.z);
+    const dir = dirVec.clone().normalize();
+    const ringQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+
+    // Phase 1: Expanding shout wave rings blasting out of Dragonite toward target
+    const shoutActive = u < 0.64;
+    p.originPivot.visible = shoutActive;
+    if (shoutActive) {
+      const ou = clamp01(u / 0.46);
+      const pulse = 0.65 + Math.abs(Math.sin(sec * 36)) * 0.35;
+      p.originPivot.position.set(fromPos.x + dir.x * 0.72, 2.08, fromPos.z + dir.z * 0.72 + 0.15);
+      p.originMesh.scale.setScalar(lerp(0.6, 1.45, Math.sin(ou * Math.PI)) * pulse);
+      p.originMat.opacity = Math.sin(ou * Math.PI) * 0.92;
+    }
+
+    for (const sr of p.shoutRings) {
+      const ru = (u - sr.delay) / 0.44;
+      if (ru <= 0 || ru >= 1) {
+        sr.pivot.visible = false;
+        continue;
+      }
+      sr.pivot.visible = true;
+      const travel = easeOutCubic(ru);
+      const sx = lerp(fromPos.x + dir.x * 0.65, toPos.x, travel);
+      const sz = lerp(fromPos.z + dir.z * 0.65, toPos.z, travel);
+      const sy = lerp(2.05, 1.45, travel);
+      sr.pivot.position.set(sx, sy, sz);
+      sr.pivot.quaternion.copy(ringQuat);
+      sr.pivot.rotateZ(sec * (sr.idx % 2 === 0 ? 7.5 : -9.0) + sr.idx);
+      sr.pivot.scale.setScalar(lerp(0.32, 2.05, travel));
+      const fade = Math.sin(ru * Math.PI);
+      sr.outerMat.opacity = fade * 0.92;
+      sr.innerMat.opacity = fade * 0.96;
+    }
+
+    // Phase 2: Paralysis static cage & jagged lightning arcs snapping around target
+    const hitStart = 0.34;
+    if (u >= hitStart) {
+      const pu = clamp01((u - hitStart) / (1 - hitStart));
+      const pEnv = Math.sin(pu * Math.PI);
+      const flick = 0.58 + Math.abs(Math.sin(sec * 72)) * 0.42;
+
+      p.parBolts.forEach((pb, bi) => {
+        pb.group.visible = true;
+        const a = pb.angle + sec * 3.8 + Math.floor(sec * 18) * 0.45;
+        pb.group.position.set(toPos.x + Math.cos(a) * 0.92, 0.18 + Math.sin(sec * 28 + bi) * 0.2, toPos.z + Math.sin(a) * 0.92);
+        pb.group.rotation.y = a + bi;
+        pb.group.scale.setScalar(0.9 + flick * 0.25);
+        pb.segs.forEach((sg) => {
+          sg.oMat.opacity = pEnv * flick * 0.95;
+          sg.cMat.opacity = pEnv * flick;
+        });
+      });
+
+      p.parRings.forEach((pr, ri) => {
+        pr.mesh.visible = true;
+        const y = 0.45 + ri * 0.85 + Math.sin(sec * 24 + ri * 2.1) * 0.22;
+        pr.mesh.position.set(toPos.x, y, toPos.z);
+        pr.mesh.rotation.z = sec * (ri % 2 === 0 ? 11 : -13);
+        pr.mesh.scale.setScalar(lerp(1.25, 0.85, pu) * (0.92 + Math.sin(sec * 42 + ri) * 0.12));
+        pr.mat.opacity = pEnv * flick * 0.9;
+      });
+
+      p.sparks.visible = true;
+      p.sparkMat.opacity = pEnv * flick * 0.95;
+      const pa = p.sparkGeom.attributes.position;
+      for (let i = 0; i < p.sparkData.length; i++) {
+        const sd = p.sparkData[i];
+        const a = sd.ang + sec * sd.speed;
+        pa.setXYZ(i, toPos.x + Math.cos(a) * sd.rad, sd.yBase + Math.sin(sec * 20 + i) * 0.35, toPos.z + Math.sin(a) * sd.rad);
+      }
+      pa.needsUpdate = true;
+
+      p.light.position.set(toPos.x, 1.75, toPos.z);
+      p.light.intensity = pEnv * flick * 16;
+    } else {
+      p.parBolts.forEach((pb) => (pb.group.visible = false));
+      p.parRings.forEach((pr) => (pr.mesh.visible = false));
+      p.sparks.visible = false;
+      p.light.position.set(fromPos.x, 2.0, fromPos.z);
+      p.light.intensity = Math.sin(clamp01(u / hitStart) * Math.PI) * 14;
+    }
+    return true;
+  }
+
+  // =========================================================================
+  // ARCHETYPE 13: "mega_evolve" (Rainbow Mega Evolution DNA Helix + Burst Sphere)
+  // =========================================================================
+  const megaPool = (() => {
+    const group = new THREE.Group();
+    group.visible = false;
+    scene.add(group);
+
+    const sphereMat = new THREE.MeshBasicMaterial({
+      color: 0xf472b6, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const sphere = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 2), sphereMat);
+    group.add(sphere);
+
+    const coreMat = new THREE.MeshBasicMaterial({
+      map: tex.glowWhiteTex, color: 0xffffff, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const corePivot = new THREE.Group();
+    const coreMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), coreMat);
+    corePivot.add(coreMesh);
+    group.add(corePivot);
+    billboards.push(corePivot);
+
+    const rainbowCols = [0xf43f5e, 0xf59e0b, 0xfacc15, 0x4ade80, 0x38bdf8, 0xa855f7];
+    const rings = rainbowCols.map((col, i) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: col, transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.18, 28), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+      return { mesh, mat, idx: i };
+    });
+
+    const mRand = mulberry32(9817);
+    const shardVel = [];
+    const shardPos = new Float32Array(42 * 3);
+    for (let i = 0; i < 42; i++) {
+      const a = mRand() * Math.PI * 2;
+      const sp = 2.6 + mRand() * 5.2;
+      shardVel.push([Math.cos(a) * sp, 1.2 + mRand() * 4.2, Math.sin(a) * sp]);
+    }
+    const shardGeom = new THREE.BufferGeometry();
+    shardGeom.setAttribute('position', new THREE.BufferAttribute(shardPos, 3));
+    const shardMat = new THREE.PointsMaterial({
+      color: 0xfef08a, size: 0.36, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const shards = new THREE.Points(shardGeom, shardMat);
+    group.add(shards);
+
+    const light = new THREE.PointLight(0xf472b6, 0, 24, 1.4);
+    scene.add(light);
+
+    return { group, sphere, sphereMat, corePivot, coreMesh, coreMat, rings, shards, shardGeom, shardMat, shardVel, light };
+  })();
+
+  function renderMegaEvolve(sec, ev, targetPos) {
+    const startSec = ev.startSec ?? 0;
+    const swapSec = ev.swapSec ?? startSec + 1.05;
+    const endSec = ev.endSec ?? startSec + 2.05;
+    if (sec < startSec || sec > endSec) return false;
+
+    const p = megaPool;
+    p.group.visible = true;
+    const preU = clamp01((sec - startSec) / Math.max(0.1, swapSec - startSec));
+    const postU = clamp01((sec - swapSec) / Math.max(0.1, endSec - swapSec));
+
+    if (sec < swapSec) {
+      p.sphere.visible = true;
+      p.sphere.position.set(targetPos.x, 1.75, targetPos.z);
+      p.sphere.rotation.set(sec * 3.8, sec * 5.2, sec * 2.4);
+      const sc = lerp(0.35, 1.38, easeOutCubic(preU));
+      p.sphere.scale.setScalar(sc);
+      p.sphereMat.opacity = Math.sin(preU * Math.PI * 0.88) * 0.58;
+      p.sphereMat.color.setHSL((sec * 0.85) % 1, 0.9, 0.65);
+
+      p.corePivot.visible = true;
+      p.corePivot.position.set(targetPos.x, 1.75, targetPos.z + 0.3);
+      p.coreMesh.scale.setScalar(lerp(0.4, 1.65, preU * preU));
+      p.coreMat.opacity = preU * 0.95;
+
+      p.rings.forEach((r, i) => {
+        r.mesh.visible = true;
+        const ru = (preU * 2.4 + i / 6) % 1;
+        r.mesh.position.set(targetPos.x, 0.15 + ru * 3.6, targetPos.z);
+        r.mesh.rotation.z = sec * (i % 2 === 0 ? 8 : -9);
+        r.mesh.scale.setScalar(lerp(1.9, 0.55, ru));
+        r.mat.opacity = Math.sin(ru * Math.PI) * 0.92;
+      });
+      p.shards.visible = false;
+      p.light.color.setHSL((sec * 0.85) % 1, 0.95, 0.62);
+      p.light.position.set(targetPos.x, 2.0, targetPos.z);
+      p.light.intensity = 6 + preU * 14;
+    } else {
+      // Shatter burst!
+      p.sphere.visible = postU < 0.35;
+      if (p.sphere.visible) {
+        const bu = clamp01(postU / 0.35);
+        p.sphere.position.set(targetPos.x, 1.75, targetPos.z);
+        p.sphere.scale.setScalar(lerp(1.35, 3.2, easeOutCubic(bu)));
+        p.sphereMat.opacity = (1 - bu) * 0.72;
+      }
+      p.corePivot.visible = postU < 0.55;
+      p.corePivot.position.set(targetPos.x, 1.75, targetPos.z + 0.35);
+      p.coreMesh.scale.setScalar(lerp(1.7, 2.8, easeOutCubic(postU)));
+      p.coreMat.opacity = Math.max(0, 1 - postU * 1.9);
+
+      p.rings.forEach((r, i) => {
+        const ru = clamp01((postU - i * 0.04) / 0.65);
+        r.mesh.visible = ru > 0 && ru < 1;
+        if (r.mesh.visible) {
+          r.mesh.position.set(targetPos.x, 0.12 + i * 0.28, targetPos.z);
+          r.mesh.scale.setScalar(lerp(0.8, 5.4 + i * 0.35, easeOutCubic(ru)));
+          r.mat.opacity = Math.pow(1 - ru, 1.4) * 0.95;
+        }
+      });
+
+      p.shards.visible = postU < 0.95;
+      p.shardMat.opacity = Math.pow(1 - postU, 1.25);
+      p.shardMat.color.setHSL((sec * 1.1) % 1, 0.95, 0.75);
+      const dt = sec - swapSec;
+      const pa = p.shardGeom.attributes.position;
+      for (let i = 0; i < p.shardVel.length; i++) {
+        const [vx, vy, vz] = p.shardVel[i];
+        pa.setXYZ(i, targetPos.x + vx * dt, Math.max(0.12, 1.65 + vy * dt - 4.0 * dt * dt), targetPos.z + vz * dt);
+      }
+      pa.needsUpdate = true;
+      p.light.color.setHex(0xffffff);
+      p.light.position.set(targetPos.x, 2.0, targetPos.z);
+      p.light.intensity = Math.max(0, (1 - postU * 1.2) * 22);
+    }
+    return true;
+  }
+
   function resetAllMovePools() {
     beamPool.group.visible = false;
     beamPool.light.intensity = 0;
@@ -2793,15 +3964,46 @@ export function createVfxSystem(scene, billboards, addBillboard) {
     waterfallPool.light.intensity = 0;
     spoutPool.group.visible = false;
     spoutPool.light.intensity = 0;
+    debuffPool.group.visible = false;
+    debuffPool.light.intensity = 0;
+    outragePool.group.visible = false;
+    outragePool.light.intensity = 0;
+    shieldPool.group.visible = false;
+    shieldPool.light.intensity = 0;
+    confettiPool.group.visible = false;
+    confettiPool.light.intensity = 0;
+    thunderWavePool.group.visible = false;
+    thunderWavePool.light.intensity = 0;
+    megaPool.group.visible = false;
+    megaPool.light.intensity = 0;
   }
 
   function updateMoveVfx(sec, compiled, sidePositions) {
     resetAllMovePools();
+    let shieldTriggered = false;
 
     for (const ev of compiled.events) {
+      if (ev.type === 'mega_evolve') {
+        const tgt = sidePositions[ev.side || 'left'];
+        if (tgt) renderMegaEvolve(sec, ev, tgt);
+        continue;
+      }
       if (ev.type === 'item_proc') {
         const tgt = sidePositions[ev.side || ev.target || 'left'];
         if (tgt) renderHealOrSash(sec, ev, tgt);
+        continue;
+      }
+      if (ev.type === 'ability') {
+        const effectStr = String(ev.effect || '').toUpperCase();
+        const isBlocked = Boolean(ev.blocked) || /BLOCK|IMMUN|PREVENT|PROTECT/.test(effectStr);
+        if (isBlocked && !shieldTriggered) {
+          const defSide = ev.side || 'right';
+          const tgtPos = sidePositions[defSide];
+          const facingDir = defSide === 'left' ? 1 : -1;
+          if (tgtPos && renderBlockedShield(sec, (ev.startSec ?? 0) + 0.14, 1.55, tgtPos, facingDir)) {
+            shieldTriggered = true;
+          }
+        }
         continue;
       }
       if (ev.type !== 'move') continue;
@@ -2810,7 +4012,9 @@ export function createVfxSystem(scene, billboards, addBillboard) {
       if (!fromPos || !toPos) continue;
 
       const { label } = getMoveMeta(ev);
-      if (ev.vfx === 'waterfall_drop' || label.includes('waterfall')) {
+      if (ev.vfx === 'outrage_barrage' || label.includes('outrage')) {
+        renderOutrageBarrage(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'waterfall_drop' || label.includes('waterfall')) {
         renderWaterfallDrop(sec, ev, toPos);
       } else if (ev.vfx === 'water_spout' || label.includes('water spout')) {
         renderWaterSpout(sec, ev, toPos);
@@ -2826,6 +4030,8 @@ export function createVfxSystem(scene, billboards, addBillboard) {
         renderSlashFlurry(sec, ev, toPos, fromPos);
       } else if (ev.vfx === 'projectile_burst') {
         renderProjectileBurst(sec, ev, fromPos, toPos);
+      } else if (ev.vfx === 'thunder_wave' || label.includes('thunder wave')) {
+        renderThunderWave(sec, ev, fromPos, toPos);
       } else if (ev.vfx === 'stat_boost') {
         renderStatBoost(sec, ev, toPos);
       } else if (ev.vfx === 'heal_or_sash') {
@@ -2834,12 +4040,40 @@ export function createVfxSystem(scene, billboards, addBillboard) {
 
       if (Array.isArray(ev.hits)) {
         for (const h of ev.hits) {
+          if (h.immune && !shieldTriggered) {
+            const defSide = ev.target || (ev.actor === 'left' ? 'right' : 'left');
+            const facingDir = defSide === 'left' ? 1 : -1;
+            if (renderBlockedShield(sec, (h.hitSec ?? ev.startSec) - 0.08, 1.3, toPos, facingDir)) {
+              shieldTriggered = true;
+            }
+          }
           if (h.afterProc) {
             const pTgt = sidePositions[h.afterProc.side || ev.target || 'left'];
             if (pTgt) renderHealOrSash(sec, h.afterProc, pTgt);
           }
         }
       }
+    }
+
+    // Trigger vivid red downward VFX on every stat debuff (Intimidate, stat drops, etc.)
+    if (compiled.statChanges) {
+      for (const sideKey of ['left', 'right']) {
+        const list = compiled.statChanges[sideKey] || [];
+        const tgtPos = sidePositions[sideKey];
+        if (!tgtPos) continue;
+        for (const sc of list) {
+          if (typeof sc.delta === 'number' && sc.delta < 0) {
+            if (renderStatDebuff(sec, sc.startSec, tgtPos)) break;
+          }
+        }
+      }
+    }
+
+    // 3D Celebration Confetti Shower during Winner Announcement
+    if (compiled.winnerBanner && compiled.winnerBanner.confetti) {
+      const winSide = compiled.winnerBanner.side || 'right';
+      const centerX = winSide === 'right' ? 5.05 : -5.05;
+      renderWinnerConfetti(sec, compiled.winnerBanner.startSec - 0.12, centerX);
     }
   }
 

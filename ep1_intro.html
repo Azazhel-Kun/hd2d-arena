@@ -1,0 +1,2662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EP1 Opening Sequence — Style 03 Manga Ink &amp; Gold</title>
+  <style>
+    :root {
+      --font-display: 'Impact', 'Bahnschrift', 'Arial Black', sans-serif;
+      --font-ui: 'Bahnschrift', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bg-deep: #09090b;
+      --card-bg: #09090b;
+      --gold: #fde047;
+      --gold-soft: #fef08a;
+      --cyan: #0ea5e9;
+      --cyan-deep: #0284c7;
+      --crimson: #ff2d3c;
+      --crimson-deep: #dc2626;
+      --violet: #a78bfa;
+      --emerald: #22c55e;
+      --text-main: #ffffff;
+      --text-dim: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #04060d; font-family: var(--font-ui); color: var(--text-main); user-select: none;
+    }
+    #viewport {
+      width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #stage {
+      position: relative; width: 1920px; height: 1080px; overflow: hidden;
+      background: #05070e; transform-origin: center center;
+    }
+
+    /* Helper: Deterministic 1x Animated Sprite Canvases */
+    canvas.anim-sprite {
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    /* =========================================================================
+       SHARED CINEMATIC BACKDROP LAYERS (100% LOCAL ASSETS)
+       ========================================================================= */
+    #chamber-bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+    #chamber-bg img {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 66%;
+      transform: scale(1.14);
+      filter: brightness(0.58) saturate(1.08);
+      will-change: transform, filter, opacity;
+    }
+    .chamber-vignette {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 6, 14, 0.86) 0%, rgba(4, 6, 14, 0.34) 24%, rgba(4, 6, 14, 0.42) 76%, rgba(4, 6, 14, 0.94) 100%),
+        radial-gradient(ellipse 76% 72% at 50% 48%, transparent 32%, rgba(3, 5, 11, 0.84) 100%);
+    }
+
+    /* Style 03 Manga Ink Halftone & Kinetic Slashes Backdrop */
+    #kinetic-bg {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+      background:
+        radial-gradient(ellipse 46% 18% at 50% 0%, rgba(253, 224, 71, 0.14) 0%, transparent 100%),
+        radial-gradient(ellipse 56% 72% at 50% 44%, rgba(24, 24, 38, 0.85) 0%, rgba(9, 9, 14, 0.96) 58%, #05070e 100%);
+    }
+    .bg-slash-left {
+      position: absolute; top: -120px; left: -180px; width: 680px; height: 1320px;
+      transform: skewX(-16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.11) 1.4px, transparent 1.9px),
+        linear-gradient(155deg, rgba(255, 45, 60, 0.32) 0%, rgba(127, 29, 29, 0.14) 55%, transparent 88%);
+      background-size: 13px 13px, 100% 100%;
+      border-right: 3px solid rgba(255, 45, 60, 0.45);
+    }
+    .bg-slash-left::after {
+      content: ""; position: absolute; top: 0; bottom: 0; right: -22px; width: 8px;
+      background: rgba(255, 45, 60, 0.24);
+    }
+    .bg-slash-right {
+      position: absolute; top: -120px; right: -180px; width: 680px; height: 1320px;
+      transform: skewX(16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.11) 1.4px, transparent 1.9px),
+        linear-gradient(205deg, rgba(14, 165, 233, 0.34) 0%, rgba(12, 74, 110, 0.16) 55%, transparent 88%);
+      background-size: 13px 13px, 100% 100%;
+      border-left: 3px solid rgba(14, 165, 233, 0.45);
+    }
+    .bg-slash-right::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -22px; width: 8px;
+      background: rgba(14, 165, 233, 0.24);
+    }
+    .bg-rays {
+      position: absolute; left: 50%; top: 44%; width: 1500px; height: 1500px;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.036) 0deg 6deg, transparent 6deg 18deg);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 12%, transparent 66%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 12%, transparent 66%);
+    }
+    .bg-speedlines {
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(-20deg, transparent 0 46px, rgba(255, 255, 255, 0.025) 46px 47.5px, transparent 47.5px 110px),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.3px);
+      background-size: 100% 100%, 26px 26px;
+    }
+
+    #fx-canvas {
+      position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 6; pointer-events: none;
+    }
+    .scene {
+      position: absolute; inset: 0; z-index: 10; opacity: 0; visibility: hidden; pointer-events: none;
+    }
+
+    /* =========================================================================
+       STYLE 03 — MANGA INK & GOLD TOP CREST & FOOTER TICKER (IMPACT FONT)
+       ========================================================================= */
+    .top-crest {
+      position: absolute; top: 28px; left: 50%; transform: translateX(-50%) skewX(-14deg) rotate(-0.8deg);
+      display: inline-flex; align-items: center; z-index: 35;
+      background: #09090b; border: 3.5px solid #ffffff;
+      box-shadow: 7px 7px 0 #fde047, 0 14px 28px rgba(0, 0, 0, 0.92);
+    }
+    .crest-tag {
+      height: 48px; padding: 0 24px; background: #ff2d3c; border-right: 3px solid #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .crest-tag > span, .crest-sub > span {
+      font-family: var(--font-display); font-size: 17px; font-weight: 400;
+      letter-spacing: 0.08em; color: #ffffff; white-space: nowrap; text-transform: uppercase;
+    }
+    .crest-title-box {
+      height: 48px; padding: 0 34px; background: #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .crest-title {
+      font-family: var(--font-display); font-size: 26px; font-weight: 400;
+      letter-spacing: 0.06em; color: #ffffff; white-space: nowrap; text-transform: uppercase;
+    }
+    .crest-sub {
+      height: 48px; padding: 0 24px; background: #0ea5e9; border-left: 3px solid #09090b;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Footer removed per user request (SS1) — clean YouTube 16:9 safe space */
+    .broadcast-footer { display: none !important; }
+
+    /* =========================================================================
+       STYLE 03 — LARGER BURNED-IN CAPTIONS IN YOUTUBE 16:9 SAFE SPACE (SS1)
+       ========================================================================= */
+    #vo-caption-wrap {
+      position: absolute; left: 50%; bottom: 62px; z-index: 48;
+      transform: translateX(-50%); pointer-events: none;
+      width: 1520px; max-width: 82%; opacity: 0; visibility: hidden;
+      display: flex; justify-content: center;
+    }
+    #vo-caption-wrap.vs-mode { bottom: 92px; max-width: 66%; }
+    #vo-caption-box {
+      padding: 12px 34px 13px;
+      background: rgba(9, 9, 11, 0.95);
+      border: 3.5px solid #ffffff;
+      box-shadow: 7px 7px 0 #fde047, 0 14px 32px rgba(0, 0, 0, 0.94);
+      transform: skewX(-8deg);
+      text-align: center;
+    }
+    #vo-caption-text {
+      display: inline-block; transform: skewX(8deg);
+      font-family: var(--font-ui); font-size: 32px; font-weight: 800;
+      letter-spacing: 0.02em; color: #ffffff; line-height: 1.24;
+      text-shadow: 2.5px 2.5px 0 #09090b;
+    }
+    #vo-caption-text em {
+      font-style: normal; color: #fde047;
+    }
+
+    /* =========================================================================
+       SCENE 1: DREAM MATCH HOOK (0.0s – 6.2s) — SS6 POLISHED + 1x SPRITES
+       ========================================================================= */
+    .hook-wrap {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px; padding-bottom: 110px;
+    }
+    .hook-eyebrow {
+      background: #fde047; color: #09090b; padding: 8px 36px; transform: skewX(-14deg) rotate(-1deg);
+      border: 3.5px solid #09090b;
+      box-shadow: 7px 7px 0 #ffffff, 0 0 34px rgba(253, 224, 71, 0.55);
+    }
+    .hook-eyebrow > span {
+      display: inline-block;
+      font-family: var(--font-display); font-size: 23px; font-weight: 400;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .hook-duel-row { display: flex; align-items: center; justify-content: center; gap: 18px; position: relative; }
+    .hook-card {
+      width: 705px; height: 336px; transform: skewX(-9deg) rotate(-1deg);
+      background: #09090b; border: 4.5px solid #ffffff;
+      box-shadow: 12px 12px 0 var(--hc-accent, #ff2d3c), 0 26px 58px rgba(0, 0, 0, 0.94);
+      position: relative; overflow: hidden;
+    }
+    .hook-card::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 4;
+      background: linear-gradient(90deg, var(--hc-accent, #ff2d3c), #fde047);
+    }
+    .hook-card.right {
+      transform: skewX(9deg) rotate(1deg);
+      box-shadow: -12px 12px 0 var(--hc-accent, #a78bfa), 0 26px 58px rgba(0, 0, 0, 0.94);
+    }
+    .hook-card.right::before {
+      background: linear-gradient(270deg, var(--hc-accent, #a78bfa), #fde047);
+    }
+    .hook-card.hovered {
+      border-color: #fde047;
+      box-shadow: 14px 14px 0 #fde047, 0 0 46px rgba(253, 224, 71, 0.7);
+    }
+    .hook-card.right.hovered {
+      border-color: #fde047;
+      box-shadow: -14px 14px 0 #fde047, 0 0 46px rgba(253, 224, 71, 0.7);
+    }
+    .hook-card-in {
+      width: 100%; height: 100%; transform: skewX(9deg);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 42px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.12) 1.6px, transparent 2.1px),
+        repeating-linear-gradient(-35deg, transparent 0 20px, color-mix(in srgb, var(--hc-accent) 16%, transparent) 20px 26px),
+        radial-gradient(circle at 28% 54%, color-mix(in srgb, var(--hc-accent) 52%, transparent), transparent 68%);
+      background-size: 11px 11px, 100% 100%, 100% 100%;
+    }
+    .hook-card.right .hook-card-in {
+      transform: skewX(-9deg); flex-direction: row-reverse; text-align: right;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.12) 1.6px, transparent 2.1px),
+        repeating-linear-gradient(35deg, transparent 0 20px, color-mix(in srgb, var(--hc-accent) 16%, transparent) 20px 26px),
+        radial-gradient(circle at 72% 54%, color-mix(in srgb, var(--hc-accent) 52%, transparent), transparent 68%);
+      background-size: 11px 11px, 100% 100%, 100% 100%;
+    }
+    .hook-sprites { display: flex; align-items: flex-end; gap: 0; flex-shrink: 0; }
+    .hook-trainer {
+      width: 172px; height: 192px;
+      filter: drop-shadow(5px 6px 0 rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+    }
+    .hook-poke {
+      width: 218px; height: 218px; margin-left: -14px;
+      filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.85)) drop-shadow(0 0 22px color-mix(in srgb, var(--hc-accent) 82%, transparent));
+    }
+    .hook-card.right .hook-poke { margin-left: 0; margin-right: -14px; }
+    .flip-right { transform: scaleX(-1); }
+    .hook-vs {
+      width: 148px; height: 132px; transform: rotate(-8deg); flex-shrink: 0; z-index: 6;
+      background: linear-gradient(145deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+      border: 5px solid #09090b;
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      filter: drop-shadow(8px 8px 0 #ffffff) drop-shadow(0 0 32px rgba(253, 224, 71, 0.88));
+    }
+    .hook-vs::before {
+      content: ''; position: absolute; inset: 7px;
+      background: #09090b;
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+    }
+    .hook-vs > span {
+      position: relative; z-index: 2;
+      transform: skewX(-6deg); font-family: var(--font-display); font-style: italic;
+      font-size: 66px; font-weight: 400; color: #fde047;
+      text-shadow: 3px 3px 0 #ff2d3c, -2px -2px 0 #a78bfa;
+    }
+    .hook-question {
+      background: #ffffff; color: #09090b; padding: 10px 40px; transform: skewX(-10deg) rotate(-0.8deg);
+      border: 4px solid #09090b; box-shadow: 9px 9px 0 #ff2d3c;
+      font-family: var(--font-display); font-style: italic; font-size: 38px; font-weight: 400;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .hook-question strong { color: #ff2d3c; font-weight: 400; }
+
+    .hook-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .hook-role {
+      font-family: var(--font-display); font-size: 16px; font-weight: 400;
+      letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; white-space: nowrap;
+    }
+    .hook-name {
+      font-family: var(--font-display); font-style: italic; font-size: 58px; font-weight: 400;
+      line-height: 0.96; letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase;
+      text-shadow: 4px 4px 0 #09090b; white-space: nowrap;
+    }
+    .hook-sub {
+      font-family: var(--font-ui); font-size: 15.5px; font-weight: 800;
+      color: #e2e8f0; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+    }
+
+    /* =========================================================================
+       SCENE 2: LIVE VGC BATTLE VIDEO SHOWCASE (6.2s – 16.8s) — SS7 & SS8
+       ========================================================================= */
+    .showcase-wrap {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding-top: 22px; padding-bottom: 112px;
+    }
+    .showcase-frame {
+      position: relative; width: 1220px; height: 686px;
+      background: #09090b; border: 4.5px solid #ffffff;
+      box-shadow: 14px 14px 0 #fde047, 0 28px 66px rgba(0, 0, 0, 0.94);
+      overflow: visible;
+    }
+    .showcase-video-mask {
+      position: relative; width: 100%; height: 100%; overflow: hidden; background: #09090b;
+    }
+    #vgc-video-img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .vgc-live-pill {
+      position: absolute; top: 14px; left: 16px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 16px; background: #ff2d3c; border: 2.5px solid #ffffff;
+      transform: skewX(-12deg); box-shadow: 4px 4px 0 #09090b;
+    }
+    .vgc-live-pill > span {
+      font-family: var(--font-display); font-size: 15px; font-weight: 400;
+      letter-spacing: 0.08em; color: #ffffff; text-transform: uppercase;
+    }
+    .vgc-live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #fde047;
+      box-shadow: 0 0 10px #fde047;
+    }
+    .sc-callout {
+      position: absolute; z-index: 8;
+      background: #09090b; border: 3.5px solid #ffffff;
+      padding: 10px 24px; transform: skewX(-12deg);
+      box-shadow: 7px 7px 0 var(--sc-col, #fde047), 0 14px 30px rgba(0, 0, 0, 0.92);
+      opacity: 0;
+    }
+    .sc-callout.hovered {
+      border-color: #fde047;
+      box-shadow: 9px 9px 0 var(--sc-col, #fde047), 0 0 32px rgba(253, 224, 71, 0.65);
+    }
+    .sc-callout > span {
+      display: inline-block; transform: skewX(12deg);
+      font-family: var(--font-display); font-style: italic; font-size: 21px; font-weight: 400;
+      letter-spacing: 0.06em; color: #ffffff; text-transform: uppercase; white-space: nowrap;
+    }
+    .sc-callout b { color: var(--sc-col, #fde047); margin-right: 9px; font-weight: 400; }
+
+    /* =========================================================================
+       SCENE 3: STORY-GAME DISCLAIMER (16.8s – 29.2s) — SS9 + SLIDING LOGOS!
+       ========================================================================= */
+    .disc-wrap {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px; padding-top: 26px; padding-bottom: 124px;
+    }
+    /* Empty-space Logo Showcase Stage ABOVE Disclaimer Card */
+    .disc-logo-stage {
+      position: relative; width: 1220px; height: 158px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .disc-logo-banner {
+      position: absolute; display: flex; align-items: center; justify-content: center; gap: 26px;
+      padding: 14px 36px; background: #09090b; border: 4px solid #ffffff;
+      transform: skewX(-10deg) rotate(-0.8deg);
+      box-shadow: 10px 10px 0 var(--lb-col, #ff2d3c), 0 18px 40px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+    }
+    .disc-logo-banner-in {
+      transform: skewX(10deg); display: flex; align-items: center; gap: 24px;
+    }
+    .disc-logo-img {
+      height: 102px; max-width: 300px; object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+    }
+    .disc-logo-img.sm { height: 84px; max-width: 230px; }
+    .disc-logo-stamp {
+      padding: 7px 20px; background: #ff2d3c; color: #ffffff; border: 3px solid #ffffff;
+      font-family: var(--font-display); font-style: italic; font-size: 24px; font-weight: 400;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      box-shadow: 5px 5px 0 #09090b; white-space: nowrap;
+    }
+    .disc-logo-stamp.yes { background: #fde047; color: #09090b; border-color: #09090b; box-shadow: 5px 5px 0 #0ea5e9; }
+
+    .disc-card {
+      width: 1240px;
+      background: radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px), #09090b;
+      background-size: 11px 11px, 100% 100%;
+      border: 4px solid #ffffff;
+      transform: skewX(-6deg) rotate(-0.6deg);
+      box-shadow: 12px 12px 0 #fde047, 0 26px 60px rgba(0, 0, 0, 0.92);
+      padding: 36px 52px;
+    }
+    .disc-inner {
+      transform: skewX(6deg); display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 20px;
+    }
+    .disc-eyebrow {
+      background: #ff2d3c; color: #ffffff; padding: 5px 26px; transform: skewX(-12deg);
+      border: 3px solid #ffffff; box-shadow: 5px 5px 0 #09090b;
+    }
+    .disc-eyebrow > span {
+      display: inline-block; transform: skewX(12deg); font-family: var(--font-display);
+      font-size: 18px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .disc-title {
+      font-family: var(--font-display); font-style: italic; font-size: 52px; font-weight: 400;
+      letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase; line-height: 1.04;
+      text-shadow: 4px 4px 0 #09090b;
+    }
+    .disc-title strong { color: #fde047; font-weight: 400; }
+    .disc-compare {
+      display: flex; align-items: stretch; justify-content: center; gap: 28px; width: 100%; margin-top: 4px;
+    }
+    .disc-pill {
+      flex: 1; padding: 22px 26px; background: #121218;
+      border: 3.5px solid #ffffff; transform: skewX(-8deg);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .disc-pill.no { box-shadow: 8px 8px 0 #ff2d3c; }
+    .disc-pill.yes { box-shadow: 8px 8px 0 #0ea5e9; }
+    .disc-pill.hovered {
+      background: #1c1917; border-color: #fde047;
+      transform: skewX(-8deg) translateY(-7px) scale(1.03);
+      box-shadow: 11px 11px 0 #fde047, 0 0 32px rgba(253, 224, 71, 0.45);
+    }
+    .disc-pill-in { transform: skewX(8deg); }
+    .disc-pill-tag {
+      font-family: var(--font-display); font-size: 16px; font-weight: 400;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .disc-pill.no .disc-pill-tag { color: #ff2d3c; }
+    .disc-pill.yes .disc-pill-tag { color: #0ea5e9; }
+    .disc-pill-main {
+      font-family: var(--font-display); font-style: italic; font-size: 29px; font-weight: 400;
+      color: #ffffff; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.03em;
+    }
+    .disc-pill-sub {
+      font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: #e2e8f0; margin-top: 6px; line-height: 1.35;
+    }
+
+    /* =========================================================================
+       SCENE 4: FULL TOURNAMENT REVEAL (29.2s – 38.0s) — SS10 ANIMATED 8 CHAMPIONS
+       ========================================================================= */
+    .reveal-wrap {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px; padding-bottom: 114px;
+    }
+    .reveal-title-card {
+      background: radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px), #09090b;
+      background-size: 11px 11px, 100% 100%;
+      border: 4px solid #ffffff; padding: 22px 62px;
+      transform: skewX(-10deg) rotate(-0.8deg);
+      box-shadow: 11px 11px 0 #ff2d3c, -10px -7px 0 #0ea5e9, 0 0 46px rgba(253, 224, 71, 0.35);
+    }
+    .reveal-title-in { transform: skewX(10deg); text-align: center; }
+    .reveal-kicker {
+      display: inline-block; padding: 3px 18px; background: #fde047; color: #09090b;
+      border: 2px solid #09090b; font-family: var(--font-display); font-size: 16px; font-weight: 400;
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .reveal-main {
+      font-family: var(--font-display); font-style: italic; font-size: 62px; font-weight: 400;
+      letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase; margin-top: 8px;
+      text-shadow: 4px 4px 0 #09090b;
+    }
+    .reveal-subrow { display: flex; gap: 16px; justify-content: center; margin-top: 10px; }
+    .reveal-chip {
+      background: #18181b; border: 2.5px solid #ffffff;
+      padding: 5px 18px; font-family: var(--font-display); font-size: 15.5px; font-weight: 400;
+      letter-spacing: 0.08em; color: #fde047; text-transform: uppercase;
+      box-shadow: 4px 4px 0 #09090b;
+    }
+    .reveal-roster { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 6px; }
+    .roster-tile {
+      width: 186px; height: 214px; transform: skewX(-8deg);
+      background: radial-gradient(rgba(255, 255, 255, 0.08) 1.4px, transparent 2px), #09090b;
+      background-size: 9px 9px, 100% 100%;
+      border: 3.5px solid #ffffff;
+      box-shadow: 7px 7px 0 var(--rt-col, #0ea5e9), 0 14px 28px rgba(0, 0, 0, 0.85);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0;
+    }
+    .roster-tile.hovered {
+      border-color: #fde047;
+      box-shadow: 9px 9px 0 #fde047, 0 0 34px rgba(253, 224, 71, 0.72);
+    }
+    .roster-tile-in {
+      transform: skewX(8deg); display: flex; flex-direction: column; align-items: center; gap: 5px;
+      width: 100%; height: 100%; justify-content: center; padding: 10px 6px;
+    }
+    .roster-sprite-box {
+      position: relative; width: 132px; height: 118px;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .roster-ace-bg {
+      position: absolute; right: -4px; bottom: 4px; width: 82px; height: 82px;
+      opacity: 0.92; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rt-col) 75%, transparent));
+    }
+    .roster-tr-fg {
+      position: relative; z-index: 2; left: -14px; width: 102px; height: 112px;
+      filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.95));
+    }
+    .roster-name {
+      font-family: var(--font-display); font-style: italic; font-size: 24px; font-weight: 400;
+      letter-spacing: 0.05em; color: #ffffff; text-transform: uppercase; line-height: 1;
+    }
+    .roster-region {
+      font-family: var(--font-ui); font-size: 11.5px; font-weight: 800;
+      letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       SCENE 5–7: BRACKET WALKTHROUGH (38.0s – 75.2s) — SS11, SS12, 0:44+, 1:06
+       ========================================================================= */
+    .brk-bg-pokeball {
+      position: absolute; left: 50%; top: 48%; width: 780px; height: 780px;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      pointer-events: none; z-index: 2; opacity: 0.22;
+      filter: drop-shadow(0 0 40px rgba(253, 224, 71, 0.22));
+    }
+    #bracket-camera {
+      position: absolute; inset: 0; width: 1920px; height: 1080px;
+      transform-origin: 960px 510px;
+    }
+    .round-label {
+      position: absolute; top: 102px; font-family: var(--font-display); font-style: italic;
+      font-size: 15px; font-weight: 400; letter-spacing: 0.1em; color: #ffffff;
+      text-transform: uppercase; text-align: center; padding: 5px 16px;
+      background: #09090b; border: 2.5px solid #ffffff;
+      border-bottom: 4px solid #ff2d3c; transform: skewX(-14deg);
+      box-shadow: 5px 5px 0 #09090b;
+    }
+    .round-label.side-right {
+      transform: skewX(14deg); border-bottom-color: #0ea5e9; box-shadow: -5px 5px 0 #09090b;
+    }
+    .round-label > span { display: inline-block; transform: skewX(14deg); }
+    .round-label.side-right > span { transform: skewX(-14deg); }
+
+    #wires-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 6; }
+    .wire-base { fill: none; stroke: rgba(255, 255, 255, 0.34); stroke-width: 4.5; stroke-linecap: square; }
+    .wire-base.lit { stroke: #fde047; stroke-width: 6; filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.92)); }
+    .wire-node { fill: #09090b; stroke: rgba(255, 255, 255, 0.65); stroke-width: 2.5; }
+    .wire-node.lit { fill: #fde047; stroke: #ffffff; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.95)); }
+
+    .b-slot { position: absolute; z-index: 10; }
+    .b-slot.dimmed { opacity: 0.28 !important; filter: saturate(0.4); }
+    .b-frame {
+      position: relative; width: 100%; height: 100%; transform: skewX(-8deg);
+      background: #09090b; border: 3px solid #ffffff;
+      box-shadow: 6px 6px 0 var(--tc, #ff2d3c), 0 12px 24px rgba(0, 0, 0, 0.8); overflow: hidden;
+    }
+    .b-slot.right-aligned .b-frame {
+      transform: skewX(8deg); box-shadow: -6px 6px 0 var(--tc, #0ea5e9), 0 12px 24px rgba(0, 0, 0, 0.8);
+    }
+    .b-slot.tbd .b-frame {
+      background: rgba(9, 9, 11, 0.84); border: 2px dashed rgba(255, 255, 255, 0.42);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+    }
+    .b-slot.tbd.right-aligned .b-frame { box-shadow: -4px 4px 0 rgba(0, 0, 0, 0.65); }
+    .b-slot.gf .b-frame { transform: none; }
+
+    /* High-Impact Hover / Pop States on Bracket Slots */
+    .b-slot.hover-pop { z-index: 25; }
+    .b-slot.hover-pop .b-frame {
+      border: 4px solid #fde047;
+      box-shadow: 9px 9px 0 #fde047, 0 0 36px rgba(253, 224, 71, 0.85);
+      transform: skewX(-8deg) scale(1.07) translateY(-5px);
+    }
+    .b-slot.right-aligned.hover-pop .b-frame {
+      box-shadow: -9px 9px 0 #fde047, 0 0 36px rgba(253, 224, 71, 0.85);
+      transform: skewX(8deg) scale(1.07) translateY(-5px);
+    }
+    .b-slot.gf.hover-pop .b-frame {
+      transform: scale(1.07) translateY(-5px);
+    }
+    .b-slot.pulse-cyan .b-frame {
+      border: 3.5px solid #fde047;
+      box-shadow: 8px 8px 0 #0ea5e9, 0 0 32px rgba(14, 165, 233, 0.85);
+      transform: skewX(-8deg) scale(1.04) translateY(-3px);
+    }
+    .b-slot.right-aligned.pulse-cyan .b-frame {
+      box-shadow: -8px 8px 0 #0ea5e9, 0 0 32px rgba(14, 165, 233, 0.85);
+      transform: skewX(8deg) scale(1.04) translateY(-3px);
+    }
+    .b-slot.pulse-gold .b-frame {
+      border: 3.5px solid #ffffff;
+      box-shadow: 8px 8px 0 #fde047, 0 0 36px rgba(253, 224, 71, 0.9);
+      transform: scale(1.05) translateY(-4px);
+    }
+    .b-inner {
+      width: 100%; height: 100%; display: flex; align-items: center; padding: 0 10px 0 12px; gap: 9px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--tc, #0ea5e9) 24%, transparent), transparent 64%),
+        #09090b;
+      background-size: 9px 9px, 100% 100%, 100% 100%;
+    }
+    .b-slot.right-aligned .b-inner {
+      flex-direction: row-reverse; padding: 0 12px 0 10px; text-align: right;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 100% 50%, color-mix(in srgb, var(--tc, #0ea5e9) 24%, transparent), transparent 64%),
+        #09090b;
+      background-size: 9px 9px, 100% 100%, 100% 100%;
+    }
+    .b-slot.tbd .b-inner {
+      justify-content: center;
+      background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(255, 255, 255, 0.05) 10px 11.5px), #09090b;
+    }
+    .b-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--tc, #0ea5e9); }
+    .b-slot.right-aligned .b-bar { left: auto; right: 0; }
+    .b-unskew { transform: skewX(8deg); display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; }
+    .b-slot.right-aligned .b-unskew { transform: skewX(-8deg); flex-direction: row-reverse; }
+    .b-seed {
+      font-family: var(--font-display); font-size: 13px; font-weight: 400; color: #09090b; background: var(--gold);
+      width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1.5px solid #09090b;
+    }
+    .b-sp {
+      width: 58px; height: 58px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      background: #fde047; border: 2.5px solid #09090b; box-shadow: 3px 3px 0 #09090b; overflow: hidden;
+    }
+    .b-sp img {
+      width: 100%; height: 100%; object-fit: contain; object-position: var(--sp-pos, 50% 14%);
+      image-rendering: pixelated; transform: scale(var(--sp-scale, 1.48)); transform-origin: var(--sp-origin, 50% 18%);
+    }
+    .b-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .b-ace {
+      font-family: var(--font-display); font-size: 11.5px; font-weight: 400; letter-spacing: 0.1em;
+      color: var(--gold); text-transform: uppercase; white-space: nowrap;
+    }
+    .b-name {
+      font-family: var(--font-display); font-style: italic; font-size: 24px; font-weight: 400;
+      letter-spacing: 0.04em; color: #ffffff; line-height: 1; text-transform: uppercase;
+    }
+    .b-sub { font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+    .b-tbd {
+      transform: skewX(8deg); font-family: var(--font-display); font-style: italic; font-size: 16px;
+      font-weight: 400; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.56); text-transform: uppercase;
+    }
+    .b-slot.right-aligned .b-tbd { transform: skewX(-8deg); }
+    .b-slot.gf .b-tbd { transform: none; }
+
+    .b-pill {
+      position: absolute; transform: translate(-50%, -50%) skewX(-14deg);
+      font-family: var(--font-display); font-style: italic; font-size: 12.5px; font-weight: 400;
+      letter-spacing: 0.08em; color: #ffffff; background: #09090b;
+      border: 2px solid #ffffff; padding: 3px 14px; z-index: 29;
+      box-shadow: 4px 4px 0 #09090b; white-space: nowrap;
+    }
+    .b-pill.side-right { transform: translate(-50%, -50%) skewX(14deg); }
+    .b-pill > span { display: inline-block; transform: skewX(14deg); }
+    .b-pill.side-right > span { transform: skewX(-14deg); }
+    .b-pill.lit {
+      color: #09090b; background: #fde047; border: 2.5px solid #09090b;
+      box-shadow: 5px 5px 0 #ff2d3c, 0 0 24px rgba(253, 224, 71, 0.9);
+      transform: translate(-50%, -50%) skewX(-14deg) scale(1.14);
+    }
+    .b-pill.side-right.lit {
+      transform: translate(-50%, -50%) skewX(14deg) scale(1.14);
+    }
+
+    /* SS12: UPGRADED CHAMPIONSHIP TROPHY & PEDESTAL (STYLE 03) */
+    .b-pedestal {
+      position: absolute; left: 746px; top: 126px; width: 428px; height: 274px; z-index: 14;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px),
+        radial-gradient(circle at 50% 48%, rgba(253, 224, 71, 0.22), transparent 68%),
+        #09090b;
+      background-size: 10px 10px, 100% 100%, 100% 100%;
+      border: 4px solid #ffffff;
+      transform: rotate(-0.8deg);
+      box-shadow: 10px 10px 0 #fde047, 0 18px 42px rgba(0, 0, 0, 0.9);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .b-pedestal.lit {
+      border-color: #fde047;
+      transform: rotate(-0.8deg) scale(1.06) translateY(-5px);
+      box-shadow: 13px 13px 0 #ff2d3c, 0 0 54px rgba(253, 224, 71, 0.82);
+    }
+    .b-ped-tag {
+      background: #fde047; padding: 4px 22px; transform: skewX(-14deg);
+      border: 2.5px solid #09090b; box-shadow: 4px 4px 0 #ff2d3c;
+    }
+    .b-ped-tag > span {
+      display: inline-block; transform: skewX(14deg); font-family: var(--font-display); font-style: italic;
+      font-size: 15px; font-weight: 400; letter-spacing: 0.1em; color: #09090b; text-transform: uppercase;
+    }
+    .b-ped-sub {
+      font-family: var(--font-display); font-style: italic; font-size: 17px; font-weight: 400;
+      letter-spacing: 0.12em; color: #fde047; text-transform: uppercase; text-shadow: 2px 2px 0 #09090b;
+    }
+    .b-vs {
+      position: absolute; left: 960px; top: 524px; transform: translate(-50%, -50%) rotate(-8deg);
+      width: 60px; height: 60px; background: #18181b;
+      border: 3.5px solid #ffffff; display: flex; align-items: center; justify-content: center;
+      z-index: 32; box-shadow: 5px 5px 0 #fde047;
+    }
+    .b-vs.lit {
+      background: #fde047; border-color: #09090b;
+      transform: translate(-50%, -50%) rotate(-8deg) scale(1.18);
+      box-shadow: 6px 6px 0 #ffffff, 0 0 36px rgba(253, 224, 71, 0.95);
+    }
+    .b-vs > span {
+      font-family: var(--font-display); font-style: italic;
+      font-size: 26px; font-weight: 400; color: #ffffff;
+    }
+    .b-vs.lit > span { color: #09090b; }
+
+    /* SS11: BRACKET CALLOUT WITH LIVE INDICATOR + HOVER PULSE */
+    .b-callout {
+      position: absolute; left: 722px; top: 632px; width: 476px; min-height: 172px; z-index: 20;
+      transform: skewX(-8deg) rotate(-0.8deg);
+      background: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 2px), #09090b;
+      background-size: 10px 10px, 100% 100%;
+      border: 4px solid #ffffff;
+      box-shadow: 9px 9px 0 #0ea5e9, 0 16px 36px rgba(0, 0, 0, 0.9);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .b-callout.danger { box-shadow: 9px 9px 0 #ff2d3c, 0 16px 36px rgba(0, 0, 0, 0.92); }
+    .b-callout.gold { box-shadow: 9px 9px 0 #fde047, 0 16px 36px rgba(0, 0, 0, 0.92); }
+    .b-callout.hovered {
+      border-color: #fde047;
+      box-shadow: 11px 11px 0 #fde047, 0 0 38px rgba(253, 224, 71, 0.65);
+    }
+    .b-callout-indicator {
+      position: absolute; top: -14px; right: 20px;
+      padding: 3px 12px; background: #fde047; color: #09090b;
+      border: 2.5px solid #09090b; box-shadow: 3px 3px 0 #ff2d3c;
+      font-family: var(--font-display); font-size: 12.5px; font-weight: 400;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .b-callout-in {
+      transform: skewX(8deg); padding: 16px 26px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .b-callout-tag {
+      font-family: var(--font-display); font-style: italic; font-size: 15px; font-weight: 400;
+      letter-spacing: 0.1em; color: #ffffff; background: #0ea5e9; border: 2px solid #ffffff;
+      padding: 3px 18px; transform: skewX(-10deg); text-transform: uppercase;
+    }
+    .b-callout.danger .b-callout-tag { background: #ff2d3c; }
+    .b-callout.gold .b-callout-tag { background: #fde047; color: #09090b; border-color: #09090b; }
+    .b-callout-title {
+      font-family: var(--font-display); font-style: italic; font-size: 27px; font-weight: 400;
+      letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase; line-height: 1.1;
+    }
+    .b-callout-sub { font-family: var(--font-ui); font-size: 14.5px; font-weight: 700; color: #e2e8f0; line-height: 1.3; }
+    .b-callout-sub strong { color: #fde047; }
+
+    /* QF1 Deep-Zoom Floating Spotlight Badge (1:05–1:15) */
+    #qf1-zoom-card {
+      position: absolute; right: 78px; top: 312px; width: 620px; z-index: 28;
+      background: radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px), #09090b;
+      background-size: 10px 10px, 100% 100%;
+      border: 4px solid #ffffff; transform: skewX(-8deg) rotate(-1deg);
+      box-shadow: 12px 12px 0 #fde047, 0 24px 52px rgba(0, 0, 0, 0.94);
+      padding: 28px 34px; opacity: 0; visibility: hidden;
+    }
+    .qf1-zc-in { transform: skewX(8deg); display: flex; flex-direction: column; gap: 12px; }
+    .qf1-zc-tag {
+      align-self: flex-start; padding: 4px 18px; background: #ff2d3c; color: #ffffff;
+      border: 2.5px solid #ffffff; font-family: var(--font-display); font-size: 16px;
+      letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 4px 4px 0 #fde047;
+    }
+    .qf1-zc-title {
+      font-family: var(--font-display); font-style: italic; font-size: 46px; font-weight: 400;
+      color: #ffffff; line-height: 1.02; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .qf1-zc-title span { color: #fde047; }
+    .qf1-zc-sub {
+      font-family: var(--font-ui); font-size: 18px; font-weight: 700; color: #e2e8f0; line-height: 1.38;
+    }
+
+    /* 3-Act Structure Overlay (53.6s – 64.8s) */
+    #acts-overlay {
+      position: absolute; inset: 0; z-index: 26; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 26px; padding-bottom: 58px;
+      background: rgba(5, 7, 14, 0.88); opacity: 0; visibility: hidden;
+    }
+    .acts-eyebrow {
+      background: #fde047; border: 3.5px solid #09090b; padding: 7px 30px;
+      transform: skewX(-12deg) rotate(-0.8deg); box-shadow: 7px 7px 0 #ff2d3c;
+    }
+    .acts-eyebrow > span {
+      display: inline-block; transform: skewX(12deg); font-family: var(--font-display);
+      font-style: italic; font-size: 22px; font-weight: 400; letter-spacing: 0.1em; color: #09090b;
+    }
+    .acts-grid { display: flex; align-items: stretch; gap: 28px; }
+    .act-card {
+      width: 452px; padding: 28px 30px;
+      background: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 2px), #09090b;
+      background-size: 10px 10px, 100% 100%;
+      border: 4px solid #ffffff; transform: skewX(-7deg);
+      box-shadow: 10px 10px 0 var(--ac-col, #0ea5e9), 0 20px 44px rgba(0, 0, 0, 0.88);
+    }
+    .act-card.hovered {
+      border-color: #fde047;
+      box-shadow: 12px 12px 0 #fde047, 0 0 36px rgba(253, 224, 71, 0.55);
+    }
+    .act-card-in { transform: skewX(7deg); display: flex; flex-direction: column; gap: 10px; }
+    .act-num {
+      font-family: var(--font-display); font-size: 16px; font-weight: 400;
+      letter-spacing: 0.14em; color: var(--ac-col, #0ea5e9); text-transform: uppercase;
+    }
+    .act-title {
+      font-family: var(--font-display); font-style: italic; font-size: 34px; font-weight: 400;
+      color: #ffffff; text-transform: uppercase; line-height: 1.05;
+    }
+    .act-desc { font-family: var(--font-ui); font-size: 16.5px; font-weight: 700; color: #e2e8f0; line-height: 1.38; }
+    .acts-chips { display: flex; gap: 16px; margin-top: 6px; }
+    .act-chip {
+      padding: 8px 22px; background: #09090b;
+      border: 2.5px solid rgba(255, 255, 255, 0.35); transform: skewX(-12deg);
+      font-family: var(--font-display); font-style: italic; font-size: 18px; font-weight: 400;
+      letter-spacing: 0.08em; color: #a1a1aa; text-transform: uppercase;
+    }
+    .act-chip > span { display: inline-block; transform: skewX(12deg); }
+    .act-chip.lit {
+      background: #fde047; border: 3px solid #09090b; color: #09090b;
+      transform: skewX(-12deg) translateY(-5px) scale(1.06);
+      box-shadow: 6px 6px 0 #ff2d3c, 0 0 26px rgba(253, 224, 71, 0.72);
+    }
+
+    /* =========================================================================
+       SCENE 8: 5-RULE BROADCAST STAGE (75.2s – 158.0s) — SS13 STYLE 03 + HOVER
+       ========================================================================= */
+    .rules-stage {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 22px; padding: 66px 80px 144px;
+    }
+    .rules-rail { display: flex; align-items: center; gap: 14px; }
+    .r-pill {
+      padding: 7px 22px; background: #09090b;
+      border: 2.5px solid rgba(255, 255, 255, 0.32); transform: skewX(-14deg);
+      font-family: var(--font-display); font-size: 16px; font-weight: 400;
+      letter-spacing: 0.08em; color: #71717a; text-transform: uppercase;
+    }
+    .r-pill > span { display: inline-block; transform: skewX(14deg); }
+    .r-pill.active {
+      background: #fde047; border: 3px solid #09090b; color: #09090b;
+      transform: skewX(-14deg) scale(1.08) translateY(-3px);
+      box-shadow: 5px 5px 0 #ff2d3c, 0 0 24px rgba(253, 224, 71, 0.65);
+    }
+    .r-pill.done { border-color: #0ea5e9; color: #7dd3fc; }
+
+    .rule-panel {
+      position: relative; width: 1400px; min-height: 556px;
+      background: radial-gradient(rgba(255, 255, 255, 0.07) 1.6px, transparent 2.1px), #09090b;
+      background-size: 11px 11px, 100% 100%;
+      border: 4.5px solid #ffffff;
+      transform: skewX(-5deg) rotate(-0.5deg);
+      box-shadow: 14px 14px 0 var(--rp-col, #fde047), 0 28px 66px rgba(0, 0, 0, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 40px 58px;
+    }
+    .rule-panel.active { display: flex; }
+    .rule-panel-in {
+      transform: skewX(5deg); width: 100%; display: flex; flex-direction: column;
+      align-items: center; text-align: center; gap: 22px;
+    }
+    .rule-badge {
+      background: var(--rp-col, #fde047); color: #09090b; padding: 6px 26px;
+      transform: skewX(-12deg); border: 3px solid #09090b; box-shadow: 5px 5px 0 #ffffff;
+    }
+    .rule-badge > span {
+      display: inline-block; transform: skewX(12deg); font-family: var(--font-display);
+      font-style: italic; font-size: 18px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .rule-h1 {
+      font-family: var(--font-display); font-style: italic; font-size: 58px; font-weight: 400;
+      letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase; line-height: 1.04;
+      text-shadow: 4px 4px 0 #09090b;
+    }
+    .rule-h1 strong { color: #fde047; font-weight: 400; }
+    .rule-lead {
+      max-width: 1080px; font-family: var(--font-ui); font-size: 22px; font-weight: 700;
+      color: #e2e8f0; line-height: 1.4;
+    }
+    .rule-lead strong { color: #ffffff; }
+
+    /* Rule sub-cards with Style 03 Ink + Active Hover Pop */
+    .r1-grid { display: flex; gap: 26px; width: 100%; justify-content: center; margin-top: 8px; }
+    .r1-box {
+      flex: 1; max-width: 390px; padding: 24px 22px; background: #121218;
+      border: 3.5px solid #ffffff; transform: skewX(-8deg);
+      box-shadow: 8px 8px 0 var(--rb-col, #0ea5e9);
+    }
+    .r1-box.hovered {
+      background: #1c1917; border-color: #fde047;
+      transform: skewX(-8deg) translateY(-8px) scale(1.06);
+      box-shadow: 11px 11px 0 #fde047, 0 0 34px rgba(253, 224, 71, 0.55);
+    }
+    .r1-box-in { transform: skewX(8deg); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .r1-big {
+      font-family: var(--font-display); font-style: italic; font-size: 46px; font-weight: 400;
+      color: var(--rb-col, #0ea5e9); font-variant-numeric: tabular-nums; line-height: 1;
+    }
+    .r1-lbl { font-family: var(--font-display); font-size: 16px; font-weight: 400; letter-spacing: 0.1em; color: #ffffff; text-transform: uppercase; }
+    .ball-row { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .pball {
+      width: 26px; height: 26px; border-radius: 50%; position: relative;
+      background: linear-gradient(180deg, #ff2d3c 0 45%, #09090b 45% 55%, #ffffff 55% 100%);
+      border: 2.5px solid #09090b; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+    .pball::after {
+      content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 8px; height: 8px; border-radius: 50%; background: #ffffff; border: 2px solid #09090b;
+    }
+    .pball.fainted { filter: grayscale(1) brightness(0.45); opacity: 0.55; }
+    .pball.asleep {
+      background: linear-gradient(180deg, #a78bfa 0 45%, #09090b 45% 55%, #e9d5ff 55% 100%);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.95);
+    }
+
+    .r2-split { display: flex; gap: 28px; width: 100%; margin-top: 6px; }
+    .r2-side {
+      flex: 1; padding: 26px 28px; background: #121218; transform: skewX(-6deg);
+      border: 3.5px solid #ffffff; box-shadow: 8px 8px 0 #0ea5e9;
+    }
+    .r2-side.banned { box-shadow: 8px 8px 0 #ff2d3c; }
+    .r2-side.hovered {
+      border-color: #fde047;
+      transform: skewX(-6deg) translateY(-7px) scale(1.04);
+      box-shadow: 11px 11px 0 #fde047, 0 0 34px rgba(253, 224, 71, 0.55);
+    }
+    .r2-in { transform: skewX(6deg); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .r2-head {
+      font-family: var(--font-display); font-size: 16.5px; font-weight: 400; letter-spacing: 0.12em;
+      color: #0ea5e9; text-transform: uppercase;
+    }
+    .r2-side.banned .r2-head { color: #ff2d3c; }
+    .r2-big {
+      font-family: var(--font-display); font-style: italic; font-size: 38px; font-weight: 400;
+      color: #ffffff; text-transform: uppercase;
+    }
+    .r2-ban-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .ban-chip {
+      padding: 8px 18px; background: #7f1d1d; border: 2.5px solid #ffffff;
+      box-shadow: 4px 4px 0 #09090b;
+      font-family: var(--font-display); font-style: italic; font-size: 19px; font-weight: 400;
+      color: #ffffff; text-decoration: line-through; letter-spacing: 0.06em;
+    }
+    .allow-chip {
+      padding: 8px 22px; background: #0284c7; border: 2.5px solid #ffffff;
+      box-shadow: 4px 4px 0 #09090b;
+      font-family: var(--font-display); font-size: 17px; font-weight: 400; color: #ffffff; letter-spacing: 0.08em;
+    }
+    .fr-demo-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 28px;
+      background: #065f46; border: 3px solid #ffffff;
+      box-shadow: 6px 6px 0 #fde047;
+      font-family: var(--font-display); font-style: italic; font-size: 28px; font-weight: 400;
+      color: #ffffff; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+    }
+
+    .ai-grid { display: flex; gap: 20px; width: 100%; justify-content: center; margin-top: 8px; }
+    .ai-chip {
+      flex: 1; max-width: 292px; padding: 20px 18px; background: #121218;
+      border: 3px solid rgba(255, 255, 255, 0.35); transform: skewX(-8deg);
+      box-shadow: 6px 6px 0 #09090b;
+    }
+    .ai-chip.lit {
+      background: #0ea5e9; border: 3.5px solid #ffffff;
+      transform: skewX(-8deg) translateY(-8px) scale(1.06);
+      box-shadow: 9px 9px 0 #fde047, 0 0 32px rgba(253, 224, 71, 0.65);
+    }
+    .ai-chip-in { transform: skewX(8deg); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ai-idx { font-family: var(--font-display); font-size: 14px; font-weight: 400; letter-spacing: 0.14em; color: var(--gold); }
+    .ai-chip.lit .ai-idx { color: #09090b; }
+    .ai-name { font-family: var(--font-display); font-style: italic; font-size: 25px; font-weight: 400; color: #ffffff; text-transform: uppercase; }
+
+    /* =========================================================================
+       SCENE 9: ARENA REVEAL & LANCE / WALLACE PROFILES (2:47+) — PATTERNS + HOVER
+       ========================================================================= */
+    .arena-banner-wrap {
+      position: absolute; left: 0; right: 0; bottom: 158px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0;
+    }
+    .arena-venue-tag {
+      background: #fde047; color: #09090b; padding: 6px 28px; transform: skewX(-14deg) rotate(-0.8deg);
+      border: 3px solid #09090b; box-shadow: 5px 5px 0 #ffffff;
+    }
+    .arena-venue-tag > span {
+      display: inline-block; transform: skewX(14deg); font-family: var(--font-display); font-style: italic;
+      font-size: 18px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .arena-venue-title {
+      background: #09090b; border: 4px solid #ffffff; padding: 16px 56px;
+      transform: skewX(-10deg) rotate(-0.8deg); box-shadow: 11px 11px 0 #ff2d3c, -10px -6px 0 #0ea5e9;
+    }
+    .arena-venue-title > span {
+      display: inline-block; transform: skewX(10deg); font-family: var(--font-display); font-style: italic;
+      font-size: 54px; font-weight: 400; letter-spacing: 0.06em; color: #ffffff; text-transform: uppercase;
+    }
+
+    /* Fighter Profile Cards (Lance 167.5–179.6s, Wallace 173.3–179.6s) */
+    .profile-card {
+      position: absolute; top: 108px; width: 820px; height: 730px;
+      background: #09090b; border: 4.5px solid #ffffff;
+      transform: skewX(-6deg) rotate(-0.8deg); overflow: hidden; opacity: 0;
+    }
+    .profile-card.left {
+      left: 72px;
+      box-shadow: 14px 14px 0 #ff2d3c, 0 24px 60px rgba(0, 0, 0, 0.94);
+    }
+    .profile-card.right {
+      right: 72px; transform: skewX(6deg) rotate(0.8deg);
+      box-shadow: -14px 14px 0 #0ea5e9, 0 24px 60px rgba(0, 0, 0, 0.94);
+    }
+    /* Distinct Comic Background Patterns for Lance (Crimson Halftone + Dragon Slash Stripes) & Wallace (Cyan Halftone + Water Wave Ripples) */
+    .profile-in {
+      width: 100%; height: 100%; transform: skewX(6deg); padding: 30px 44px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background:
+        radial-gradient(rgba(255, 45, 60, 0.24) 2px, transparent 2.5px),
+        repeating-linear-gradient(-40deg, transparent 0 28px, rgba(255, 45, 60, 0.14) 28px 36px, transparent 36px 56px, rgba(253, 224, 71, 0.07) 56px 60px),
+        radial-gradient(circle at 80% 34%, rgba(255, 45, 60, 0.36), transparent 64%),
+        #09090b;
+      background-size: 13px 13px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .profile-card.right .profile-in {
+      transform: skewX(-6deg);
+      background:
+        radial-gradient(rgba(14, 165, 233, 0.24) 2px, transparent 2.5px),
+        repeating-radial-gradient(circle at 24% 38%, transparent 0 32px, rgba(14, 165, 233, 0.16) 32px 36px, transparent 36px 64px),
+        radial-gradient(circle at 22% 36%, rgba(14, 165, 233, 0.36), transparent 66%),
+        #09090b;
+      background-size: 13px 13px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .profile-card.right .profile-top { flex-direction: row-reverse; text-align: right; }
+    .profile-art {
+      height: 390px; object-fit: contain;
+      filter: drop-shadow(8px 8px 0 rgba(0, 0, 0, 0.85)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.25));
+    }
+    .profile-ace-wrap {
+      margin-top: 12px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 16px; background: #fde047; border: 3px solid #09090b;
+      box-shadow: 6px 6px 0 #ff2d3c; transform: skewX(-8deg);
+    }
+    .profile-card.right .profile-ace-wrap { box-shadow: -6px 6px 0 #0ea5e9; transform: skewX(8deg); }
+    .profile-ace {
+      width: 158px; height: 158px; transform: skewX(8deg);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+    }
+    .profile-ace.flip-right { transform: skewX(8deg) scaleX(-1); }
+    .profile-card.right .profile-ace { transform: skewX(-8deg); }
+
+    .profile-traits { display: flex; flex-direction: column; gap: 12px; }
+    .trait-row {
+      padding: 13px 22px; background: rgba(9, 9, 11, 0.92);
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      border-left: 7px solid var(--tr-col, #ff2d3c);
+      box-shadow: 5px 5px 0 #09090b;
+      font-family: var(--font-display); font-style: italic; font-size: 24px; font-weight: 400;
+      letter-spacing: 0.06em; color: #ffffff; text-transform: uppercase;
+    }
+    .profile-card.right .trait-row {
+      border-left: 2.5px solid rgba(255, 255, 255, 0.45); border-right: 7px solid #0ea5e9; text-align: right;
+    }
+    .trait-row.hovered {
+      background: #fde047; color: #09090b; border-color: #09090b;
+      transform: translateX(10px) scale(1.03);
+      box-shadow: 7px 7px 0 #ff2d3c;
+    }
+    .profile-card.right .trait-row.hovered {
+      transform: translateX(-10px) scale(1.03);
+      box-shadow: -7px 7px 0 #0ea5e9;
+    }
+
+    /* =========================================================================
+       SCENE 10: EXTENDED STYLE 03 VS CLASH + 6-POKEMON BULBAPEDIA MANGA PANELS (SS3!)
+       ========================================================================= */
+    #vs-clash {
+      position: absolute; inset: 0; z-index: 42; display: flex; align-items: center; justify-content: center;
+      background: #09090b; opacity: 0; visibility: hidden; overflow: hidden;
+    }
+    .vs-ribbon {
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%) skewX(-12deg) rotate(-1deg);
+      z-index: 12; background: #fde047; border: 3.5px solid #09090b; padding: 8px 38px;
+      box-shadow: 7px 7px 0 #ffffff, 0 10px 26px rgba(0, 0, 0, 0.9);
+    }
+    .vs-ribbon > span {
+      display: inline-block; transform: skewX(12deg); font-family: var(--font-display); font-style: italic;
+      font-size: 22px; font-weight: 400; letter-spacing: 0.1em; color: #09090b; text-transform: uppercase;
+    }
+
+    /* Left & Right 6-Pokémon Full-Bleed Manga Side Columns (Zero Black Gaps!) */
+    .vs-manga-col {
+      position: absolute; top: 0; bottom: 0; width: 326px; z-index: 9;
+      display: flex; flex-direction: column; justify-content: stretch; gap: 0;
+      padding: 0;
+    }
+    .vs-manga-col.left {
+      left: 0; border-right: 5px solid #ffffff;
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      box-shadow: 10px 0 28px rgba(0, 0, 0, 0.72);
+    }
+    .vs-manga-col.right {
+      right: 0; border-left: 5px solid #ffffff;
+      background: linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%);
+      box-shadow: -10px 0 28px rgba(0, 0, 0, 0.72);
+    }
+    .vs-manga-cell {
+      position: relative; flex: 1; overflow: hidden;
+      background:
+        radial-gradient(rgba(0, 0, 0, 0.24) 1.6px, transparent 2px),
+        linear-gradient(135deg, #ff2d3c 0%, #991b1b 100%);
+      background-size: 9px 9px, 100% 100%;
+      border-bottom: 3.5px solid rgba(255, 255, 255, 0.92);
+      border-left: 6px solid #fde047;
+      display: flex; align-items: center; justify-content: space-between; padding: 4px 18px;
+      opacity: 0;
+    }
+    .vs-manga-cell:last-child { border-bottom: none; }
+    .vs-manga-col.right .vs-manga-cell {
+      background:
+        radial-gradient(rgba(0, 0, 0, 0.24) 1.6px, transparent 2px),
+        linear-gradient(225deg, #0ea5e9 0%, #075985 100%);
+      background-size: 9px 9px, 100% 100%;
+      border-left: none;
+      border-right: 6px solid #fde047;
+      flex-direction: row-reverse;
+    }
+    .vs-manga-art {
+      height: 146px; width: 146px; object-fit: contain;
+      filter: drop-shadow(5px 5px 0 rgba(9, 9, 11, 0.92)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.38));
+    }
+    .vs-manga-meta {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    }
+    .vs-manga-col.right .vs-manga-meta { align-items: flex-start; }
+    .vs-manga-num {
+      padding: 2px 9px; background: #fde047; color: #09090b; border: 2px solid #09090b;
+      box-shadow: 2px 2px 0 #09090b;
+      font-family: var(--font-display); font-size: 13px; font-weight: 400; letter-spacing: 0.08em;
+    }
+    .vs-manga-name {
+      font-family: var(--font-display); font-style: italic; font-size: 20px; font-weight: 400;
+      color: #ffffff; text-transform: uppercase; letter-spacing: 0.03em;
+      text-shadow: 2.5px 2.5px 0 #09090b; line-height: 1.05; white-space: nowrap;
+    }
+
+    .vs-stage {
+      display: flex; gap: 18px; width: 1460px; height: 1220px; transform: skewX(-9deg); z-index: 4;
+    }
+    .vs-half {
+      position: relative; flex: 1; height: 100%; overflow: hidden;
+      border-left: 6px solid #ffffff; border-right: 6px solid #ffffff;
+    }
+    .vs-half.left {
+      background: radial-gradient(rgba(0,0,0,0.28) 2px, transparent 2.5px), linear-gradient(180deg, #ff2d3c 0%, #dc2626 58%, #7f1d1d 100%);
+      background-size: 12px 12px, 100% 100%;
+    }
+    .vs-half.right {
+      background: radial-gradient(rgba(0,0,0,0.28) 2px, transparent 2.5px), linear-gradient(180deg, #0ea5e9 0%, #0284c7 58%, #082f49 100%);
+      background-size: 12px 12px, 100% 100%;
+    }
+    .vs-rays {
+      position: absolute; inset: -240px;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.18) 0 4deg, transparent 4deg 16deg);
+      mix-blend-mode: screen;
+    }
+    .vs-img {
+      position: absolute; left: 50%; top: 39%; transform: translate(-50%, -50%) skewX(9deg);
+      height: 615px; object-fit: contain;
+      filter: drop-shadow(12px 16px 0 rgba(9, 9, 11, 0.85)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.25));
+    }
+    .vs-half::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(9,9,11,0.45) 0%, transparent 24%, transparent 64%, rgba(9,9,11,0.72) 100%);
+    }
+    .vs-nameplate {
+      position: absolute; left: 0; right: 0; bottom: 298px; padding: 14px 48px; z-index: 5;
+      background: linear-gradient(90deg, rgba(9,9,11,0.96) 0%, #09090b 100%);
+      border-top: 4px solid #fde047; border-bottom: 4px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.82);
+    }
+    .vs-half.left .vs-nameplate { padding-left: 162px; }
+    .vs-half.right .vs-nameplate { padding-right: 162px; }
+    .vs-np-in { transform: skewX(9deg); }
+    .vs-half.right .vs-np-in { text-align: right; }
+    .vs-role { font-family: var(--font-display); font-size: 18px; font-weight: 400; letter-spacing: 0.14em; color: #fde047; text-transform: uppercase; }
+    .vs-nm { font-family: var(--font-display); font-style: italic; font-size: 64px; font-weight: 400; color: #ffffff; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; text-shadow: 4px 4px 0 #09090b; }
+
+    /* Center Glowing Slash Beam + Winged Esports VS Emblem */
+    .vs-slash-beam {
+      position: absolute; left: 50%; top: -80px; width: 16px; height: 1240px; z-index: 11;
+      transform: translateX(-50%) rotate(9deg);
+      background: linear-gradient(180deg, #ffffff 0%, #fde047 50%, #ffffff 100%);
+      border-left: 4px solid #09090b; border-right: 4px solid #09090b;
+      box-shadow: 0 0 36px rgba(253, 224, 71, 0.92), 0 0 80px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+    .vs-center-diamond {
+      position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) rotate(-8deg);
+      width: 188px; height: 164px; z-index: 13;
+      background: linear-gradient(145deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+      border: 6px solid #09090b;
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 54px rgba(253, 224, 71, 0.92);
+      filter: drop-shadow(10px 10px 0 #ffffff) drop-shadow(0 0 28px rgba(253, 224, 71, 0.85));
+    }
+    .vs-center-diamond::before {
+      content: ''; position: absolute; inset: 8px;
+      background: #09090b;
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+    }
+    .vs-center-diamond > span {
+      position: relative; z-index: 2;
+      transform: skewX(-6deg); font-family: var(--font-display); font-style: italic;
+      font-size: 82px; font-weight: 400; color: #fde047;
+      text-shadow: 4px 4px 0 #ff2d3c, -2px -2px 0 #38bdf8;
+    }
+    .vs-bottom-strip {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      z-index: 12; display: flex; gap: 18px;
+    }
+    .vs-stat-pill {
+      padding: 8px 24px; background: #09090b; border: 3px solid #ffffff;
+      transform: skewX(-14deg); box-shadow: 5px 5px 0 #fde047;
+      font-family: var(--font-display); font-style: italic; font-size: 18px; font-weight: 400;
+      letter-spacing: 0.08em; color: #ffffff; text-transform: uppercase;
+    }
+    .vs-stat-pill > span { display: inline-block; transform: skewX(14deg); }
+    .vs-stat-pill.lit {
+      background: #fde047; color: #09090b; border-color: #09090b;
+      transform: skewX(-14deg) translateY(-4px) scale(1.06);
+      box-shadow: 6px 6px 0 #ff2d3c;
+    }
+
+    #transition-flash {
+      position: absolute; inset: 0; z-index: 60; background: #ffffff; opacity: 0; pointer-events: none;
+    }
+
+    #preview-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(5, 9, 20, 0.94); border: 1px solid #38bdf8; border-radius: 8px;
+      padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 9999; font-size: 13px;
+    }
+    #preview-bar button, #preview-bar select {
+      background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 4px; padding: 4px 8px; cursor: pointer;
+    }
+    body.render-mode #preview-bar { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <!-- Layer 1: Local Indigo Dragon Chamber Backdrop -->
+      <div id="chamber-bg">
+        <img id="chamber-img" src="./assets/bg/indigo_dragon_chamber.png" alt="Indigo Dragon Chamber" />
+      </div>
+      <div class="chamber-vignette"></div>
+
+      <!-- Layer 2: Style 03 Manga Ink Halftone Backdrop -->
+      <div id="kinetic-bg">
+        <div class="bg-slash-left"></div>
+        <div class="bg-slash-right"></div>
+        <div class="bg-rays"></div>
+        <div class="bg-speedlines"></div>
+      </div>
+
+      <!-- Layer 3: Deterministic Particles & Speed-Streaks Canvas -->
+      <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Persistent Top Style 03 Scorebug Crest -->
+      <div class="top-crest" id="top-crest">
+        <div class="crest-tag"><span id="crest-left">EPISODE 1</span></div>
+        <div class="crest-title-box"><div class="crest-title" id="crest-title">CHAMPIONSHIP 6V6 TOURNAMENT</div></div>
+        <div class="crest-sub"><span id="crest-right">INDIGO DRAGON CHAMBER</span></div>
+      </div>
+
+      <!-- ===============================================================
+           SCENE 1: DREAM MATCH HOOK (0.0s – 6.2s) — SS6 + 1x SPRITES
+           =============================================================== -->
+      <section class="scene" id="scene-hook">
+        <div class="hook-wrap">
+          <div class="hook-eyebrow"><span>DREAM CHAMPION CLASH • FULL 6V6</span></div>
+          <div class="hook-duel-row">
+            <div class="hook-card" id="hook-left" style="--hc-accent:#ff2d3c;">
+              <div class="hook-card-in">
+                <div class="hook-sprites">
+                  <canvas class="anim-sprite hook-trainer" width="150" height="168" data-gif="./assets/sprites/lance_anim.gif"></canvas>
+                  <canvas class="anim-sprite hook-poke flip-right" width="186" height="186" data-gif="./assets/sprites/dragonite_anim.gif"></canvas>
+                </div>
+                <div class="hook-meta">
+                  <div class="hook-role">KANTO / JOHTO</div>
+                  <div class="hook-name">LANCE</div>
+                  <div class="hook-sub">DRAGON MASTER • 6V6</div>
+                </div>
+              </div>
+            </div>
+            <div class="hook-vs" id="hook-vs"><span>VS</span></div>
+            <div class="hook-card right" id="hook-right" style="--hc-accent:#a78bfa;">
+              <div class="hook-card-in">
+                <div class="hook-sprites">
+                  <canvas class="anim-sprite hook-poke" width="186" height="186" data-gif="./assets/sprites/garchomp_anim.gif"></canvas>
+                  <canvas class="anim-sprite hook-trainer" width="150" height="168" data-gif="./assets/sprites/cynthia_anim.gif"></canvas>
+                </div>
+                <div class="hook-meta">
+                  <div class="hook-role">SINNOH CHAMPION</div>
+                  <div class="hook-name">CYNTHIA</div>
+                  <div class="hook-sub">SINNOH LEGEND • 6V6</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hook-question">WHO WINS A <strong>FULL 6-ON-6</strong> CHAMPION SHOWDOWN?</div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 2: SF2 GARCHOMP VS CHARIZARD BROADCAST SHOWCASE (6.2s – 16.8s)
+           =============================================================== -->
+      <section class="scene" id="scene-showcase">
+        <div class="showcase-wrap">
+          <div class="showcase-frame" id="showcase-frame">
+            <div class="showcase-video-mask">
+              <img id="vgc-video-img" src="./assets/bg/sf2_frames/f_0001.jpg" alt="SF2 Garchomp vs Charizard HD-2D Broadcast Preview" />
+              <div class="vgc-live-pill"><span class="vgc-live-dot"></span><span>HD-2D CHAMPION BROADCAST PREVIEW</span></div>
+            </div>
+            <div class="sc-callout" id="sc-c1" style="top:-36px;left:50%;transform:translateX(-50%) skewX(-12deg);--sc-col:#fde047;">
+              <span><b>01 //</b>LIVE SCOREBUGS &amp; TURN TRACKING</span>
+            </div>
+            <div class="sc-callout" id="sc-c2" style="top:210px;right:-62px;--sc-col:#0ea5e9;">
+              <span><b>02 //</b>DAMAGE &amp; SPEED CALLOUTS</span>
+            </div>
+            <div class="sc-callout" id="sc-c3" style="bottom:36px;left:-56px;--sc-col:#ff2d3c;">
+              <span><b>03 //</b>HD-2D ARENA &amp; MOVESET DECKS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 3: STORY-GAME DISCLAIMER (16.8s – 29.2s) — SS9 + SLIDING LOGOS
+           =============================================================== -->
+      <section class="scene" id="scene-disclaimer">
+        <div class="disc-wrap">
+          <div class="disc-logo-stage">
+            <div class="disc-logo-banner" id="logo-vgc-banner" style="--lb-col:#ff2d3c;">
+              <div class="disc-logo-banner-in">
+                <img class="disc-logo-img" src="./assets/logos/vgc_worlds.png" alt="Pokémon World Championships VGC" />
+                <div class="disc-logo-stamp">✕ NOT OFFICIAL VGC FORMAT</div>
+              </div>
+            </div>
+            <div class="disc-logo-banner" id="logo-mainline-banner" style="--lb-col:#0ea5e9;">
+              <div class="disc-logo-banner-in">
+                <img class="disc-logo-img sm" src="./assets/logos/emerald.svg" alt="Pokémon Emerald" />
+                <img class="disc-logo-img sm" src="./assets/logos/platinum.png" alt="Pokémon Platinum" />
+                <img class="disc-logo-img sm" src="./assets/logos/pokemon_main.png" alt="Pokémon Mainline" />
+                <div class="disc-logo-stamp yes">✓ MAINLINE STORY SPIRIT</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disc-card" id="disc-card">
+            <div class="disc-inner">
+              <div class="disc-eyebrow"><span>QUICK DISCLAIMER</span></div>
+              <div class="disc-title">PURE <strong>MAINLINE STORY-GAME</strong> CHAMPION BATTLES</div>
+              <div class="disc-compare">
+                <div class="disc-pill no" id="disc-pill-no">
+                  <div class="disc-pill-in">
+                    <div class="disc-pill-tag">✕ NOT PRO CIRCUITS</div>
+                    <div class="disc-pill-main">NO VGC / OFFICIAL CIRCUIT RULES</div>
+                    <div class="disc-pill-sub">Built from a mainline RPG fan’s perspective — not competitive VGC doubles.</div>
+                  </div>
+                </div>
+                <div class="disc-pill yes" id="disc-pill-yes">
+                  <div class="disc-pill-in">
+                    <div class="disc-pill-tag">✓ STORY-GAME SPIRIT</div>
+                    <div class="disc-pill-main">FINAL CHAMPION SHOWDOWNS</div>
+                    <div class="disc-pill-sub">Full 6v6 single-elimination drama inspired by iconic endgame Champion battles.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 4: FULL TOURNAMENT REVEAL (29.2s – 38.0s) — SS10 ALL ANIMATED
+           =============================================================== -->
+      <section class="scene" id="scene-reveal">
+        <div class="reveal-wrap">
+          <div class="reveal-title-card" id="reveal-title-card">
+            <div class="reveal-title-in">
+              <div class="reveal-kicker">SINGLE-ELIMINATION CHAMPIONSHIP</div>
+              <div class="reveal-main">8 CHAMPIONS • FULL 6V6 BRACKET</div>
+              <div class="reveal-subrow">
+                <span class="reveal-chip">ONE BATTLE PER VIDEO</span>
+                <span class="reveal-chip">THREE-ACT COVERAGE</span>
+                <span class="reveal-chip">KICKING OFF RIGHT NOW</span>
+              </div>
+            </div>
+          </div>
+          <div class="reveal-roster" id="reveal-roster"></div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 5–7: BRACKET WALKTHROUGH & 3-ACT STRUCTURE (38.0s – 75.2s)
+           =============================================================== -->
+      <section class="scene" id="scene-bracket">
+        <div id="bracket-camera">
+          <svg class="brk-bg-pokeball" viewBox="0 0 400 400" aria-hidden="true">
+            <defs><clipPath id="ep1-pb-clip"><circle cx="200" cy="200" r="184"/></clipPath></defs>
+            <g clip-path="url(#ep1-pb-clip)">
+              <rect x="0" y="0" width="400" height="200" fill="#ff2d3c"/>
+              <rect x="0" y="200" width="400" height="200" fill="#f8fafc"/>
+              <rect x="0" y="182" width="400" height="36" fill="#09090b"/>
+            </g>
+            <circle cx="200" cy="200" r="184" fill="none" stroke="#ffffff" stroke-width="10"/>
+            <circle cx="200" cy="200" r="192" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.72"/>
+            <circle cx="200" cy="200" r="54" fill="#09090b" stroke="#ffffff" stroke-width="8"/>
+            <circle cx="200" cy="200" r="30" fill="#f8fafc" stroke="#09090b" stroke-width="5"/>
+            <circle cx="200" cy="200" r="14" fill="#fde047"/>
+          </svg>
+          <div class="round-label" style="left:118px;width:164px;"><span>QUARTERFINALS</span></div>
+          <div class="round-label" style="left:484px;width:148px;"><span>SEMIFINAL 1</span></div>
+          <div class="round-label side-right" style="left:1288px;width:148px;"><span>SEMIFINAL 2</span></div>
+          <div class="round-label side-right" style="left:1638px;width:164px;"><span>QUARTERFINALS</span></div>
+
+          <svg id="wires-svg" viewBox="0 0 1920 1080"></svg>
+
+          <div class="b-pill" id="bp-qf1" style="left:200px;top:272px;"><span>QUARTERFINAL 1</span></div>
+          <div class="b-pill" id="bp-qf2" style="left:200px;top:776px;"><span>QUARTERFINAL 2</span></div>
+          <div class="b-pill side-right" id="bp-qf3" style="left:1720px;top:272px;"><span>QUARTERFINAL 3</span></div>
+          <div class="b-pill side-right" id="bp-qf4" style="left:1720px;top:776px;"><span>QUARTERFINAL 4</span></div>
+          <div class="b-pill" id="bp-sf1" style="left:558px;top:524px;"><span>SEMIFINAL 1</span></div>
+          <div class="b-pill side-right" id="bp-sf2" style="left:1362px;top:524px;"><span>SEMIFINAL 2</span></div>
+
+          <div id="b-slots-layer"></div>
+          <div class="b-vs" id="b-vs"><span>VS</span></div>
+
+          <!-- SS12: Ornate Multi-Layered Championship Trophy & Pedestal -->
+          <div class="b-pedestal" id="b-pedestal">
+            <div class="b-ped-tag"><span>CHAMPIONSHIP FINAL</span></div>
+            <svg width="152" height="142" viewBox="0 0 160 148" fill="none" style="filter:drop-shadow(0 8px 16px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(253,224,71,0.55));">
+              <defs>
+                <linearGradient id="trGold" x1="20" y1="10" x2="140" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fef9c3"/>
+                  <stop offset="35%" stop-color="#fde047"/>
+                  <stop offset="72%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#a16207"/>
+                </linearGradient>
+                <linearGradient id="trShine" x1="56" y1="14" x2="82" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="trBase" x1="36" y1="112" x2="124" y2="140" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#27272a"/>
+                  <stop offset="50%" stop-color="#09090b"/>
+                  <stop offset="100%" stop-color="#18181b"/>
+                </linearGradient>
+              </defs>
+              <!-- Radial Starburst Behind Trophy -->
+              <circle cx="80" cy="54" r="46" fill="#fde047" opacity="0.14"/>
+              <!-- Crimson Champion Ribbons -->
+              <path d="M50 100 L30 132 L44 126 L52 138 L66 104 Z" fill="#ff2d3c" stroke="#09090b" stroke-width="3"/>
+              <path d="M110 100 L130 132 L116 126 L108 138 L94 104 Z" fill="#0ea5e9" stroke="#09090b" stroke-width="3"/>
+              <!-- Ornate Sweeping Handles -->
+              <path d="M44 24 C16 24, 14 68, 48 74" stroke="url(#trGold)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M44 24 C16 24, 14 68, 48 74" stroke="#09090b" stroke-width="3" fill="none"/>
+              <path d="M116 24 C144 24, 146 68, 112 74" stroke="url(#trGold)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M116 24 C144 24, 146 68, 112 74" stroke="#09090b" stroke-width="3" fill="none"/>
+              <!-- Crown Rim -->
+              <path d="M42 16 H118 L113 28 H47 Z" fill="#fef08a" stroke="#09090b" stroke-width="3.2"/>
+              <!-- Faceted Chalice Cup -->
+              <path d="M45 24 H115 L108 66 C105 84, 94 94, 80 94 C66 94, 55 84, 52 66 Z" fill="url(#trGold)" stroke="#09090b" stroke-width="3.5"/>
+              <!-- Specular Metallic Sheen -->
+              <path d="M54 27 H68 L64 78 C58 72, 55 60, 54 27 Z" fill="url(#trShine)"/>
+              <!-- Center Pokéball Emblem Crest -->
+              <circle cx="80" cy="54" r="16" fill="#09090b" stroke="#ffffff" stroke-width="2.5"/>
+              <path d="M66 54 A14 14 0 0 1 94 54 Z" fill="#ff2d3c"/>
+              <path d="M66 54 A14 14 0 0 0 94 54 Z" fill="#ffffff"/>
+              <rect x="65" y="51.5" width="30" height="5" fill="#09090b"/>
+              <circle cx="80" cy="54" r="5" fill="#fde047" stroke="#09090b" stroke-width="2.2"/>
+              <!-- Fluted Stem -->
+              <path d="M72 93 H88 L93 114 H67 Z" fill="url(#trGold)" stroke="#09090b" stroke-width="3.2"/>
+              <rect x="60" y="109" width="40" height="8" rx="2" fill="#fde047" stroke="#09090b" stroke-width="3"/>
+              <!-- Tiered Champion Podium Base -->
+              <path d="M44 117 H116 L124 140 H36 Z" fill="url(#trBase)" stroke="#ffffff" stroke-width="3"/>
+              <rect x="54" y="123" width="52" height="11" fill="#fde047" stroke="#09090b" stroke-width="2"/>
+              <!-- Comic Sparkles -->
+              <path d="M26 14 L29 21 L36 24 L29 27 L26 34 L23 27 L16 24 L23 21 Z" fill="#ffffff"/>
+              <path d="M134 10 L137 16 L143 19 L137 22 L134 28 L131 22 L125 19 L131 16 Z" fill="#fde047"/>
+            </svg>
+            <div class="b-ped-sub">★ ULTIMATE CHAMPION TROPHY ★</div>
+          </div>
+
+          <div class="b-callout" id="b-callout">
+            <div class="b-callout-indicator" id="bc-ind">▶ LIVE BRACKET</div>
+            <div class="b-callout-in">
+              <div class="b-callout-tag" id="bc-tag">TOURNAMENT FORMAT</div>
+              <div class="b-callout-title" id="bc-title">8 CHAMPIONS • SINGLE ELIMINATION</div>
+              <div class="b-callout-sub" id="bc-sub">4 Quarterfinals → Semifinals → <strong>Championship Final</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deep-Zoom QF1 Spotlight Card (visible during 1:05–1:15 zoom on Lance vs Wallace!) -->
+        <div id="qf1-zoom-card">
+          <div class="qf1-zc-in">
+            <div class="qf1-zc-tag">▶ QUARTERFINAL 1 • EPISODE 1</div>
+            <div class="qf1-zc-title">LANCE <span>VS.</span> WALLACE</div>
+            <div class="qf1-zc-sub">Sets the tone for the entire 8-Champion bracket — whoever wins claims early momentum and puts the whole field on notice.</div>
+          </div>
+        </div>
+
+        <!-- 3-Act Structure Overlay (53.6s – 64.8s) -->
+        <div id="acts-overlay">
+          <div class="acts-eyebrow"><span>FULL 6V6 • RENDERED ACROSS THREE ACTS</span></div>
+          <div class="acts-grid">
+            <div class="act-card" id="act-c1" style="--ac-col:#ff2d3c;">
+              <div class="act-card-in">
+                <div class="act-num">ACT 01 // OPENING LEAD</div>
+                <div class="act-title">OPENING CLASH &amp; SETUP</div>
+                <div class="act-desc">Lead matchups, early momentum, first weather setup, and opening knockouts.</div>
+              </div>
+            </div>
+            <div class="act-card" id="act-c2" style="--ac-col:#0ea5e9;">
+              <div class="act-card-in">
+                <div class="act-num">ACT 02 // MID-GAME WAR</div>
+                <div class="act-title">PIVOTS &amp; WEATHER SHIFTS</div>
+                <div class="act-desc">Defensive switches, ability mind-games, rain resets, and Full Restore baiting.</div>
+              </div>
+            </div>
+            <div class="act-card" id="act-c3" style="--ac-col:#fde047;">
+              <div class="act-card-in">
+                <div class="act-num">ACT 03 // CLIMAX</div>
+                <div class="act-title">ENDGAME &amp; FINAL BLOW</div>
+                <div class="act-desc">Ace showdowns, clutch berry procs, speed-tier checkmates, and the decisive KO.</div>
+              </div>
+            </div>
+          </div>
+          <div class="acts-chips">
+            <div class="act-chip" id="achip-1"><span>◆ EVERY PIVOT</span></div>
+            <div class="act-chip" id="achip-2"><span>◆ ITEM TRIGGERS</span></div>
+            <div class="act-chip" id="achip-3"><span>◆ WEATHER SHIFTS</span></div>
+            <div class="act-chip" id="achip-4"><span>◆ OPENING LEAD TO FINAL BLOW</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 8: 5-RULE GROUND RULES STAGE (75.2s – 158.0s) — SS13
+           =============================================================== -->
+      <section class="scene" id="scene-rules">
+        <div class="rules-stage">
+          <div class="rules-rail">
+            <div class="r-pill" id="rp-1"><span>01 • 6V6 LV.100</span></div>
+            <div class="r-pill" id="rp-2"><span>02 • MEGA ONLY</span></div>
+            <div class="r-pill" id="rp-3"><span>03 • NO REVIVES</span></div>
+            <div class="r-pill" id="rp-4"><span>04 • SLEEP CLAUSE</span></div>
+            <div class="r-pill" id="rp-5"><span>05 • OPTIMAL AI</span></div>
+          </div>
+
+          <!-- RULE 1 -->
+          <div class="rule-panel" id="rule-1" style="--rp-col:#fde047;">
+            <div class="rule-panel-in">
+              <div class="rule-badge"><span>GROUND RULE 01 OF 05</span></div>
+              <div class="rule-h1">FULL 6V6 • <strong>LEVEL 100</strong> • SINGLE ELIMINATION</div>
+              <div class="rule-lead">Both Champions bring a <strong>full squad of six at Level 100</strong>. Lose once, and your tournament run is over.</div>
+              <div class="r1-grid">
+                <div class="r1-box" id="r1-b1" style="--rb-col:#ff2d3c;">
+                  <div class="r1-box-in">
+                    <div class="ball-row"><span class="pball"></span><span class="pball"></span><span class="pball"></span><span class="pball"></span><span class="pball"></span><span class="pball"></span></div>
+                    <div class="r1-big">6 VS 6</div>
+                    <div class="r1-lbl">FULL CHAMPION ROSTERS</div>
+                  </div>
+                </div>
+                <div class="r1-box" id="r1-b2" style="--rb-col:#fde047;">
+                  <div class="r1-box-in">
+                    <div class="r1-big">LV. 100</div>
+                    <div class="r1-lbl">EQUALIZED LEVEL CAP</div>
+                  </div>
+                </div>
+                <div class="r1-box" id="r1-b3" style="--rb-col:#0ea5e9;">
+                  <div class="r1-box-in">
+                    <div class="r1-big">1 LOSS = OUT</div>
+                    <div class="r1-lbl">NO LOSERS BRACKET</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULE 2 -->
+          <div class="rule-panel" id="rule-2" style="--rp-col:#0ea5e9;">
+            <div class="rule-panel-in">
+              <div class="rule-badge" style="background:#0ea5e9;color:#ffffff;"><span>GROUND RULE 02 OF 05</span></div>
+              <div class="rule-h1"><strong>MEGA EVOLUTION ONLY</strong> • GIMMICK BALANCE</div>
+              <div class="rule-lead">Decided by <strong>team building, switches, and smart reads</strong> — not single-turn nukes.</div>
+              <div class="r2-split">
+                <div class="r2-side" id="r2-allow">
+                  <div class="r2-in">
+                    <div class="r2-head">✓ ALLOWED MECHANIC</div>
+                    <div class="r2-big">MEGA EVOLUTION</div>
+                    <div class="allow-chip">MAX 1 MEGA ACE PER TEAM</div>
+                    <div class="allow-chip">MUST HOLD ITS MEGA STONE</div>
+                  </div>
+                </div>
+                <div class="r2-side banned" id="r2-ban">
+                  <div class="r2-in">
+                    <div class="r2-head">✕ DISABLED ACROSS BRACKET</div>
+                    <div class="r2-big">NO ONE-TURN NUKES</div>
+                    <div class="r2-ban-row">
+                      <span class="ban-chip">✕ Z-MOVES</span>
+                      <span class="ban-chip">✕ DYNAMAX</span>
+                      <span class="ban-chip">✕ TERASTALLIZATION</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULE 3 -->
+          <div class="rule-panel" id="rule-3" style="--rp-col:#22c55e;">
+            <div class="rule-panel-in">
+              <div class="rule-badge" style="background:#22c55e;"><span>GROUND RULE 03 OF 05</span></div>
+              <div class="rule-h1"><strong>NO REVIVES</strong> • TWO FULL RESTORES</div>
+              <div class="rule-lead">Knockouts are <strong>permanent</strong>. Each Champion carries <strong>2 Full Restores</strong> tracked live under their party bar.</div>
+              <div class="r2-split">
+                <div class="r2-side banned" id="r3-ko">
+                  <div class="r2-in">
+                    <div class="r2-head">✕ PERMANENT KNOCKOUTS</div>
+                    <div class="r2-big">ZERO REVIVES IN BAG</div>
+                    <div class="ball-row" style="margin-top:4px;">
+                      <span class="pball fainted"></span><span class="pball fainted"></span><span class="pball"></span><span class="pball"></span><span class="pball"></span><span class="pball"></span>
+                    </div>
+                    <div style="font-size:15.5px;font-weight:800;color:#fca5a5;">ONCE A POKÉMON FAINTS, IT STAYS DOWN</div>
+                  </div>
+                </div>
+                <div class="r2-side" id="r3-fr" style="box-shadow:8px 8px 0 #22c55e;">
+                  <div class="r2-in">
+                    <div class="r2-head" style="color:#4ade80;">✚ LIVE HUD RESOURCE TRACKER</div>
+                    <div class="fr-demo-pill">+ FULL RESTORE ×2</div>
+                    <div style="font-size:15.5px;font-weight:800;color:#e2e8f0;">ONCE BOTH ARE SPENT, NO HEALING REMAINS</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULE 4 -->
+          <div class="rule-panel" id="rule-4" style="--rp-col:#a78bfa;">
+            <div class="rule-panel-in">
+              <div class="rule-badge" style="background:#a78bfa;"><span>GROUND RULE 04 OF 05</span></div>
+              <div class="rule-h1"><strong>SLEEP CLAUSE</strong> ACTIVE</div>
+              <div class="rule-lead">A Champion can only put <strong>one opposing Pokémon to sleep at a time</strong> — keeping matches decided by strategy.</div>
+              <div class="r1-box" id="r4-box" style="max-width:720px;--rb-col:#a78bfa;margin-top:6px;">
+                <div class="r1-box-in">
+                  <div class="ball-row" style="gap:14px;">
+                    <span class="pball asleep" style="width:34px;height:34px;"></span>
+                    <span class="pball" style="width:34px;height:34px;"></span>
+                    <span class="pball" style="width:34px;height:34px;"></span>
+                    <span class="pball" style="width:34px;height:34px;"></span>
+                    <span class="pball" style="width:34px;height:34px;"></span>
+                    <span class="pball" style="width:34px;height:34px;"></span>
+                  </div>
+                  <div class="r1-big" style="font-size:34px;margin-top:4px;color:#fde047;">MAX 1 OPPONENT ASLEEP AT ONCE</div>
+                  <div class="r1-lbl">STRATEGY OVER SLEEP-LOCKING</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULE 5 -->
+          <div class="rule-panel" id="rule-5" style="--rp-col:#ff2d3c;">
+            <div class="rule-panel-in">
+              <div class="rule-badge" style="background:#ff2d3c;color:#ffffff;"><span>GROUND RULE 05 OF 05</span></div>
+              <div class="rule-h1"><strong>OPTIMAL CHAMPION AI</strong></div>
+              <div class="rule-lead">No random button mashing — both Champions evaluate every turn for <strong>high-level tournament reads</strong>.</div>
+              <div class="ai-grid">
+                <div class="ai-chip" id="ai-1"><div class="ai-chip-in"><div class="ai-idx">EVAL 01</div><div class="ai-name">TYPE MATCHUPS</div></div></div>
+                <div class="ai-chip" id="ai-2"><div class="ai-chip-in"><div class="ai-idx">EVAL 02</div><div class="ai-name">SPEED TIERS</div></div></div>
+                <div class="ai-chip" id="ai-3"><div class="ai-chip-in"><div class="ai-idx">EVAL 03</div><div class="ai-name">WEATHER</div></div></div>
+                <div class="ai-chip" id="ai-4"><div class="ai-chip-in"><div class="ai-idx">EVAL 04</div><div class="ai-name">DAMAGE CALCS</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 9: ARENA REVEAL & LANCE / WALLACE PROFILES (2:47+)
+           =============================================================== -->
+      <section class="scene" id="scene-arena">
+        <div class="arena-banner-wrap" id="arena-banner">
+          <div class="arena-venue-tag"><span>QUARTERFINAL 1 • CHAMPIONSHIP 6V6</span></div>
+          <div class="arena-venue-title"><span>INDIGO DRAGON CHAMBER</span></div>
+        </div>
+
+        <div class="profile-card left" id="prof-lance">
+          <div class="profile-in">
+            <div class="profile-top">
+              <div>
+                <div class="hook-role">KANTO / JOHTO • DRAGON MASTER</div>
+                <div class="hook-name" style="font-size:74px;">LANCE</div>
+                <div class="profile-ace-wrap">
+                  <canvas class="anim-sprite profile-ace flip-right" width="158" height="158" data-gif="./assets/sprites/dragonite_anim.gif"></canvas>
+                </div>
+              </div>
+              <img class="profile-art" src="./assets/sprites/lance_vs.png" alt="Lance" />
+            </div>
+            <div class="profile-traits">
+              <div class="trait-row" id="lt-1" style="--tr-col:#ff2d3c;">◆ RAW OFFENSIVE PRESSURE</div>
+              <div class="trait-row" id="lt-2" style="--tr-col:#f59e0b;">◆ DRAGON-SLAYING COVERAGE</div>
+              <div class="trait-row" id="lt-3" style="--tr-col:#fde047;">◆ EXPLOSIVE MOMENTUM SWINGS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card right" id="prof-wallace">
+          <div class="profile-in">
+            <div class="profile-top">
+              <div>
+                <div class="hook-role" style="color:#7dd3fc;">HOENN • WATER CHAMPION</div>
+                <div class="hook-name" style="font-size:74px;">WALLACE</div>
+                <div class="profile-ace-wrap">
+                  <canvas class="anim-sprite profile-ace" width="158" height="158" data-gif="./assets/sprites/milotic_anim.gif"></canvas>
+                </div>
+              </div>
+              <img class="profile-art" src="./assets/sprites/wallace_vs.png" alt="Wallace" />
+            </div>
+            <div class="profile-traits">
+              <div class="trait-row" id="wt-1">WEATHER CONTROL ◆</div>
+              <div class="trait-row" id="wt-2">BULKY WATER TYPES ◆</div>
+              <div class="trait-row" id="wt-3">PUNISHING RAIN TRADES ◆</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SCENE 10: EXTENDED STYLE 03 VS CLASH + 6-POKÉMON BULBAPEDIA MANGA PANELS (SS3!)
+           =============================================================== -->
+      <div id="vs-clash">
+        <div class="vs-ribbon"><span>QUARTERFINAL 1 • INDIGO DRAGON CHAMBER • 6V6</span></div>
+
+        <!-- Left Vertical 6-Pokémon Manga Column: Lance's Full Squad (Bulbapedia Artwork) -->
+        <div class="vs-manga-col left" id="vs-col-left">
+          <div class="vs-manga-cell" id="vm-l1"><img class="vs-manga-art" src="./assets/artwork/gyarados.png" alt="Gyarados" /><div class="vs-manga-meta"><span class="vs-manga-num">01</span><span class="vs-manga-name">GYARADOS</span></div></div>
+          <div class="vs-manga-cell" id="vm-l2"><img class="vs-manga-art" src="./assets/artwork/dragonite.png" alt="Dragonite" /><div class="vs-manga-meta"><span class="vs-manga-num">02</span><span class="vs-manga-name">DRAGONITE I</span></div></div>
+          <div class="vs-manga-cell" id="vm-l3"><img class="vs-manga-art" src="./assets/artwork/aerodactyl.png" alt="Aerodactyl" /><div class="vs-manga-meta"><span class="vs-manga-num">03</span><span class="vs-manga-name">AERODACTYL</span></div></div>
+          <div class="vs-manga-cell" id="vm-l4"><img class="vs-manga-art" src="./assets/artwork/dragonite.png" alt="Dragonite II" /><div class="vs-manga-meta"><span class="vs-manga-num">04</span><span class="vs-manga-name">DRAGONITE II</span></div></div>
+          <div class="vs-manga-cell" id="vm-l5"><img class="vs-manga-art" src="./assets/artwork/charizard.png" alt="Charizard" /><div class="vs-manga-meta"><span class="vs-manga-num">05</span><span class="vs-manga-name">CHARIZARD</span></div></div>
+          <div class="vs-manga-cell" id="vm-l6"><img class="vs-manga-art" src="./assets/artwork/dragonite.png" alt="Dragonite Ace" /><div class="vs-manga-meta"><span class="vs-manga-num">ACE</span><span class="vs-manga-name">DRAGONITE</span></div></div>
+        </div>
+
+        <div class="vs-stage">
+          <div class="vs-half left" id="vsc-left">
+            <div class="vs-rays" id="vsc-rays-l"></div>
+            <img class="vs-img" src="./assets/sprites/lance_vs.png" alt="Champion Lance" />
+            <div class="vs-nameplate">
+              <div class="vs-np-in">
+                <div class="vs-role">DRAGON MASTER</div>
+                <div class="vs-nm">LANCE</div>
+              </div>
+            </div>
+          </div>
+          <div class="vs-half right" id="vsc-right">
+            <div class="vs-rays" id="vsc-rays-r"></div>
+            <img class="vs-img" src="./assets/sprites/wallace_vs.png" alt="Champion Wallace" />
+            <div class="vs-nameplate">
+              <div class="vs-np-in">
+                <div class="vs-role">HOENN WATER CHAMPION</div>
+                <div class="vs-nm">WALLACE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Vertical 6-Pokémon Manga Column: Wallace's Full Squad (Bulbapedia Artwork) -->
+        <div class="vs-manga-col right" id="vs-col-right">
+          <div class="vs-manga-cell" id="vm-r1"><img class="vs-manga-art" src="./assets/artwork/wailord.png" alt="Wailord" /><div class="vs-manga-meta"><span class="vs-manga-num">01</span><span class="vs-manga-name">WAILORD</span></div></div>
+          <div class="vs-manga-cell" id="vm-r2"><img class="vs-manga-art" src="./assets/artwork/whiscash.png" alt="Whiscash" /><div class="vs-manga-meta"><span class="vs-manga-num">02</span><span class="vs-manga-name">WHISCASH</span></div></div>
+          <div class="vs-manga-cell" id="vm-r3"><img class="vs-manga-art" src="./assets/artwork/tentacruel.png" alt="Tentacruel" /><div class="vs-manga-meta"><span class="vs-manga-num">03</span><span class="vs-manga-name">TENTACRUEL</span></div></div>
+          <div class="vs-manga-cell" id="vm-r4"><img class="vs-manga-art" src="./assets/artwork/ludicolo.png" alt="Ludicolo" /><div class="vs-manga-meta"><span class="vs-manga-num">04</span><span class="vs-manga-name">LUDICOLO</span></div></div>
+          <div class="vs-manga-cell" id="vm-r5"><img class="vs-manga-art" src="./assets/artwork/gyarados.png" alt="Gyarados" /><div class="vs-manga-meta"><span class="vs-manga-num">05</span><span class="vs-manga-name">GYARADOS</span></div></div>
+          <div class="vs-manga-cell" id="vm-r6"><img class="vs-manga-art" src="./assets/artwork/milotic.png" alt="Milotic Ace" /><div class="vs-manga-meta"><span class="vs-manga-num">ACE</span><span class="vs-manga-name">MILOTIC</span></div></div>
+        </div>
+
+        <div class="vs-slash-beam"></div>
+        <div class="vs-center-diamond" id="vsc-diamond"><span>VS</span></div>
+        <div class="vs-bottom-strip">
+          <div class="vs-stat-pill" id="vsp-1"><span>✚ 2 FULL RESTORES</span></div>
+          <div class="vs-stat-pill" id="vsp-2"><span>6 POKÉMON A SIDE</span></div>
+          <div class="vs-stat-pill" id="vsp-3"><span>TURN 1 INCOMING</span></div>
+        </div>
+      </div>
+
+      <!-- Persistent Burned-In Voiceover Captions -->
+      <div id="vo-caption-wrap">
+        <div id="vo-caption-box"><span id="vo-caption-text"></span></div>
+      </div>
+
+      <!-- Persistent Bottom Broadcast Ticker -->
+      <div class="broadcast-footer" id="broadcast-footer">
+        <div class="footer-chapters">
+          <div class="f-step" id="fs-1"><span>01 • PRE-OPEN</span></div>
+          <div class="f-step" id="fs-2"><span>02 • BRACKET &amp; ACTS</span></div>
+          <div class="f-step" id="fs-3"><span>03 • GROUND RULES</span></div>
+          <div class="f-step" id="fs-4"><span>04 • QF1 ARENA &amp; VS</span></div>
+        </div>
+        <div class="footer-right"><span id="footer-status">EPISODE 1 • LANCE VS. WALLACE</span></div>
+      </div>
+
+      <div id="transition-flash"></div>
+    </div>
+  </div>
+
+  <!-- Local Interactive Scrubber -->
+  <div id="preview-bar">
+    <button id="play-btn" type="button">Play</button>
+    <select id="jump-select">
+      <option value="2.5">0:02 Hook (Lance vs Cynthia)</option>
+      <option value="14.0">0:14 VGC Video Showcase</option>
+      <option value="21.0">0:21 Disclaimer (VGC Logo)</option>
+      <option value="26.5">0:26 Disclaimer (Mainline Logos)</option>
+      <option value="34.0">0:34 Tournament Reveal (8 Animated)</option>
+      <option value="44.8">0:44 8 Champions Hover Sweep</option>
+      <option value="50.5">0:50 Championship Trophy</option>
+      <option value="68.0">1:08 QF1 Deep Zoom</option>
+      <option value="82.0">1:22 Rule 1 (6v6 Lv.100)</option>
+      <option value="102.0">1:42 Rule 2 (Mega Only)</option>
+      <option value="171.0">2:51 Lance Profile</option>
+      <option value="177.0">2:57 Wallace Profile</option>
+      <option value="183.5">3:03 Extended VS Clash + 6v6 Manga Panels</option>
+    </select>
+    <input id="scrub" type="range" min="0" max="187.87" step="0.05" value="0" style="width:260px;" />
+    <span id="time-out" style="font-family:monospace;min-width:74px;">0.00s</span>
+  </div>
+
+  <script>
+    const DURATION_SEC = 187.87;
+    const VGC_TOTAL_FRAMES = 390;
+    const VGC_FPS = 30;
+
+    // Exact Voiceover Captions synced to assets/audio/script.mp3 silencedetect boundaries
+    const CAPTIONS = [
+      [0.0, 5.82, 'Have you ever wondered who wins if <em>Champion Lance</em> goes head-to-head with <em>Champion Cynthia</em> in a full <em>6-on-6</em>?'],
+      [6.28, 7.48, 'I wanted to find out —'],
+      [7.76, 12.06, 'and see what those iconic Champion fights look like as a <em>real esports broadcast</em>,'],
+      [12.40, 16.38, 'complete with <em>live scorebugs</em>, <em>damage callouts</em>, and an <em>HD-2D arena</em>.'],
+      [17.00, 24.42, 'Quick disclaimer: I don’t follow competitive <em>VGC</em> or pro circuits, so I’m not entirely sure how official tournament rules work.'],
+      [24.88, 29.12, 'I’m purely a <em>mainline story-game fan</em> who loves those final Champion battles.'],
+      [29.70, 34.58, 'So instead of a one-off match, I built a full <em>single-elimination Champion tournament</em> —'],
+      [34.92, 37.76, '<em>one battle per video</em>, kicking off right now.'],
+      [38.48, 40.06, 'Here is how this bracket works.'],
+      [40.54, 43.12, 'This is a <em>single-elimination</em> Champion tournament.'],
+      [43.54, 45.88, '<em>Eight powerhouse Champions</em> enter the bracket,'],
+      [46.12, 48.28, 'split into <em>four Quarterfinal</em> matchups,'],
+      [48.60, 51.14, 'followed by the <em>Semifinals</em> and the <em>Championship Final</em>.'],
+      [51.80, 53.62, '<em>Lose once</em>, and your run is over.'],
+      [54.25, 58.22, 'Each matchup is a full <em>6v6 battle</em> rendered across <em>three acts</em>,'],
+      [58.44, 64.46, 'so we can follow every <em>pivot</em>, <em>item trigger</em>, <em>weather shift</em>, and KO from opening lead to final blow.'],
+      [65.06, 70.74, 'Because every battle gets its own dedicated video, <em>Quarterfinal 1</em> sets the tone for the entire bracket.'],
+      [71.12, 75.56, 'Whoever takes this match claims early momentum and puts the rest of the field on notice.'],
+      [75.85, 79.64, 'Before the first move goes out, here are the <em>ground rules</em> for every match.'],
+      [80.05, 84.36, '<em>Full 6v6</em>. <em>Level 100</em>. <em>Single elimination</em>.'],
+      [84.84, 87.94, 'Both Champions bring a full squad of six at <em>Level 100</em>.'],
+      [88.36, 90.80, 'Lose once, and your tournament run is over.'],
+      [91.24, 95.56, '<em>Mega Evolution only</em> — Z-Moves, Dynamax, and Tera disabled.'],
+      [96.04, 101.14, 'To keep the bracket balanced across every generation, only <em>Mega Evolution</em> is allowed —'],
+      [101.54, 104.60, 'limited to <em>one Mega Ace</em> per team holding its Mega Stone.'],
+      [105.12, 114.26, 'Z-Moves, Dynamax, and Terastallization are disabled so matches stay decided by <em>team building, switches, and smart reads</em>.'],
+      [114.70, 117.26, '<em>No Revives</em>. <em>Two Full Restores</em>.'],
+      [117.68, 123.36, 'Knockouts are permanent — there are <em>no Revives</em> in the bag, so once a Pokémon faints, it stays down.'],
+      [123.88, 128.46, 'Each Champion carries <em>two Full Restores</em> tracked live right under their party bar,'],
+      [128.90, 131.80, 'and once those are spent, no healing remains in reserve.'],
+      [132.34, 133.68, '<em>Sleep Clause</em> active.'],
+      [134.12, 142.12, 'A Champion can only put <em>one opposing Pokémon to sleep</em> at a time — keeping matches decided by strategy.'],
+      [142.56, 144.06, '<em>Optimal Champion AI</em>.'],
+      [144.50, 154.06, 'Both Champions evaluate <em>type matchups</em>, <em>speed tiers</em>, <em>weather</em>, and <em>damage calcs</em> to pick the best move every turn.'],
+      [154.56, 157.74, 'No random button mashing — just <em>high-level tournament reads</em>.'],
+      [158.14, 162.14, 'Now, let’s get into <em>Quarterfinal 1</em> inside the <em>Indigo Dragon Chamber</em> —'],
+      [162.50, 167.62, 'a clash of heavyweights between <em>Lance, the Dragon Master</em>, and <em>Wallace, the Hoenn Water Champion</em>.'],
+      [168.06, 173.50, '<em>Lance</em> brings raw offensive pressure, dragon-slaying coverage, and explosive momentum swings.'],
+      [173.94, 179.44, '<em>Wallace</em> answers with weather control, bulky Water types, and punishing trades once the rain pours.'],
+      [179.94, 184.76, 'With <em>two Full Restores</em> in the bag, <em>six Pokémon a side</em>, and <em>Turn 1</em> about to unfold —'],
+      [185.18, 187.86, 'let’s see who earns their ticket to the <em>Semifinals</em>.'],
+    ];
+
+    const CHAMPIONS = [
+      { id: 'lance',   seed: 4, name: 'Lance',   ace: 'Dragonite', aceGif: './assets/sprites/dragonite_anim.gif', trAnim: './assets/sprites/lance_anim.gif',   region: 'Kanto / Johto',  sub: 'Kanto / Johto • HGSS',  col: '#ff2d3c', spPos: '50% 10%', spScale: 1.48, spOrigin: '50% 18%' },
+      { id: 'wallace', seed: 5, name: 'Wallace', ace: 'Milotic',   aceGif: './assets/sprites/milotic_anim.gif',   trAnim: './assets/sprites/wallace_anim.gif', region: 'Hoenn',          sub: 'Hoenn • Emerald',       col: '#0ea5e9', spPos: '52% 42%', spScale: 1.56, spOrigin: '52% 38%' },
+      { id: 'steven',  seed: 2, name: 'Steven',  ace: 'Metagross', aceGif: './assets/sprites/metagross_anim.gif', trAnim: './assets/sprites/steven_anim.gif',  region: 'Hoenn',          sub: 'Hoenn • Ruby/Sapphire', col: '#94a3b8', spPos: '50% 8%',  spScale: 1.50, spOrigin: '50% 16%' },
+      { id: 'diantha', seed: 6, name: 'Diantha', ace: 'Gardevoir', aceGif: './assets/sprites/gardevoir_anim.gif', trAnim: './assets/sprites/diantha.png',      region: 'Kalos',          sub: 'Kalos • X/Y',           col: '#f472b6', spPos: '44% 8%',  spScale: 1.52, spOrigin: '42% 16%' },
+      { id: 'leon',    seed: 3, name: 'Leon',    ace: 'Charizard', aceGif: './assets/sprites/charizard_anim.gif', trAnim: './assets/sprites/leon.png',         region: 'Galar',          sub: 'Galar • Sword/Shield',  col: '#f97316', spPos: '46% 6%',  spScale: 1.48, spOrigin: '46% 16%' },
+      { id: 'alder',   seed: 7, name: 'Alder',   ace: 'Volcarona', aceGif: './assets/sprites/volcarona_anim.gif', trAnim: './assets/sprites/alder_anim.gif',   region: 'Unova',          sub: 'Unova • Black/White',   col: '#fde047', spPos: '50% 24%', spScale: 1.46, spOrigin: '50% 28%' },
+      { id: 'cynthia', seed: 1, name: 'Cynthia', ace: 'Garchomp',  aceGif: './assets/sprites/garchomp_anim.gif',  trAnim: './assets/sprites/cynthia_anim.gif', region: 'Sinnoh',         sub: 'Sinnoh • Platinum',     col: '#a78bfa', spPos: '52% 6%',  spScale: 1.54, spOrigin: '54% 14%' },
+      { id: 'iris',    seed: 8, name: 'Iris',    ace: 'Haxorus',   aceGif: './assets/sprites/haxorus_anim.gif',   trAnim: './assets/sprites/iris_anim.gif',    region: 'Unova',          sub: 'Unova • B2W2',          col: '#c084fc', spPos: '50% 10%', spScale: 1.48, spOrigin: '50% 18%' },
+    ];
+    const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c]));
+
+    const BRACKET_SLOTS = {
+      qf1_a: { x: 48,   y: 178, w: 304, h: 86, side: 'left',  ch: 'lance' },
+      qf1_b: { x: 48,   y: 280, w: 304, h: 86, side: 'left',  ch: 'wallace' },
+      qf2_a: { x: 48,   y: 682, w: 304, h: 86, side: 'left',  ch: 'steven' },
+      qf2_b: { x: 48,   y: 784, w: 304, h: 86, side: 'left',  ch: 'diantha' },
+      sf1_a: { x: 424,  y: 372, w: 268, h: 86, side: 'left',  tbd: 'QF1 WINNER' },
+      sf1_b: { x: 424,  y: 590, w: 268, h: 86, side: 'left',  tbd: 'QF2 WINNER' },
+      gf_a:  { x: 756,  y: 456, w: 186, h: 136, side: 'center', gf: true, tbd: 'SF1 WINNER' },
+      gf_b:  { x: 978,  y: 456, w: 186, h: 136, side: 'center', gf: true, tbd: 'SF2 WINNER' },
+      sf2_a: { x: 1228, y: 372, w: 268, h: 86, side: 'right', tbd: 'QF3 WINNER' },
+      sf2_b: { x: 1228, y: 590, w: 268, h: 86, side: 'right', tbd: 'QF4 WINNER' },
+      qf3_a: { x: 1568, y: 178, w: 304, h: 86, side: 'right', ch: 'leon' },
+      qf3_b: { x: 1568, y: 280, w: 304, h: 86, side: 'right', ch: 'alder' },
+      qf4_a: { x: 1568, y: 682, w: 304, h: 86, side: 'right', ch: 'cynthia' },
+      qf4_b: { x: 1568, y: 784, w: 304, h: 86, side: 'right', ch: 'iris' },
+    };
+
+    const BASE_RAILS = [
+      { grp: 'qf1', d: 'M 352 221 H 388 V 323 H 352' }, { grp: 'qf1', d: 'M 388 272 H 406 V 415 H 424' },
+      { grp: 'qf',  d: 'M 352 725 H 388 V 827 H 352' }, { grp: 'qf',  d: 'M 388 776 H 406 V 633 H 424' },
+      { grp: 'sf',  d: 'M 692 415 H 724 V 633 H 692' }, { grp: 'sf',  d: 'M 724 524 H 756' },
+      { grp: 'qf',  d: 'M 1568 221 H 1532 V 323 H 1568' }, { grp: 'qf', d: 'M 1532 272 H 1514 V 415 H 1496' },
+      { grp: 'qf',  d: 'M 1568 725 H 1532 V 827 H 1568' }, { grp: 'qf', d: 'M 1532 776 H 1514 V 633 H 1496' },
+      { grp: 'sf',  d: 'M 1228 415 H 1196 V 633 H 1228' }, { grp: 'sf', d: 'M 1196 524 H 1164' },
+      { grp: 'gf',  d: 'M 960 456 V 402' },
+    ];
+    const RAIL_NODES = [
+      { grp: 'qf1', x: 388, y: 272 }, { grp: 'qf', x: 388, y: 776 }, { grp: 'sf', x: 724, y: 524 },
+      { grp: 'qf', x: 1532, y: 272 }, { grp: 'qf', x: 1532, y: 776 }, { grp: 'sf', x: 1196, y: 524 },
+      { grp: 'gf', x: 960, y: 428 },
+    ];
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const u = clamp01(t);
+      return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const c1 = 1.70158, c3 = c1 + 1, u = clamp01(t);
+      return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+    };
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Build Roster Strip (Scene 4 — ALL 8 CHAMPIONS ANIMATED AT 1x SPEED!)
+    const rosterEl = document.getElementById('reveal-roster');
+    const rosterTiles = CHAMPIONS.map((c) => {
+      const d = document.createElement('div');
+      d.className = 'roster-tile';
+      d.style.setProperty('--rt-col', c.col);
+      d.innerHTML = `<div class="roster-tile-in">
+        <div class="roster-sprite-box">
+          <canvas class="anim-sprite roster-ace-bg" width="84" height="84" data-gif="${c.aceGif}"></canvas>
+          <canvas class="anim-sprite roster-tr-fg" width="102" height="112" data-gif="${c.trAnim}"></canvas>
+        </div>
+        <div class="roster-name">${c.name}</div>
+        <div class="roster-region">${c.region}</div>
+      </div>`;
+      rosterEl.appendChild(d);
+      return d;
+    });
+
+    // Build Bracket DOM + SVG
+    const svgEl = document.getElementById('wires-svg');
+    const wirePaths = BASE_RAILS.map((r) => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', r.d);
+      p.setAttribute('class', 'wire-base');
+      svgEl.appendChild(p);
+      return { grp: r.grp, el: p };
+    });
+    const wireNodes = RAIL_NODES.map((n) => {
+      const nd = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      nd.setAttribute('x', String(n.x - 5.5));
+      nd.setAttribute('y', String(n.y - 5.5));
+      nd.setAttribute('width', '11');
+      nd.setAttribute('height', '11');
+      nd.setAttribute('transform', `rotate(45 ${n.x} ${n.y})`);
+      nd.setAttribute('class', 'wire-node');
+      svgEl.appendChild(nd);
+      return { grp: n.grp, el: nd };
+    });
+
+    const bSlotsLayer = document.getElementById('b-slots-layer');
+    const bSlotEls = {};
+    for (const [k, cfg] of Object.entries(BRACKET_SLOTS)) {
+      const el = document.createElement('div');
+      el.className = 'b-slot' + (cfg.side === 'right' ? ' right-aligned' : '') + (cfg.gf ? ' gf' : '') + (!cfg.ch ? ' tbd' : '');
+      el.style.left = `${cfg.x}px`;
+      el.style.top = `${cfg.y}px`;
+      el.style.width = `${cfg.w}px`;
+      el.style.height = `${cfg.h}px`;
+      if (cfg.ch) {
+        const c = CHAMP_MAP[cfg.ch];
+        el.innerHTML = `
+          <div class="b-frame" style="--tc:${c.col};">
+            <div class="b-inner" style="--tc:${c.col};">
+              <div class="b-bar"></div>
+              <div class="b-unskew">
+                <div class="b-seed">#${c.seed}</div>
+                <div class="b-sp" style="--sp-pos:${c.spPos};--sp-scale:${c.spScale};--sp-origin:${c.spOrigin};">
+                  <img src="./assets/sprites/${c.id}.png" alt="${c.name}" />
+                </div>
+                <div class="b-info">
+                  <div class="b-ace">ACE • ${c.ace}</div>
+                  <div class="b-name">${c.name}</div>
+                  <div class="b-sub">${c.sub}</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        el.innerHTML = `<div class="b-frame"><div class="b-inner"><div class="b-tbd">${cfg.tbd}</div></div></div>`;
+      }
+      bSlotsLayer.appendChild(el);
+      bSlotEls[k] = el;
+    }
+
+    // =========================================================================
+    // DETERMINISTIC 1.0x GIF/SPRITE DECODER ENGINE (ZERO SPED-UP SPRITES!)
+    // =========================================================================
+    const decodedSprites = new Map();
+    const animCanvases = Array.from(document.querySelectorAll('canvas.anim-sprite'));
+
+    async function decodeSpriteUrl(url) {
+      if (decodedSprites.has(url)) return decodedSprites.get(url);
+      const isGif = url.toLowerCase().endsWith('.gif');
+      try {
+        const resp = await fetch(url);
+        const buf = await resp.arrayBuffer();
+        if (isGif && typeof ImageDecoder !== 'undefined') {
+          const decoder = new ImageDecoder({ data: buf, type: 'image/gif' });
+          await decoder.tracks.ready;
+          const count = decoder.tracks.selectedTrack?.frameCount || 1;
+          const frames = [];
+          let cumMs = 0;
+          for (let i = 0; i < count; i++) {
+            const { image } = await decoder.decode({ frameIndex: i });
+            const durMs = Math.max(40, Math.round((image.duration || 100000) / 1000));
+            const bmp = await createImageBitmap(image);
+            image.close();
+            cumMs += durMs;
+            frames.push({ bmp, endMs: cumMs });
+          }
+          decoder.close();
+          const entry = { frames, totalMs: Math.max(100, cumMs), isStatic: count <= 1 };
+          decodedSprites.set(url, entry);
+          return entry;
+        }
+        const blob = new Blob([buf]);
+        const bmp = await createImageBitmap(blob);
+        const entry = { frames: [{ bmp, endMs: 1000 }], totalMs: 1000, isStatic: true };
+        decodedSprites.set(url, entry);
+        return entry;
+      } catch (e) {
+        console.warn('Sprite decode fallback:', url, e);
+        const entry = { frames: [], totalMs: 1000, isStatic: true };
+        decodedSprites.set(url, entry);
+        return entry;
+      }
+    }
+
+    window.__animReady = false;
+    (async () => {
+      const uniqueUrls = [...new Set(animCanvases.map((c) => c.dataset.gif).filter(Boolean))];
+      await Promise.all(uniqueUrls.map((u) => decodeSpriteUrl(u)));
+      window.__animReady = true;
+      renderAtSec(lastRenderedSec);
+    })();
+
+    function drawAnimSprites(sec) {
+      for (const cvs of animCanvases) {
+        const url = cvs.dataset.gif;
+        const entry = decodedSprites.get(url);
+        if (!entry || entry.frames.length === 0) continue;
+        const ctx = cvs.getContext('2d');
+        const W = cvs.width, H = cvs.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingEnabled = false;
+
+        let bmp = entry.frames[0].bmp;
+        let bobY = 0;
+        if (!entry.isStatic) {
+          const tMs = ((sec * 1000) % entry.totalMs + entry.totalMs) % entry.totalMs;
+          for (const fr of entry.frames) {
+            if (tMs <= fr.endMs) { bmp = fr.bmp; break; }
+          }
+        } else {
+          // Subtle natural 1x breathing idle bob for Gen 6/8 trainers without official 2D GIFs (Diantha, Leon)
+          bobY = Math.sin(sec * 5.2) * 2.5;
+        }
+        const scale = Math.min((W - 8) / bmp.width, (H - 8) / bmp.height);
+        const dw = Math.round(bmp.width * scale);
+        const dh = Math.round(bmp.height * scale);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round(H - dh - 4 + bobY);
+        ctx.drawImage(bmp, dx, dy, dw, dh);
+      }
+    }
+
+    // Deterministic SF2 Garchomp vs Charizard Video Scrubber (0:06–0:17 — 360 frames @ 30fps!)
+    const SF2_TOTAL_FRAMES = 360;
+    const vgcVideoImg = document.getElementById('vgc-video-img');
+    let lastVgcFrame = -1;
+    function updateVgcVideo(sec) {
+      const idx = (Math.max(0, Math.floor((sec - 6.0) * VGC_FPS)) % SF2_TOTAL_FRAMES) + 1;
+      if (idx !== lastVgcFrame) {
+        lastVgcFrame = idx;
+        vgcVideoImg.src = `./assets/bg/sf2_frames/f_${String(idx).padStart(4, '0')}.jpg`;
+      }
+    }
+
+    // Deterministic Particle Canvas
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const rng = mulberry32(202604);
+    const motes = Array.from({ length: 78 }, () => ({
+      x: rng() * 1920, y: rng() * 1080, r: 1.8 + rng() * 2.8,
+      vy: 14 + rng() * 24, vx: (rng() - 0.5) * 12,
+      gold: rng() > 0.5, phase: rng() * Math.PI * 2,
+    }));
+
+    function drawCanvas(sec, kineticStrength) {
+      fxCtx.clearRect(0, 0, 1920, 1080);
+      if (kineticStrength > 0.02) {
+        fxCtx.save();
+        for (let i = 0; i < 12; i++) {
+          const yBase = ((i * 96 + sec * (24 + (i % 4) * 10)) % 1260) - 90;
+          const col = i % 3 === 0 ? '253, 224, 71' : i % 2 === 0 ? '255, 45, 60' : '14, 165, 233';
+          const grad = fxCtx.createLinearGradient(0, yBase, 1920, yBase - 420);
+          grad.addColorStop(0, `rgba(${col}, 0)`);
+          grad.addColorStop(0.5, `rgba(${col}, ${(0.055 * kineticStrength).toFixed(4)})`);
+          grad.addColorStop(1, `rgba(${col}, 0)`);
+          fxCtx.strokeStyle = grad;
+          fxCtx.lineWidth = i % 3 === 0 ? 2.5 : 1.5;
+          fxCtx.beginPath();
+          fxCtx.moveTo(-60, yBase);
+          fxCtx.lineTo(1980, yBase - 420);
+          fxCtx.stroke();
+        }
+        fxCtx.restore();
+      }
+      for (const m of motes) {
+        const x = ((m.x + m.vx * sec) % 1920 + 1920) % 1920;
+        const y = ((m.y - m.vy * sec) % 1080 + 1080) % 1080;
+        const a = 0.2 + (0.5 + 0.5 * Math.sin(sec * 2.6 + m.phase)) * 0.42;
+        const col = m.gold ? `rgba(253,224,71,${a})` : x < 960 ? `rgba(255,45,60,${a * 0.9})` : `rgba(14,165,233,${a})`;
+        fxCtx.save();
+        fxCtx.translate(Math.round(x), Math.round(y));
+        fxCtx.rotate(Math.PI / 4);
+        fxCtx.fillStyle = col;
+        const s = Math.round(m.r * 1.15);
+        fxCtx.fillRect(-s / 2, -s / 2, s, s);
+        fxCtx.restore();
+      }
+    }
+
+    function setSceneVis(el, alpha) {
+      if (alpha <= 0.002) {
+        el.style.visibility = 'hidden';
+        el.style.opacity = '0';
+      } else {
+        el.style.visibility = 'visible';
+        el.style.opacity = String(clamp01(alpha).toFixed(3));
+      }
+    }
+    function winEnvelope(sec, start, end, fadeIn = 0.42, fadeOut = 0.38) {
+      if (sec < start || sec > end) return 0;
+      return Math.min(clamp01((sec - start) / fadeIn), clamp01((end - sec) / fadeOut));
+    }
+
+    // Element Refs
+    const chamberImg = document.getElementById('chamber-img');
+    const kineticBg = document.getElementById('kinetic-bg');
+    const topCrest = document.getElementById('top-crest');
+    const crestLeft = document.getElementById('crest-left');
+    const crestTitle = document.getElementById('crest-title');
+    const crestRight = document.getElementById('crest-right');
+    const broadcastFooter = document.getElementById('broadcast-footer');
+    const footerStatus = document.getElementById('footer-status');
+    const fsSteps = [1, 2, 3, 4].map((i) => document.getElementById(`fs-${i}`));
+    const voCapWrap = document.getElementById('vo-caption-wrap');
+    const voCapText = document.getElementById('vo-caption-text');
+
+    const sHook = document.getElementById('scene-hook');
+    const sShowcase = document.getElementById('scene-showcase');
+    const sDisc = document.getElementById('scene-disclaimer');
+    const sReveal = document.getElementById('scene-reveal');
+    const sBracket = document.getElementById('scene-bracket');
+    const sRules = document.getElementById('scene-rules');
+    const sArena = document.getElementById('scene-arena');
+    const vsClash = document.getElementById('vs-clash');
+    const transFlash = document.getElementById('transition-flash');
+
+    let lastRenderedSec = 0;
+
+    function updateCaption(sec, vsActive) {
+      let activeCap = null;
+      for (const c of CAPTIONS) {
+        if (sec >= c[0] && sec <= c[1]) { activeCap = c; break; }
+      }
+      voCapWrap.classList.toggle('vs-mode', vsActive);
+      if (!activeCap) {
+        voCapWrap.style.visibility = 'hidden';
+        voCapWrap.style.opacity = '0';
+        return;
+      }
+      const env = Math.min(clamp01((sec - activeCap[0]) / 0.14), clamp01((activeCap[1] - sec) / 0.14));
+      voCapWrap.style.visibility = 'visible';
+      voCapWrap.style.opacity = env.toFixed(3);
+      if (voCapText.innerHTML !== activeCap[2]) voCapText.innerHTML = activeCap[2];
+    }
+
+    function renderAtSec(sec) {
+      sec = Math.max(0, Math.min(DURATION_SEC, sec));
+      lastRenderedSec = sec;
+
+      // 0. Deterministic 1.0x Sprite Animation Update
+      drawAnimSprites(sec);
+
+      // 1. Chamber Establishing Motion vs Kinetic Slashes Blend
+      const chamberZoom = sec < 38
+        ? lerp(1.13, 1.21, sec / 38)
+        : sec >= 158
+          ? lerp(1.13, 1.22, clamp01((sec - 158) / 22))
+          : 1.15;
+      const chamberBright = sec >= 158 && sec < 168 ? 0.92 : sec >= 168 ? 0.54 : 0.60;
+      chamberImg.style.transform = `scale(${chamberZoom.toFixed(4)})`;
+      chamberImg.style.filter = `brightness(${chamberBright}) saturate(1.08)`;
+
+      const kinIn = clamp01((sec - 37.5) / 0.6);
+      const kinOut = 1 - clamp01((sec - 157.5) / 0.65);
+      const kineticAlpha = sec >= 37.5 && sec <= 158.2 ? Math.min(kinIn, kinOut) : 0;
+      kineticBg.style.opacity = kineticAlpha.toFixed(3);
+
+      // 2. Top Crest, Footer & Captions
+      const vsActive = sec >= 179.6;
+      topCrest.style.opacity = vsActive ? '0' : '1';
+      broadcastFooter.style.opacity = vsActive ? '0' : '1';
+      updateCaption(sec, vsActive);
+
+      let chapIdx = 0;
+      if (sec < 38.0) {
+        chapIdx = 0;
+        crestLeft.textContent = 'EPISODE 1';
+        crestTitle.textContent = 'CHAMPIONSHIP 6V6 TOURNAMENT';
+        crestRight.textContent = 'INDIGO DRAGON CHAMBER';
+        footerStatus.textContent = sec < 16.8 ? 'ESPORTS BROADCAST PREMIERE' : sec < 29.2 ? 'MAINLINE STORY-GAME FORMAT' : '8-CHAMPION SINGLE ELIMINATION';
+      } else if (sec < 75.2) {
+        chapIdx = 1;
+        crestLeft.textContent = '6V6 BRACKET';
+        crestTitle.textContent = 'CHAMPIONSHIP TOURNAMENT';
+        crestRight.textContent = 'SINGLE ELIMINATION';
+        footerStatus.textContent = sec < 53.6 ? '8 CHAMPIONS • LOSE ONCE, YOU ARE OUT' : sec < 64.8 ? '3-ACT FULL 6V6 COVERAGE' : 'UP NEXT • QUARTERFINAL 1';
+      } else if (sec < 158.0) {
+        chapIdx = 2;
+        crestLeft.textContent = 'MATCH RULES';
+        crestTitle.textContent = 'OFFICIAL TOURNAMENT RULESET';
+        crestRight.textContent = 'LV. 100 • 6V6';
+        footerStatus.textContent = 'GROUND RULES FOR EVERY MATCH';
+      } else {
+        chapIdx = 3;
+        crestLeft.textContent = 'QUARTERFINAL 1';
+        crestTitle.textContent = 'LANCE VS. WALLACE';
+        crestRight.textContent = 'INDIGO DRAGON CHAMBER';
+        footerStatus.textContent = 'DRAGON MASTER VS. WATER CHAMPION';
+      }
+      fsSteps.forEach((el, idx) => {
+        el.classList.toggle('active', idx === chapIdx);
+        el.classList.toggle('done', idx < chapIdx);
+      });
+
+      // 3. SCENE 1: Dream Match Hook (0.0s – 6.2s)
+      const aHook = winEnvelope(sec, 0.0, 6.4, 0.35, 0.45);
+      setSceneVis(sHook, aHook);
+      if (aHook > 0) {
+        const uL = easeOutCubic(clamp01((sec - 0.1) / 0.55));
+        const uR = easeOutCubic(clamp01((sec - 0.25) / 0.55));
+        const uV = easeOutBack(clamp01((sec - 0.4) / 0.45));
+        const hL = document.getElementById('hook-left');
+        const hR = document.getElementById('hook-right');
+        const hoverLance = sec >= 1.5 && sec < 3.1;
+        const hoverCynthia = sec >= 3.1 && sec < 4.7;
+        hL.classList.toggle('hovered', hoverLance);
+        hR.classList.toggle('hovered', hoverCynthia);
+        hL.style.transform = `skewX(-9deg) rotate(-1.2deg) translateX(${lerp(-160, 0, uL).toFixed(1)}px) scale(${hoverLance ? 1.035 : 1})`;
+        hR.style.transform = `skewX(9deg) rotate(1.2deg) translateX(${lerp(160, 0, uR).toFixed(1)}px) scale(${hoverCynthia ? 1.035 : 1})`;
+        document.getElementById('hook-vs').style.transform = `rotate(-8deg) scale(${lerp(0.2, 1.0, Math.min(1.14, uV)).toFixed(3)})`;
+      }
+
+      // 4. SCENE 2: Live VGC Battle Video Showcase (6.2s – 16.8s)
+      const aShow = winEnvelope(sec, 6.0, 17.0, 0.45, 0.45);
+      setSceneVis(sShowcase, aShow);
+      if (aShow > 0) {
+        updateVgcVideo(sec);
+        const fIn = easeOutCubic(clamp01((sec - 6.1) / 0.55));
+        document.getElementById('showcase-frame').style.transform = `scale(${lerp(0.92, 1.0, fIn).toFixed(4)}) translateY(${lerp(24, 0, fIn).toFixed(1)}px)`;
+        const c1 = easeOutBack(clamp01((sec - 12.2) / 0.36));
+        const c2 = easeOutBack(clamp01((sec - 13.5) / 0.36));
+        const c3 = easeOutBack(clamp01((sec - 14.8) / 0.36));
+        const el1 = document.getElementById('sc-c1');
+        const el2 = document.getElementById('sc-c2');
+        const el3 = document.getElementById('sc-c3');
+        el1.style.opacity = String(clamp01((sec - 12.2) / 0.18));
+        el1.classList.toggle('hovered', sec >= 12.2 && sec < 13.5);
+        el1.style.transform = `translateX(-50%) skewX(-12deg) scale(${lerp(0.6, sec >= 12.2 && sec < 13.5 ? 1.06 : 1.0, Math.min(1.08, c1)).toFixed(3)})`;
+        el2.style.opacity = String(clamp01((sec - 13.5) / 0.18));
+        el2.classList.toggle('hovered', sec >= 13.5 && sec < 14.8);
+        el2.style.transform = `skewX(-12deg) scale(${lerp(0.6, sec >= 13.5 && sec < 14.8 ? 1.06 : 1.0, Math.min(1.08, c2)).toFixed(3)})`;
+        el3.style.opacity = String(clamp01((sec - 14.8) / 0.18));
+        el3.classList.toggle('hovered', sec >= 14.8);
+        el3.style.transform = `skewX(-12deg) scale(${lerp(0.6, sec >= 14.8 ? 1.06 : 1.0, Math.min(1.08, c3)).toFixed(3)})`;
+      }
+
+      // 5. SCENE 3: Story-Game Disclaimer + Sliding VGC & Mainline Logos (16.8s – 29.2s)
+      const aDisc = winEnvelope(sec, 16.6, 29.4, 0.45, 0.45);
+      setSceneVis(sDisc, aDisc);
+      if (aDisc > 0) {
+        const dIn = easeOutCubic(clamp01((sec - 16.7) / 0.55));
+        document.getElementById('disc-card').style.transform = `skewX(-6deg) rotate(-0.6deg) translateY(${lerp(28, 0, dIn).toFixed(1)}px)`;
+
+        // Slide in VGC logo banner when narrator mentions VGC (~18.3s–24.5s)
+        const vgcBanner = document.getElementById('logo-vgc-banner');
+        const vgcIn = easeOutBack(clamp01((sec - 18.2) / 0.45));
+        const vgcOut = clamp01((sec - 24.3) / 0.35);
+        const vgcA = sec >= 18.2 && sec <= 24.7 ? Math.min(1, clamp01((sec - 18.2) / 0.2)) * (1 - vgcOut) : 0;
+        vgcBanner.style.opacity = vgcA.toFixed(3);
+        vgcBanner.style.transform = `skewX(-10deg) rotate(-0.8deg) translateX(${(lerp(-180, 0, Math.min(1, vgcIn)) - vgcOut * 140).toFixed(1)}px)`;
+
+        // Slide in Mainline Game Logos when narrator mentions mainline games (~24.6s–29.2s)
+        const mlBanner = document.getElementById('logo-mainline-banner');
+        const mlIn = easeOutBack(clamp01((sec - 24.6) / 0.45));
+        const mlA = sec >= 24.6 ? clamp01((sec - 24.6) / 0.22) : 0;
+        mlBanner.style.opacity = mlA.toFixed(3);
+        mlBanner.style.transform = `skewX(-10deg) rotate(-0.8deg) translateX(${lerp(180, 0, Math.min(1, mlIn)).toFixed(1)}px)`;
+
+        // Hover-pop left pill during VGC mention, right pill during mainline mention
+        document.getElementById('disc-pill-no').classList.toggle('hovered', sec >= 18.3 && sec < 24.5);
+        document.getElementById('disc-pill-yes').classList.toggle('hovered', sec >= 24.6 && sec <= 29.2);
+      }
+
+      // 6. SCENE 4: Full Tournament Reveal — All 8 Animated Champions (29.2s – 38.0s)
+      const aRev = winEnvelope(sec, 29.0, 38.2, 0.45, 0.45);
+      setSceneVis(sReveal, aRev);
+      if (aRev > 0) {
+        const tIn = easeOutBack(clamp01((sec - 29.1) / 0.48));
+        document.getElementById('reveal-title-card').style.transform = `skewX(-10deg) rotate(-0.8deg) scale(${lerp(0.84, 1.0, Math.min(1.06, tIn)).toFixed(3)})`;
+        const sweepIdx = sec >= 32.8 && sec < 37.6 ? Math.floor((sec - 32.8) / 0.56) % 8 : -1;
+        rosterTiles.forEach((tile, idx) => {
+          const u = easeOutCubic(clamp01((sec - (30.0 + idx * 0.22)) / 0.36));
+          const isHov = idx === sweepIdx;
+          tile.classList.toggle('hovered', isHov);
+          tile.style.opacity = u.toFixed(3);
+          tile.style.transform = `skewX(-8deg) translateY(${(lerp(36, 0, u) + (isHov ? -10 : 0)).toFixed(1)}px) scale(${isHov ? 1.06 : 1})`;
+        });
+      }
+
+      // 7. SCENE 5–7: Bracket Walkthrough (38.0s – 75.2s)
+      const aBrk = winEnvelope(sec, 37.8, 75.5, 0.48, 0.48);
+      setSceneVis(sBracket, aBrk);
+      if (aBrk > 0) {
+        const bCam = document.getElementById('bracket-camera');
+        const qfZoomCard = document.getElementById('qf1-zoom-card');
+
+        // Deep Close-Up Zoom onto Lance vs. Wallace (QF1) at 1:05–1:15 (65.0s–75.2s)!
+        const qfZoomU = easeInOutCubic(clamp01((sec - 65.0) / 1.25));
+        if (sec >= 64.9) {
+          bCam.style.transformOrigin = '220px 276px';
+          bCam.style.transform = `translate(${lerp(0, 140, qfZoomU).toFixed(1)}px, ${lerp(0, 128, qfZoomU).toFixed(1)}px) scale(${lerp(1.0, 1.72, qfZoomU).toFixed(4)})`;
+        } else {
+          bCam.style.transformOrigin = '960px 510px';
+          const introZoom = easeOutCubic(clamp01((sec - 38.0) / 1.1));
+          bCam.style.transform = `scale(${lerp(1.04, 1.0, introZoom).toFixed(4)})`;
+        }
+
+        // Floating QF1 Spotlight Card during deep zoom
+        const zcA = winEnvelope(sec, 65.8, 75.2, 0.42, 0.38);
+        setSceneVis(qfZoomCard, zcA);
+        if (zcA > 0) {
+          const zPop = easeOutBack(clamp01((sec - 65.8) / 0.45));
+          qfZoomCard.style.transform = `skewX(-8deg) rotate(-1deg) translateX(${lerp(80, 0, Math.min(1, zPop)).toFixed(1)}px)`;
+        }
+
+        const qfOrder = ['qf1_a', 'qf1_b', 'qf2_a', 'qf2_b', 'qf3_a', 'qf3_b', 'qf4_a', 'qf4_b'];
+        qfOrder.forEach((k, idx) => {
+          const u = easeOutCubic(clamp01((sec - (38.4 + idx * 0.16)) / 0.42));
+          const dir = BRACKET_SLOTS[k].side === 'left' ? -54 : 54;
+          bSlotEls[k].style.opacity = u.toFixed(3);
+          bSlotEls[k].style.transform = `translateX(${lerp(dir, 0, u).toFixed(1)}px)`;
+        });
+
+        // Reset pulses & dimmers
+        Object.values(bSlotEls).forEach((el) => { el.classList.remove('pulse-cyan', 'pulse-gold', 'hover-pop', 'dimmed'); });
+        ['bp-qf1', 'bp-qf2', 'bp-qf3', 'bp-qf4', 'bp-sf1', 'bp-sf2'].forEach((id) => document.getElementById(id).classList.remove('lit'));
+        const pedEl = document.getElementById('b-pedestal');
+        const bVsEl = document.getElementById('b-vs');
+        pedEl.classList.remove('lit');
+        bVsEl.classList.remove('lit');
+        pedEl.style.opacity = sec >= 65.0 ? String(lerp(1, 0.14, qfZoomU).toFixed(3)) : '1';
+        bVsEl.style.opacity = sec >= 65.0 ? String(lerp(1, 0.14, qfZoomU).toFixed(3)) : '1';
+        wirePaths.forEach((w) => w.el.classList.remove('lit'));
+        wireNodes.forEach((n) => n.el.classList.remove('lit'));
+
+        const bc = document.getElementById('b-callout');
+        const bcTag = document.getElementById('bc-tag');
+        const bcTitle = document.getElementById('bc-title');
+        const bcSub = document.getElementById('bc-sub');
+        const bcInd = document.getElementById('bc-ind');
+        bc.classList.remove('danger', 'gold', 'hovered');
+        bc.style.opacity = sec >= 65.2 ? String(Math.max(0, 1 - qfZoomU * 2.2).toFixed(3)) : '1';
+
+        // 0:43.4–0:46.1: Sequential 1-by-1 Hover-Pop Sweep across ALL 8 Champions!
+        if (sec >= 43.4 && sec < 46.12) {
+          const idx = Math.min(7, Math.floor((sec - 43.4) / 0.34));
+          bSlotEls[qfOrder[idx]].classList.add('hover-pop');
+          bc.classList.add('hovered');
+          bcInd.textContent = `▶ CHAMPION 0${idx + 1} / 08`;
+          bcTag.textContent = '8 POWERHOUSE CHAMPIONS';
+          bcTitle.textContent = `${CHAMP_MAP[BRACKET_SLOTS[qfOrder[idx]].ch].name.toUpperCase()} ENTERS THE BRACKET`;
+          bcSub.innerHTML = 'Four Quarterfinals → Semifinals → <strong>Championship Final</strong>';
+        } else if (sec < 43.4) {
+          bcInd.textContent = '▶ TOURNAMENT FORMAT';
+          bcTag.textContent = '8 POWERHOUSE CHAMPIONS';
+          bcTitle.textContent = 'SINGLE-ELIMINATION BRACKET';
+          bcSub.innerHTML = 'Four Quarterfinals → Semifinals → <strong>Championship Final</strong>';
+        } else if (sec < 48.55) {
+          // Round 1: Quarterfinals Hover-Pop Sweep (QF1 -> QF2 -> QF3 -> QF4 + all lit)
+          const qfPair = Math.min(3, Math.floor((sec - 46.12) / 0.58));
+          const pairKeys = [['qf1_a','qf1_b'],['qf2_a','qf2_b'],['qf3_a','qf3_b'],['qf4_a','qf4_b']];
+          qfOrder.forEach((k) => bSlotEls[k].classList.add('pulse-cyan'));
+          pairKeys[qfPair].forEach((k) => bSlotEls[k].classList.add('hover-pop'));
+          ['bp-qf1', 'bp-qf2', 'bp-qf3', 'bp-qf4'].forEach((id) => document.getElementById(id).classList.add('lit'));
+          wirePaths.filter((w) => w.grp === 'qf' || w.grp === 'qf1').forEach((w) => w.el.classList.add('lit'));
+          wireNodes.filter((n) => n.grp === 'qf' || n.grp === 'qf1').forEach((n) => n.el.classList.add('lit'));
+          bc.classList.add('hovered');
+          bcInd.textContent = `▶ ACTIVE ROUND • QF${qfPair + 1}`;
+          bcTag.textContent = 'ROUND 1 // QUARTERFINALS';
+          bcTitle.textContent = '4 QUARTERFINAL MATCHUPS';
+          bcSub.innerHTML = 'Lance vs. Wallace • Steven vs. Diantha • <strong>Leon vs. Alder • Cynthia vs. Iris</strong>';
+        } else if (sec < 50.1) {
+          // Round 2: Semifinals Hover-Pop
+          ['sf1_a', 'sf1_b', 'sf2_a', 'sf2_b'].forEach((k) => bSlotEls[k].classList.add('hover-pop'));
+          ['bp-sf1', 'bp-sf2'].forEach((id) => document.getElementById(id).classList.add('lit'));
+          wirePaths.filter((w) => w.grp === 'sf').forEach((w) => w.el.classList.add('lit'));
+          wireNodes.filter((n) => n.grp === 'sf').forEach((n) => n.el.classList.add('lit'));
+          bc.classList.add('hovered');
+          bcInd.textContent = '▶ ACTIVE ROUND • SEMIFINALS';
+          bcTag.textContent = 'ROUND 2 // SEMIFINALS';
+          bcTitle.textContent = 'FOUR REMAIN • WIN OR GO HOME';
+          bcSub.innerHTML = 'Semifinal winners collide in the <strong>Grand Final</strong>';
+        } else if (sec < 51.8) {
+          // Grand Final + Upgraded Trophy Hover-Pop
+          ['gf_a', 'gf_b'].forEach((k) => bSlotEls[k].classList.add('hover-pop'));
+          document.getElementById('b-pedestal').classList.add('lit');
+          document.getElementById('b-vs').classList.add('lit');
+          wirePaths.filter((w) => w.grp === 'gf').forEach((w) => w.el.classList.add('lit'));
+          wireNodes.filter((n) => n.grp === 'gf').forEach((n) => n.el.classList.add('lit'));
+          bc.classList.add('gold', 'hovered');
+          bcInd.textContent = '★ CHAMPIONSHIP FINAL';
+          bcTag.textContent = 'CHAMPIONSHIP FINAL';
+          bcTitle.textContent = 'CROWN THE ULTIMATE CHAMPION';
+          bcSub.innerHTML = 'Only one Champion survives <strong>three straight 6v6 wars</strong>';
+        } else if (sec < 64.9) {
+          bc.classList.add('danger', 'hovered');
+          bcInd.textContent = '✕ SINGLE ELIMINATION';
+          bcTag.textContent = 'NO SECOND CHANCES';
+          bcTitle.textContent = 'LOSE ONCE — YOUR RUN IS OVER';
+          bcSub.innerHTML = 'Single-elimination stakes on <strong>every single turn</strong>';
+        } else {
+          // Deep-Zoom QF1 Spotlight (64.9s – 75.2s)
+          for (const [k, el] of Object.entries(bSlotEls)) {
+            if (k === 'qf1_a' || k === 'qf1_b') el.classList.add('hover-pop');
+            else el.classList.add('dimmed');
+          }
+          document.getElementById('bp-qf1').classList.add('lit');
+          wirePaths.filter((w) => w.grp === 'qf1').forEach((w) => w.el.classList.add('lit'));
+          wireNodes.filter((n) => n.grp === 'qf1').forEach((n) => n.el.classList.add('lit'));
+        }
+
+        // 3-Act Structure Overlay (53.6s – 64.8s)
+        const actsEl = document.getElementById('acts-overlay');
+        const aActs = winEnvelope(sec, 53.6, 64.9, 0.38, 0.4);
+        setSceneVis(actsEl, aActs);
+        if (aActs > 0) {
+          const actHover = sec >= 55.2 && sec < 58.2 ? Math.min(2, Math.floor((sec - 55.2) / 1.0)) : -1;
+          ['act-c1', 'act-c2', 'act-c3'].forEach((id, i) => {
+            const u = easeOutCubic(clamp01((sec - (54.0 + i * 0.45)) / 0.45));
+            const card = document.getElementById(id);
+            const isH = i === actHover;
+            card.classList.toggle('hovered', isH);
+            card.style.opacity = u.toFixed(3);
+            card.style.transform = `skewX(-7deg) translateY(${(lerp(36, 0, u) + (isH ? -10 : 0)).toFixed(1)}px) scale(${isH ? 1.04 : 1})`;
+          });
+          document.getElementById('achip-1').classList.toggle('lit', sec >= 58.6);
+          document.getElementById('achip-2').classList.toggle('lit', sec >= 59.6);
+          document.getElementById('achip-3').classList.toggle('lit', sec >= 60.6);
+          document.getElementById('achip-4').classList.toggle('lit', sec >= 61.7);
+        }
+      }
+
+      // 8. SCENE 8: 5-Rule Ground Rules Stage (75.2s – 158.0s) — WITH SEQUENTIAL HOVER FX
+      const aRules = winEnvelope(sec, 75.0, 158.2, 0.45, 0.45);
+      setSceneVis(sRules, aRules);
+      if (aRules > 0) {
+        let activeRule = 1;
+        if (sec >= 142.2) activeRule = 5;
+        else if (sec >= 131.8) activeRule = 4;
+        else if (sec >= 114.2) activeRule = 3;
+        else if (sec >= 90.8) activeRule = 2;
+
+        const ruleStarts = [0, 75.2, 90.8, 114.2, 131.8, 142.2];
+        for (let r = 1; r <= 5; r++) {
+          const pill = document.getElementById(`rp-${r}`);
+          pill.classList.toggle('active', r === activeRule);
+          pill.classList.toggle('done', r < activeRule);
+          const panel = document.getElementById(`rule-${r}`);
+          const isAct = r === activeRule;
+          panel.classList.toggle('active', isAct);
+          if (isAct) {
+            const u = easeOutCubic(clamp01((sec - ruleStarts[r]) / 0.42));
+            panel.style.opacity = u.toFixed(3);
+            panel.style.transform = `skewX(-5deg) rotate(-0.5deg) translateX(${lerp(60, 0, u).toFixed(1)}px)`;
+          }
+        }
+        // Sequential Hover-Pop on Every Rule Sub-Card synced to narrator!
+        document.getElementById('r1-b1').classList.toggle('hovered', (sec >= 80.0 && sec < 81.6) || (sec >= 84.8 && sec < 86.6));
+        document.getElementById('r1-b2').classList.toggle('hovered', (sec >= 81.6 && sec < 83.0) || (sec >= 86.6 && sec < 88.2));
+        document.getElementById('r1-b3').classList.toggle('hovered', (sec >= 83.0 && sec < 84.8) || (sec >= 88.2 && sec < 90.8));
+
+        document.getElementById('r2-allow').classList.toggle('hovered', (sec >= 91.2 && sec < 93.0) || (sec >= 99.2 && sec < 104.8));
+        document.getElementById('r2-ban').classList.toggle('hovered', (sec >= 93.0 && sec < 96.0) || (sec >= 105.0 && sec < 114.2));
+
+        document.getElementById('r3-ko').classList.toggle('hovered', (sec >= 114.6 && sec < 116.0) || (sec >= 117.6 && sec < 123.6));
+        document.getElementById('r3-fr').classList.toggle('hovered', (sec >= 116.0 && sec < 117.6) || (sec >= 123.8 && sec < 131.8));
+
+        document.getElementById('r4-box').classList.toggle('hovered', sec >= 134.0 && sec < 142.1);
+
+        document.getElementById('ai-1').classList.toggle('lit', sec >= 146.2);
+        document.getElementById('ai-2').classList.toggle('lit', sec >= 147.4);
+        document.getElementById('ai-3').classList.toggle('lit', sec >= 148.4);
+        document.getElementById('ai-4').classList.toggle('lit', sec >= 149.4);
+      }
+
+      // 9. SCENE 9: Arena Reveal & Lance / Wallace Profiles (158.0s – 179.8s)
+      const aArena = winEnvelope(sec, 157.8, 180.0, 0.5, 0.35);
+      setSceneVis(sArena, aArena);
+      if (aArena > 0) {
+        const ab = document.getElementById('arena-banner');
+        const abA = winEnvelope(sec, 158.2, 167.8, 0.45, 0.35);
+        ab.style.opacity = abA.toFixed(3);
+        ab.style.transform = `translateY(${lerp(24, 0, easeOutCubic(abA)).toFixed(1)}px)`;
+
+        const pL = document.getElementById('prof-lance');
+        const lA = winEnvelope(sec, 167.5, 179.8, 0.38, 0.32);
+        pL.style.opacity = lA.toFixed(3);
+        pL.style.transform = `skewX(-6deg) rotate(-0.8deg) translateX(${lerp(-90, 0, easeOutCubic(clamp01((sec - 167.5) / 0.45))).toFixed(1)}px)`;
+
+        const pR = document.getElementById('prof-wallace');
+        const rA = winEnvelope(sec, 173.3, 179.8, 0.38, 0.32);
+        pR.style.opacity = rA.toFixed(3);
+        pR.style.transform = `skewX(6deg) rotate(0.8deg) translateX(${lerp(90, 0, easeOutCubic(clamp01((sec - 173.3) / 0.45))).toFixed(1)}px)`;
+
+        // Sequential Trait Hover-Pop synced to narrator!
+        document.getElementById('lt-1').classList.toggle('hovered', sec >= 168.5 && sec < 170.2);
+        document.getElementById('lt-2').classList.toggle('hovered', sec >= 170.2 && sec < 171.7);
+        document.getElementById('lt-3').classList.toggle('hovered', sec >= 171.7 && sec < 173.5);
+        document.getElementById('wt-1').classList.toggle('hovered', sec >= 174.2 && sec < 175.8);
+        document.getElementById('wt-2').classList.toggle('hovered', sec >= 175.8 && sec < 177.2);
+        document.getElementById('wt-3').classList.toggle('hovered', sec >= 177.2 && sec < 179.5);
+      }
+
+      // 10. SCENE 10: Extended Full-Screen VS Clash + 6-Pokémon Bulbapedia Manga Side Panels (179.6s – 187.87s)
+      const aVs = winEnvelope(sec, 179.5, DURATION_SEC + 1, 0.32, 0.01);
+      setSceneVis(vsClash, aVs);
+      if (aVs > 0) {
+        const e = Math.max(0, sec - 179.6);
+        const slam = easeOutCubic(clamp01(e / 0.42));
+        document.getElementById('vsc-left').style.transform = `translateX(${lerp(-115, 0, slam).toFixed(1)}%)`;
+        document.getElementById('vsc-right').style.transform = `translateX(${lerp(115, 0, slam).toFixed(1)}%)`;
+        document.getElementById('vsc-rays-l').style.transform = `rotate(${(e * 12).toFixed(1)}deg)`;
+        document.getElementById('vsc-rays-r').style.transform = `rotate(${(-e * 12).toFixed(1)}deg)`;
+        const dPop = easeOutBack(clamp01((e - 0.14) / 0.36));
+        document.getElementById('vsc-diamond').style.transform = `translate(-50%, -50%) rotate(-8deg) scale(${lerp(0.2, 1.0, Math.min(1.14, dPop)).toFixed(3)})`;
+
+        // Stagger slam-in of the 6 left & 6 right Bulbapedia Pokémon manga panels!
+        for (let i = 1; i <= 6; i++) {
+          const cu = easeOutCubic(clamp01((e - (0.22 + (i - 1) * 0.11)) / 0.32));
+          const cL = document.getElementById(`vm-l${i}`);
+          const cR = document.getElementById(`vm-r${i}`);
+          cL.style.opacity = cu.toFixed(3);
+          cL.style.transform = `translateX(${lerp(-110, 0, cu).toFixed(1)}px)`;
+          cR.style.opacity = cu.toFixed(3);
+          cR.style.transform = `translateX(${lerp(110, 0, cu).toFixed(1)}px)`;
+        }
+
+        document.getElementById('vsp-1').classList.toggle('lit', sec >= 180.1);
+        document.getElementById('vsp-2').classList.toggle('lit', sec >= 181.8);
+        document.getElementById('vsp-3').classList.toggle('lit', sec >= 183.4);
+      }
+
+      const endFlash = sec >= 187.48 ? easeOutCubic(clamp01((sec - 187.48) / 0.36)) * 1.0 : 0;
+      const vsImpactFlash = sec >= 179.55 && sec <= 179.95 ? (1 - (sec - 179.55) / 0.4) * 0.55 : 0;
+      transFlash.style.opacity = Math.max(endFlash, vsImpactFlash).toFixed(3);
+
+      drawCanvas(sec, Math.max(kineticAlpha, aVs * 0.6));
+    }
+
+    window.__renderFrameSec = (sec) => renderAtSec(sec);
+    window.__renderFrame = (frameIndex, totalFrames) => {
+      const u = totalFrames > 1 ? frameIndex / (totalFrames - 1) : 0;
+      renderAtSec(u * DURATION_SEC);
+    };
+    window.__introInfo = () => ({ durationSec: DURATION_SEC });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('render') === '1') document.body.classList.add('render-mode');
+
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.getElementById('stage').style.transform = `scale(${params.get('render') === '1' ? 1 : s})`;
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+    renderAtSec(0);
+
+    // Interactive Local Scrubber
+    const scrub = document.getElementById('scrub');
+    const timeOut = document.getElementById('time-out');
+    const playBtn = document.getElementById('play-btn');
+    const jumpSel = document.getElementById('jump-select');
+    let playing = false, playStart = 0, playOffset = 0;
+
+    function seek(sec) {
+      playOffset = sec;
+      scrub.value = String(sec);
+      timeOut.textContent = `${sec.toFixed(2)}s`;
+      renderAtSec(sec);
+    }
+    scrub.addEventListener('input', () => { playing = false; playBtn.textContent = 'Play'; seek(parseFloat(scrub.value)); });
+    jumpSel.addEventListener('change', () => { playing = false; playBtn.textContent = 'Play'; seek(parseFloat(jumpSel.value)); });
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) {
+        if (playOffset >= DURATION_SEC - 0.1) playOffset = 0;
+        playStart = performance.now() - playOffset * 1000;
+        requestAnimationFrame(function tick(now) {
+          if (!playing) return;
+          const s = Math.min(DURATION_SEC, (now - playStart) / 1000);
+          seek(s);
+          if (s < DURATION_SEC) requestAnimationFrame(tick);
+          else { playing = false; playBtn.textContent = 'Play'; }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

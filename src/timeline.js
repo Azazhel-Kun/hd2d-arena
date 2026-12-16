@@ -94,6 +94,10 @@ export function compileBattle(raw) {
     left: sides.left.team.map(() => null),
     right: sides.right.team.map(() => null),
   };
+  const megaTimeline = {
+    left: sides.left.team.map(() => null),
+    right: sides.right.team.map(() => null),
+  };
   const slotFaints = {
     left: sides.left.team.map(() => null),
     right: sides.right.team.map(() => null),
@@ -141,6 +145,7 @@ export function compileBattle(raw) {
   const freezeCallouts = [];
   const shouts = { left: [], right: [] };
   const toasts = [];
+  const actMarkers = [];
   const abilityBanners = [];
   const popups = [];
   const shakes = [];
@@ -171,7 +176,7 @@ export function compileBattle(raw) {
     }
   };
 
-  // 0. Optional Opening Vertical Portrait "VS" Clash Intro
+  // 0. Optional Opening "VS" Clash Intro (Smash Paint-Splash + 6v6 Stock Bar)
   const vsIntro = raw.vsIntro
     ? {
         startSec: Number(raw.vsIntro.startSec ?? 0),
@@ -180,18 +185,67 @@ export function compileBattle(raw) {
         leftName: raw.vsIntro.leftName || sides.left.trainer.name,
         leftRole: raw.vsIntro.leftRole || 'DRAGON MASTER',
         leftImage: raw.vsIntro.leftImage || './assets/sprites/lance_vs.png',
+        leftFlip: Boolean(raw.vsIntro.leftFlip),
+        leftAceImage: raw.vsIntro.leftAceImage || './assets/artwork/dragonite.png',
+        leftAceName: raw.vsIntro.leftAceName || 'ACE DRAGONITE',
+        leftAceFlip: raw.vsIntro.leftAceFlip ?? true,
+        leftTeam: Array.isArray(raw.vsIntro.leftTeam) ? raw.vsIntro.leftTeam : [],
         rightName: raw.vsIntro.rightName || sides.right.trainer.name,
         rightRole: raw.vsIntro.rightRole || 'WATER CHAMPION',
         rightImage: raw.vsIntro.rightImage || './assets/sprites/wallace_vs.png',
+        rightFlip: Boolean(raw.vsIntro.rightFlip),
+        rightAceImage: raw.vsIntro.rightAceImage || './assets/artwork/milotic.png',
+        rightAceName: raw.vsIntro.rightAceName || 'ACE MILOTIC',
+        rightAceFlip: raw.vsIntro.rightAceFlip ?? false,
+        rightTeam: Array.isArray(raw.vsIntro.rightTeam) ? raw.vsIntro.rightTeam : [],
       }
     : null;
 
   if (vsIntro) {
-    pushCue({ slot: 'cutin', t: Number((vsIntro.startSec + 0.18).toFixed(3)), pan: 0, vol: 0.92, maxDur: 0.85 });
-    flashes.push({ startSec: Math.max(0, vsIntro.endSec - 0.16), dur: 0.28, peak: 0.72 });
+    const s0 = vsIntro.startSec;
+    const dur = Math.max(1.2, vsIntro.endSec - s0);
+    if (dur >= 4.5) {
+      // Staged motion-graphics SFX: Lance -> Wallace -> VS clash -> Aces -> 5v5 card deal -> exit swoosh
+      pushCue({ slot: 'cutin', t: Number((s0 + 0.10).toFixed(3)), pan: -0.65, vol: 0.78, maxDur: 0.65 });
+      pushCue({ slot: 'cutin', t: Number((s0 + 0.84).toFixed(3)), pan: 0.65, vol: 0.78, maxDur: 0.65 });
+      pushCue({ slot: 'hit_super', t: Number((s0 + 1.22).toFixed(3)), pan: 0, vol: 0.82, maxDur: 0.55 });
+      pushCue({ slot: 'sash_proc', t: Number((s0 + 1.68).toFixed(3)), pan: -0.55, vol: 0.72, maxDur: 0.6 });
+      pushCue({ slot: 'sash_proc', t: Number((s0 + 2.08).toFixed(3)), pan: 0.55, vol: 0.72, maxDur: 0.6 });
+      for (let i = 0; i < 5; i++) {
+        pushCue({
+          slot: 'ui_cursor',
+          t: Number((s0 + 2.68 + i * 0.095).toFixed(3)),
+          pan: Number((-0.75 + i * 0.14).toFixed(2)),
+          vol: 0.75,
+          maxDur: 0.22,
+        });
+      }
+      for (let i = 0; i < 5; i++) {
+        pushCue({
+          slot: 'ui_cursor',
+          t: Number((s0 + 3.22 + i * 0.095).toFixed(3)),
+          pan: Number((0.75 - i * 0.14).toFixed(2)),
+          vol: 0.75,
+          maxDur: 0.22,
+        });
+      }
+      pushCue({ slot: 'cutin', t: Number((vsIntro.endSec - 0.52).toFixed(3)), pan: 0, vol: 0.74, maxDur: 0.6 });
+      flashes.push({ startSec: Number((s0 + 1.22).toFixed(3)), dur: 0.22, peak: 0.42 });
+      flashes.push({ startSec: Math.max(0, vsIntro.endSec - 0.16), dur: 0.26, peak: 0.58 });
+    } else {
+      pushCue({ slot: 'cutin', t: Number((s0 + 0.18).toFixed(3)), pan: 0, vol: 0.92, maxDur: 0.85 });
+      flashes.push({ startSec: Math.max(0, vsIntro.endSec - 0.16), dur: 0.28, peak: 0.72 });
+    }
   }
 
-  // 1. Opening Pokéball throws & cries
+  // 1. Opening Pokéball throws & cries + Optional Trainer Intro Spotlights
+  if (Array.isArray(raw.trainerIntroActions)) {
+    for (const act of raw.trainerIntroActions) {
+      if (act?.side && trainerActionWindows[act.side] && typeof act.startSec === 'number' && typeof act.endSec === 'number') {
+        trainerActionWindows[act.side].push({ startSec: act.startSec, endSec: act.endSec });
+      }
+    }
+  }
   for (const sideKey of ['left', 'right']) {
     const poke = sides[sideKey].team[0];
     const tw = poke.throw;
@@ -215,6 +269,9 @@ export function compileBattle(raw) {
 
   // 2. Intro HP plates & Legacy 1v1 Moveset dock UI SFX
   const intro = raw.intro || {};
+  if (intro.fadeFromWhite) {
+    flashes.push({ startSec: 0, dur: 0.48, peak: 1.0 });
+  }
   const hpInSec = Number(intro.hpInSec ?? 6.0);
   const typeInSec = Number(intro.typeInSec ?? hpInSec + 0.35);
   pushCue({ slot: 'ui_cursor', t: hpInSec, pan: 0, vol: 0.72, maxDur: 0.3 });
@@ -346,11 +403,20 @@ export function compileBattle(raw) {
 
   function registerKo(sideKey, slotIdx, koCfg, fallbackTrigger) {
     const startSec = Number(koCfg.faintStartSec ?? fallbackTrigger + 0.95);
-    const doneSec = Number(koCfg.faintDoneSec ?? startSec + 0.72);
-    const info = { faintStartSec: startSec, faintDoneSec: doneSec, slotIdx };
+    const doneSec = Number(koCfg.faintDoneSec ?? startSec + 1.35);
+    const totalDur = Math.max(0.2, doneSec - startSec);
+    const recallStartSec = Number(
+      koCfg.faintRecallStartSec ?? (totalDur >= 1.1 ? startSec + 0.52 : startSec + totalDur * 0.35)
+    );
+    const info = { faintStartSec: startSec, faintRecallStartSec: recallStartSec, faintDoneSec: doneSec, slotIdx };
     slotFaints[sideKey][slotIdx] = info;
     faintInfo[sideKey] = info;
     statusTimeline[sideKey][slotIdx].push({ startSec: doneSec, status: null });
+
+    trainerActionWindows[sideKey].push({
+      startSec: Number(Math.max(0, recallStartSec - 0.12).toFixed(3)),
+      endSec: Number((doneSec + 0.15).toFixed(3)),
+    });
 
     const poke = sides[sideKey].team[slotIdx];
     const pan = sidePan(sideKey);
@@ -364,10 +430,11 @@ export function compileBattle(raw) {
       pitchDown: true,
     });
     pushCue({ slot: 'faint', t: Number((startSec + 0.14).toFixed(3)), pan, vol: 1.0, maxDur: 1.05 });
+    pushCue({ slot: 'ball_open', t: Number(recallStartSec.toFixed(3)), pan, vol: 0.85, maxDur: 0.65 });
 
     toasts.push({
       startSec,
-      endSec: startSec + 1.45,
+      endSec: Math.max(startSec + 1.45, doneSec + 0.35),
       text: koCfg.toast || `${poke.name.toUpperCase()} FAINTED!`,
       color: '#ef4444',
       icon: 'faint',
@@ -492,6 +559,47 @@ export function compileBattle(raw) {
       continue;
     }
 
+    if (ev.type === 'mega_evolve') {
+      const sideKey = ev.side || 'left';
+      const slotIdx = typeof ev.slotIdx === 'number' ? ev.slotIdx : activeSlot[sideKey];
+      const poke = sides[sideKey].team[slotIdx];
+      const startSec = Number(ev.startSec ?? 0);
+      const swapSec = Number(ev.swapSec ?? startSec + 1.05);
+      const endSec = Number(ev.endSec ?? startSec + 2.05);
+      megaTimeline[sideKey][slotIdx] = { startSec, swapSec, endSec };
+
+      const actStart = Math.min(ev.shout?.startSec ?? startSec, startSec);
+      trainerActionWindows[sideKey].push({ startSec: actStart, endSec: swapSec + 0.35 });
+      if (hasDualCubes) {
+        cubeActions[sideKey].push({
+          kind: 'item',
+          label: `✦ ${(poke?.mega?.name || `Mega ${poke?.name || ''}`).toUpperCase()}!`,
+          startSec: actStart,
+          endSec,
+          color: '#f472b6',
+        });
+      }
+      if (ev.shout) {
+        shouts[sideKey].push({ startSec: ev.shout.startSec, endSec: ev.shout.endSec, text: ev.shout.text });
+      }
+      const pan = sidePan(sideKey);
+      pushCue({ slot: 'mega_evolve', t: startSec, pan: pan * 0.4, vol: 0.98, maxDur: 2.1 });
+      if (poke?.crySlot) {
+        pushCue({ slot: poke.crySlot, t: Number((swapSec + 0.08).toFixed(3)), pan, vol: 1.0, maxDur: 1.3 });
+      }
+      flashes.push({ startSec: Number((swapSec - 0.06).toFixed(3)), dur: 0.34, peak: 0.72 });
+      shakes.push({ startSec: swapSec, dur: 0.55, mag: 0.24 });
+      toasts.push({
+        startSec: Number((swapSec - 0.05).toFixed(3)),
+        endSec: Number((endSec + 0.75).toFixed(3)),
+        text: ev.toast || `${(poke?.name || 'POKÉMON').toUpperCase()} MEGA EVOLVED!`,
+        color: ev.color || '#f472b6',
+        icon: 'bolt',
+      });
+      events.push({ ...ev, slotIdx, startSec, swapSec, endSec });
+      continue;
+    }
+
     if (ev.type === 'trainer_item') {
       const sideKey = ev.side || 'left';
       const slotIdx = activeSlot[sideKey];
@@ -564,6 +672,20 @@ export function compileBattle(raw) {
       continue;
     }
 
+    if (ev.type === 'act_marker') {
+      actMarkers.push({
+        startSec: Number(ev.startSec ?? 0),
+        endSec: Number(ev.endSec ?? (Number(ev.startSec ?? 0) + 2.6)),
+        act: ev.act || 'ACT 1',
+        title: ev.title || '',
+        subtitle: ev.subtitle || '',
+        accent: ev.accent || '#facc15',
+      });
+      pushCue({ slot: 'ui_cursor', t: Number(ev.startSec ?? 0), pan: 0, vol: 0.65, maxDur: 0.25 });
+      events.push(ev);
+      continue;
+    }
+
     if (ev.type === 'ability') {
       abilityBanners.push(ev);
       pushCue({ slot: 'intimidate', t: ev.startSec, pan: sidePan(ev.side || 'left'), vol: 0.9, maxDur: 0.75 });
@@ -581,6 +703,19 @@ export function compileBattle(raw) {
           valueText: label,
           badgeText: ev.title || 'ABILITY',
           badgeStyle: ev.statChanges[0].delta < 0 ? 'ko' : 'buff',
+          crit: false,
+        });
+      } else if (ev.blocked || /BLOCK|IMMUN|PREVENT|PROTECT/i.test(String(ev.effect || ''))) {
+        const trig = Number(ev.statTriggerSec ?? ev.startSec + 0.25);
+        const defSide = ev.side || 'right';
+        popups.push({
+          id: `ab_blk_${idx}_${trig}`,
+          side: defSide,
+          triggerSec: trig,
+          kind: 'sash',
+          valueText: ev.popupText || 'BLOCKED!',
+          badgeText: ev.title || 'PROTECTED',
+          badgeStyle: 'ice',
           crit: false,
         });
       }
@@ -661,6 +796,7 @@ export function compileBattle(raw) {
         bg: ev.cutin.bg || null,
         trainerBg: ev.cutin.trainerBg || null,
         glow: ev.cutin.glow || null,
+        image: ev.cutin.image || null,
       });
       pushCue({
         slot: 'cutin',
@@ -709,8 +845,16 @@ export function compileBattle(raw) {
         slot: ev.sfx || 'dragon_rush',
         t: rushSec,
         pan: sidePan(actor) * 0.35,
-        vol: 0.98,
-        maxDur: 0.85,
+        vol: 0.9,
+        maxDur: 0.75,
+      });
+      pushCue({
+        slot: 'dragon_dive',
+        t: rushSec,
+        hitOffset: Number(Math.max(0.18, hitSec - rushSec).toFixed(3)),
+        pan: targetPan * 0.35,
+        vol: 0.95,
+        maxDur: 1.45,
       });
       shakes.push({ startSec: hitSec, dur: 0.85, mag: 0.42 });
     } else if (ev.vfx === 'thunder_bolt') {
@@ -731,31 +875,89 @@ export function compileBattle(raw) {
       const hitSec = Number(ev.hits?.[0]?.hitSec ?? castSec + 0.22);
       rumbleTimes.push(hitSec);
       pushCue({
-        slot: ev.sfx || 'dragon_rush',
+        slot: ev.sfx || 'water_crash',
         t: castSec,
         pan: targetPan * 0.45,
-        vol: 0.94,
-        maxDur: 0.85,
+        vol: 0.96,
+        maxDur: 1.25,
       });
       shakes.push({ startSec: hitSec, dur: 0.62, mag: 0.3 });
     } else if (ev.vfx === 'beam') {
       const fireSec = Number(ev.fireSec ?? ev.startSec);
+      const isHyper = String(ev.moveName || '').toLowerCase().includes('hyper beam');
       pushCue({
-        slot: ev.sfx || 'ice_beam',
+        slot: ev.sfx || (isHyper ? 'hyper_beam' : 'ice_beam'),
         t: fireSec,
         pan: 0,
         vol: 0.95,
         maxDur: 1.5,
       });
+    } else if (ev.vfx === 'outrage_barrage') {
+      const hitSec = Number(ev.hits?.[0]?.hitSec ?? (ev.startSec ?? 0) + 0.28);
+      rumbleTimes.push(hitSec);
+      for (let bi = 0; bi < 3; bi++) {
+        pushCue({
+          slot: bi === 0 ? (ev.sfx || 'hit_super') : 'hit_normal',
+          t: Number((hitSec - 0.1 + bi * 0.22).toFixed(3)),
+          pan: targetPan * 0.5,
+          vol: bi === 0 ? 0.92 : 0.72,
+          maxDur: 0.55,
+        });
+      }
+      shakes.push({ startSec: hitSec - 0.08, dur: 0.82, mag: 0.36 });
     } else if (ev.vfx === 'projectile_burst') {
       const fireSec = Number(ev.fireSec ?? ev.startSec);
+      const mLow = String(ev.moveName || '').toLowerCase();
+      const autoSlot =
+        mLow.includes('sludge')
+          ? 'sludge_bomb'
+          : mLow.includes('surf') || mLow.includes('hydro')
+            ? 'water_crash'
+            : 'ball_throw';
       pushCue({
-        slot: ev.sfx || 'ball_throw',
+        slot: ev.sfx || autoSlot,
         t: fireSec,
         pan: sidePan(actor) * 0.4,
-        vol: 0.85,
-        maxDur: 0.65,
+        vol: 0.9,
+        maxDur: 1.15,
       });
+    } else if (ev.vfx === 'slash_flurry') {
+      const mLow = String(ev.moveName || '').toLowerCase();
+      const hitSec = Number(ev.hits?.[0]?.hitSec ?? (ev.startSec ?? 0) + 0.35);
+      if (ev.sfx || mLow.includes('thunder fang') || mLow.includes('air slash')) {
+        pushCue({
+          slot: ev.sfx || (mLow.includes('thunder fang') ? 'thunder_fang' : 'air_slash'),
+          t: Number(Math.max(0, hitSec - 0.18).toFixed(3)),
+          pan: targetPan * 0.45,
+          vol: 0.95,
+          maxDur: 0.95,
+        });
+      }
+    } else if (ev.vfx === 'thunder_wave') {
+      const fxStart = Number(ev.fxStart ?? ev.startSec);
+      const fxEnd = Number(ev.fxEnd ?? fxStart + 1.85);
+      const trig = Number(ev.statusTriggerSec ?? fxStart + (fxEnd - fxStart) * 0.36);
+      pushCue({
+        slot: ev.sfx || 'thunder_wave',
+        t: fxStart,
+        pan: sidePan(actor) * 0.3,
+        vol: 0.96,
+        maxDur: 1.55,
+      });
+      shakes.push({ startSec: trig, dur: 0.45, mag: 0.16 });
+      if (ev.applyStatus) {
+        statusTimeline[target][targetSlotIdx].push({ startSec: trig, status: ev.applyStatus });
+        popups.push({
+          id: `${ev.id || 'twave'}_${idx}`,
+          side: target,
+          triggerSec: trig,
+          kind: 'debuff',
+          valueText: ev.popupText || `${ev.applyStatus}!`,
+          badgeText: ev.badgeText || ev.moveName.toUpperCase(),
+          badgeStyle: 'gold',
+          crit: false,
+        });
+      }
     } else if (ev.vfx === 'stat_boost') {
       const fxStart = Number(ev.fxStart ?? ev.startSec);
       const isDown = ev.direction === 'down';
@@ -977,13 +1179,38 @@ export function compileBattle(raw) {
 
   const winnerBanner = raw.winnerBanner || null;
   if (winnerBanner && typeof winnerBanner.startSec === 'number') {
+    const winSide = winnerBanner.side || 'right';
+    if (trainerActionWindows[winSide]) {
+      trainerActionWindows[winSide].push({
+        startSec: Math.max(0, winnerBanner.startSec - 0.35),
+        endSec: durationSec + 2.0,
+      });
+    }
     pushCue({
       slot: 'victory_chime',
       t: winnerBanner.startSec,
       pan: 0,
-      vol: 0.9,
-      maxDur: 1.6,
+      vol: 1.08,
+      maxDur: 4.35,
     });
+    if (winnerBanner.confetti) {
+      pushCue({
+        slot: 'ball_open',
+        t: Number((winnerBanner.startSec + 0.04).toFixed(3)),
+        pan: 0,
+        vol: 0.52,
+        maxDur: 0.65,
+      });
+    }
+    if (winnerBanner.crySlot) {
+      pushCue({
+        slot: winnerBanner.crySlot,
+        t: Number((winnerBanner.startSec + 0.45).toFixed(3)),
+        pan: sidePan(winSide) * 0.35,
+        vol: 0.78,
+        maxDur: 1.35,
+      });
+    }
   }
 
   sfxCues.sort((a, b) => a.t - b.t);
@@ -993,6 +1220,9 @@ export function compileBattle(raw) {
     Math.max(0, Number((c.startSec - 0.05).toFixed(3))),
     Math.min(durationSec, Number((c.endSec + 0.05).toFixed(3))),
   ]);
+  if (winnerBanner && typeof winnerBanner.startSec === 'number' && winnerBanner.duckBgm) {
+    cutinDuckWindows.push([Math.max(0, Number((winnerBanner.startSec - 0.12).toFixed(3))), durationSec]);
+  }
 
   return {
     raw,
@@ -1005,6 +1235,7 @@ export function compileBattle(raw) {
     durationSec,
     bgmFile: raw.bgm || 'dpp_bgm.mp3',
     camera: {
+      allowPreSweepCues: Boolean(raw.camera?.allowPreSweepCues),
       sweepStartSec: Number(raw.camera?.sweepStartSec ?? 3.0),
       sweepEndSec: Number(raw.camera?.sweepEndSec ?? 6.0),
       tiltShiftBlurPx: Number(raw.camera?.tiltShiftBlurPx ?? 1.45),
@@ -1023,6 +1254,7 @@ export function compileBattle(raw) {
     statChanges,
     statusTimeline,
     itemConsumedAt,
+    megaTimeline,
     slotFaints,
     faintInfo,
     activeTimeline,
@@ -1038,6 +1270,8 @@ export function compileBattle(raw) {
     freezeCallouts,
     shouts,
     toasts,
+    actMarkers,
+    acts: Array.isArray(raw.acts) ? raw.acts : [],
     abilityBanners,
     popups,
     shakes,
@@ -1092,6 +1326,15 @@ export function getTrainerActionWindowAt(compiled, sideKey, sec) {
   return null;
 }
 
+export function getMegaStateAt(compiled, sideKey, slotIdx, sec) {
+  const m = compiled.megaTimeline?.[sideKey]?.[slotIdx];
+  if (!m) return { isMega: false, activeEvent: null };
+  return {
+    isMega: sec >= m.swapSec,
+    activeEvent: sec >= m.startSec && sec <= m.endSec ? m : null,
+  };
+}
+
 export function getActiveSlotAt(compiled, sideKey, sec) {
   const list = compiled.activeTimeline[sideKey];
   let cur = list[0];
@@ -1099,9 +1342,24 @@ export function getActiveSlotAt(compiled, sideKey, sec) {
     if (sec >= list[i].spawnSec) cur = list[i];
     else break;
   }
+  const basePoke = compiled.sides[sideKey].team[cur.slotIdx];
+  const ms = getMegaStateAt(compiled, sideKey, cur.slotIdx, sec);
+  const pokemon =
+    ms.isMega && basePoke?.mega
+      ? {
+          ...basePoke,
+          name: basePoke.mega.name || `Mega ${basePoke.name}`,
+          tag: basePoke.mega.tag ?? 'MEGA',
+          speed: basePoke.mega.speed ?? basePoke.speed,
+          ability: basePoke.mega.ability ?? basePoke.ability,
+          ringColor: basePoke.mega.ringColor ?? basePoke.ringColor,
+          flashColor: basePoke.mega.flashColor ?? basePoke.flashColor,
+          isMega: true,
+        }
+      : basePoke;
   return {
     ...cur,
-    pokemon: compiled.sides[sideKey].team[cur.slotIdx],
+    pokemon,
   };
 }
 
@@ -1124,6 +1382,13 @@ export function getSlotVisibilityAt(compiled, sideKey, slotIdx, sec) {
   if (faint && sec >= faint.faintDoneSec) return { visible: false, spawnSec: activeInterval.entry.spawnSec, recallProgress: 0, faint };
 
   let recallProgress = 0;
+  if (faint && sec >= (faint.faintRecallStartSec ?? faint.faintStartSec) && sec < faint.faintDoneSec) {
+    const koRs = faint.faintRecallStartSec ?? faint.faintStartSec;
+    recallProgress = Math.max(
+      recallProgress,
+      clamp01((sec - koRs) / Math.max(0.05, faint.faintDoneSec - koRs))
+    );
+  }
   if (activeInterval.next && typeof activeInterval.next.recallStartSec === 'number') {
     const rs = activeInterval.next.recallStartSec;
     const re = activeInterval.next.recallEndSec ?? rs + 0.52;
@@ -1259,6 +1524,44 @@ export function evaluatePartyAt(compiled, sideKey, sec) {
     else arr.push('closed');
   }
   return arr;
+}
+
+export function evaluatePartySlotsAt(compiled, sideKey, sec) {
+  const tr = compiled.sides[sideKey].trainer;
+  const team = compiled.sides[sideKey].team || [];
+  const count = tr.partyCount || Math.max(6, team.length);
+  const list = compiled.activeTimeline[sideKey] || [];
+
+  let openIdx = -1;
+  const revealed = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const entry = list[i];
+    const next = list[i + 1] || null;
+    if (sec >= entry.spawnSec) {
+      revealed.add(entry.slotIdx);
+    }
+    if (sec >= entry.releaseSec) {
+      const recalled = next && typeof next.recallStartSec === 'number' && sec >= next.recallStartSec && sec < next.releaseSec;
+      openIdx = recalled ? -1 : entry.slotIdx;
+    }
+  }
+
+  const slots = [];
+  for (let i = 0; i < count; i++) {
+    const poke = team[i] || null;
+    const f = compiled.slotFaints[sideKey][i];
+    let state = 'closed';
+    if (f && sec >= f.faintStartSec) state = 'fainted';
+    else if (i === openIdx && sec >= (list[0]?.spawnSec ?? 0)) state = 'open';
+    else if (revealed.has(i)) state = 'revealed';
+    slots.push({
+      slotIdx: i,
+      state,
+      pokemonId: poke?.id || '',
+      name: poke?.name || '',
+    });
+  }
+  return slots;
 }
 
 export function evaluateEnvTimeAt(compiled, sec) {

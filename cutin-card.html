@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Persona 5 Critical Cut-In Card</title>
+  <style>
+    :root {
+      --primary: #dc2626;
+      --accent: #f59e0b;
+      --ink: #09090b;
+      --paper: #f8fafc;
+      --font-display: 'Impact', 'Arial Black', sans-serif;
+      --font-ui: 'Bahnschrift', 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: transparent;
+      font-family: var(--font-ui);
+    }
+    .cutin-root {
+      position: relative; width: 1920px; height: 1080px; overflow: hidden;
+      background: transparent;
+    }
+
+    /* 1. FULL-BLEED BACKGROUND LAYER (hidden when ?transparentBg=true) */
+    .bg-layer {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        radial-gradient(circle at 62% 34%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 48%),
+        linear-gradient(167deg, #0d0e14 0%, #171219 46%, #2b090e 100%);
+    }
+    .bg-halftone {
+      position: absolute; inset: 0; opacity: 0.28;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2.5px);
+      background-size: 16px 16px;
+      mask-image: linear-gradient(155deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0.9) 100%);
+    }
+    .bg-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+    /* Upper Action Layer: Full/Mid Pokémon Sprite + Energy Burst */
+    .upper-action {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    }
+    .beam-aura {
+      position: absolute; right: 200px; top: -40px; width: 920px; height: 680px;
+      border-radius: 50%; filter: blur(52px); opacity: 0.55;
+      background: radial-gradient(circle, #fde047 0%, var(--accent) 36%, var(--primary) 68%, transparent 80%);
+    }
+    .upper-sprite-cvs {
+      position: absolute; right: 230px; top: 12px; z-index: 5;
+      image-rendering: pixelated;
+      filter:
+        drop-shadow(12px 12px 0 rgba(9, 9, 11, 0.96))
+        drop-shadow(0 0 34px color-mix(in srgb, var(--accent) 85%, transparent));
+    }
+
+    /* 2. CENTER TORN-PAPER DIAGONAL CUT-IN BAND (~13 deg) */
+    .torn-band-wrap {
+      position: absolute; inset: 0; z-index: 8; pointer-events: none;
+    }
+    .torn-svg {
+      position: absolute; inset: 0; width: 1920px; height: 1080px;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.88));
+    }
+    /* Clipped crimson interior holding halftone, speed lines, and zoomed eyes/brow close-up */
+    .band-interior {
+      position: absolute; inset: 0; z-index: 9;
+      clip-path: url(#torn-inner-clip);
+      background:
+        radial-gradient(rgba(9, 9, 11, 0.26) 2.2px, transparent 2.8px),
+        linear-gradient(102deg, #991b1b 0%, var(--primary) 42%, #ef4444 74%, #991b1b 100%);
+      background-size: 13px 13px, 100% 100%;
+    }
+    .band-speedlines {
+      position: absolute; inset: 0; opacity: 0.36;
+      background: repeating-linear-gradient(
+        -13deg,
+        transparent 0 18px,
+        rgba(255, 255, 255, 0.32) 18px 21px,
+        transparent 21px 46px,
+        rgba(9, 9, 11, 0.35) 46px 50px
+      );
+    }
+    .closeup-cvs {
+      position: absolute; left: 220px; top: 165px; z-index: 10;
+      image-rendering: pixelated;
+      filter: contrast(1.24) saturate(1.18) drop-shadow(10px 10px 0 rgba(9, 9, 11, 0.92));
+    }
+    .band-inner-vignette {
+      position: absolute; inset: 0; z-index: 11; pointer-events: none;
+      background: linear-gradient(90deg, rgba(9,9,11,0.55) 0%, transparent 20%, transparent 78%, rgba(9,9,11,0.65) 100%);
+    }
+
+    /* 3. PERSONA 5 CALLOUTS & BADGES */
+    /* Right Side Oversized Exclamation Marks (!!) breaking past torn-paper edge */
+    .p5-excl-wrap {
+      position: absolute; right: 108px; top: 218px; z-index: 16;
+      transform: rotate(12deg) skewX(-12deg);
+      display: flex; align-items: flex-start; gap: 14px;
+      filter: drop-shadow(12px 14px 0 #09090b) drop-shadow(0 0 24px rgba(220, 38, 38, 0.55));
+    }
+    .p5-excl {
+      font-family: var(--font-display); font-style: italic;
+      font-size: 270px; line-height: 0.82; letter-spacing: -0.04em;
+      color: var(--primary);
+      -webkit-text-stroke: 12px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 0 0 0 #09090b;
+    }
+    .p5-excl:nth-child(2) {
+      transform: translateY(-28px) rotate(6deg) scale(1.08);
+    }
+
+    /* Top-Left Move Banner (Skewed dark-charcoal parallelogram, vivid crimson border) */
+    .move-banner {
+      position: absolute; left: 74px; top: 68px; z-index: 18;
+      padding: 20px 58px 22px;
+      background: linear-gradient(135deg, #18181b 0%, #09090b 100%);
+      border: 6px solid var(--primary);
+      box-shadow: 12px 12px 0 #09090b, 16px 16px 0 #ffffff, 0 22px 44px rgba(0, 0, 0, 0.85);
+      transform: skewX(-18deg);
+    }
+    .move-banner::before {
+      content: ''; position: absolute; left: 12px; top: -14px; width: 120px; height: 8px;
+      background: var(--accent); border: 2.5px solid #09090b;
+    }
+    .move-label-row {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 4px;
+      transform: skewX(8deg);
+    }
+    .move-poke-tag {
+      padding: 3px 14px; background: var(--primary); border: 2.5px solid #ffffff;
+      font-family: var(--font-display); font-size: 20px; letter-spacing: 0.12em; color: #ffffff;
+    }
+    .move-crit-tag {
+      font-family: var(--font-display); font-size: 20px; letter-spacing: 0.14em; color: var(--accent);
+    }
+    .move-title {
+      transform: skewX(6deg);
+      font-family: var(--font-display); font-style: italic;
+      font-size: 86px; line-height: 0.95; letter-spacing: 0.04em;
+      color: #ffffff; text-transform: uppercase;
+      text-shadow: 6px 6px 0 #09090b, -2px -2px 0 var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Bottom-Left Trainer Tag */
+    .trainer-badge {
+      position: absolute; left: 82px; bottom: 68px; z-index: 18;
+      padding: 14px 42px 16px;
+      background: #09090b;
+      border: 5px solid #ffffff;
+      box-shadow: 10px 10px 0 var(--primary), 0 18px 36px rgba(0, 0, 0, 0.88);
+      transform: skewX(-18deg);
+      display: flex; align-items: center; gap: 16px;
+    }
+    .trainer-dot {
+      width: 14px; height: 14px; background: var(--accent);
+      border: 2.5px solid #ffffff; transform: rotate(45deg);
+    }
+    .trainer-text {
+      transform: skewX(8deg);
+      font-family: var(--font-display); font-style: italic;
+      font-size: 40px; letter-spacing: 0.1em; color: var(--accent);
+      text-transform: uppercase; white-space: nowrap;
+      text-shadow: 3px 3px 0 #09090b;
+    }
+    .trainer-text span { color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="cutin-root" id="cutin-root">
+    <!-- 1. Background Layer -->
+    <div class="bg-layer" id="bg-layer">
+      <div class="bg-halftone"></div>
+      <svg class="bg-svg" viewBox="0 0 1920 1080" fill="none">
+        <defs>
+          <radialGradient id="beam-burst" cx="68%" cy="32%" r="55%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.92" />
+            <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <g id="svg-speed-rays"></g>
+        <g id="svg-energy-burst"></g>
+      </svg>
+    </div>
+
+    <!-- Upper Action Layer (Full/Mid Sprite + Energy Particles) -->
+    <div class="upper-action">
+      <div class="beam-aura"></div>
+      <canvas class="upper-sprite-cvs" id="upper-sprite" width="500" height="410"></canvas>
+      <svg class="bg-svg" viewBox="0 0 1920 1080" fill="none" id="fg-sparks"></svg>
+    </div>
+
+    <!-- 2. Center Torn-Paper Diagonal Cut-In Band -->
+    <div class="torn-band-wrap">
+      <svg class="torn-svg" viewBox="0 0 1920 1080" fill="none">
+        <defs>
+          <clipPath id="torn-inner-clip" clipPathUnits="userSpaceOnUse">
+            <path id="torn-inner-path" d="" />
+          </clipPath>
+        </defs>
+        <!-- Thick Black Ink Outer Silhouette -->
+        <path id="torn-ink-outer" d="" fill="#09090b" />
+        <!-- Jagged White Torn-Paper Rim -->
+        <path id="torn-paper-white" d="" fill="#f8fafc" />
+        <!-- Inner Black Ink Keyline -->
+        <path id="torn-ink-inner" d="" fill="#09090b" />
+      </svg>
+
+      <!-- Crimson Interior + Halftone + Speedlines + Zoomed Eyes/Brow Close-Up -->
+      <div class="band-interior">
+        <div class="band-speedlines"></div>
+        <canvas class="closeup-cvs" id="closeup-sprite" width="1320" height="620"></canvas>
+        <div class="band-inner-vignette"></div>
+      </div>
+    </div>
+
+    <!-- 3. Persona 5 Callouts & Badges -->
+    <div class="p5-excl-wrap">
+      <span class="p5-excl">!</span>
+      <span class="p5-excl">!</span>
+    </div>
+
+    <div class="move-banner">
+      <div class="move-label-row">
+        <span class="move-poke-tag" id="poke-tag">DRAGONITE</span>
+        <span class="move-crit-tag">CRITICAL CUT-IN</span>
+      </div>
+      <div class="move-title" id="move-title">HYPER BEAM</div>
+    </div>
+
+    <div class="trainer-badge">
+      <div class="trainer-dot"></div>
+      <div class="trainer-text" id="trainer-text">LANCE'S <span>ACE</span></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PROPS = {
+      pokemonName: 'DRAGONITE',
+      moveName: 'HYPER BEAM',
+      trainerName: "LANCE'S ACE",
+      primaryColor: '#dc2626',
+      accentColor: '#f59e0b',
+      spritePath: './assets/sprites/dragonite_anim.gif',
+      closeupPath: './assets/sprites/dragonite_anim.gif',
+      flipSprite: true,
+      flipCloseup: true,
+      transparentBg: false,
+      // Normalized [x0, y0, x1, y1] within opaque bounds for tight eyes/brow framing
+      closeupRegion: [0.06, 0.08, 0.46, 0.36],
+    };
+
+    const q = new URLSearchParams(window.location.search);
+    const props = { ...DEFAULT_PROPS };
+    for (const k of ['pokemonName', 'moveName', 'trainerName', 'primaryColor', 'accentColor', 'spritePath', 'closeupPath']) {
+      if (q.get(k)) props[k] = q.get(k);
+    }
+    if (q.has('transparentBg')) props.transparentBg = q.get('transparentBg') === 'true';
+    if (q.has('flipSprite')) props.flipSprite = q.get('flipSprite') === 'true';
+    if (q.has('flipCloseup')) props.flipCloseup = q.get('flipCloseup') === 'true';
+
+    // Apply theme & text props
+    document.documentElement.style.setProperty('--primary', props.primaryColor);
+    document.documentElement.style.setProperty('--accent', props.accentColor);
+    document.getElementById('poke-tag').textContent = props.pokemonName.toUpperCase();
+    document.getElementById('move-title').textContent = props.moveName.toUpperCase();
+
+    const trParts = props.trainerName.toUpperCase().trim().split(/\s+/);
+    const trainerEl = document.getElementById('trainer-text');
+    if (trParts.length > 1) {
+      trainerEl.innerHTML = `${trParts.slice(0, -1).join(' ')} <span>${trParts[trParts.length - 1]}</span>`;
+    } else {
+      trainerEl.textContent = trParts[0];
+    }
+
+    if (props.transparentBg) {
+      document.getElementById('bg-layer').style.display = 'none';
+    }
+
+    // Build deterministic jagged torn-paper SVG paths (~13 deg slope from left-mid to right-mid)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildTornBandPath(yLeftTop, yRightTop, yLeftBot, yRightBot, amp, seed) {
+      const rand = mulberry32(seed);
+      const pts = [];
+      const steps = 42;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = -40 + u * 2000;
+        const baseY = yLeftTop + (yRightTop - yLeftTop) * u;
+        const jag = (i === 0 || i === steps) ? 0 : (rand() - 0.5) * 2 * amp + (i % 2 ? amp * 0.38 : -amp * 0.38);
+        pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(baseY + jag).toFixed(1)}`);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const u = i / steps;
+        const x = -40 + u * 2000;
+        const baseY = yLeftBot + (yRightBot - yLeftBot) * u;
+        const jag = (i === 0 || i === steps) ? 0 : (rand() - 0.5) * 2 * amp + (i % 2 ? -amp * 0.38 : amp * 0.38);
+        pts.push(`L ${x.toFixed(1)} ${(baseY + jag).toFixed(1)}`);
+      }
+      pts.push('Z');
+      return pts.join(' ');
+    }
+
+    // Outer black ink -> white torn paper -> inner black ink -> crimson clipped interior
+    document.getElementById('torn-ink-outer').setAttribute('d', buildTornBandPath(442, 232, 818, 608, 16, 404));
+    document.getElementById('torn-paper-white').setAttribute('d', buildTornBandPath(456, 246, 804, 594, 15, 404));
+    document.getElementById('torn-ink-inner').setAttribute('d', buildTornBandPath(474, 264, 786, 576, 12, 404));
+    document.getElementById('torn-inner-path').setAttribute('d', buildTornBandPath(482, 272, 778, 568, 11, 404));
+
+    // Procedural SVG radial speed lines + golden-orange beam energy streaks
+    const raysG = document.getElementById('svg-speed-rays');
+    const burstG = document.getElementById('svg-energy-burst');
+    const sparksG = document.getElementById('fg-sparks');
+    const rRand = mulberry32(90210);
+    const cx = 1310, cy = 280;
+
+    for (let i = 0; i < 64; i++) {
+      const ang = (i / 64) * Math.PI * 2 + (rRand() - 0.5) * 0.04;
+      const r0 = 140 + rRand() * 180;
+      const r1 = 1400 + rRand() * 600;
+      const w = 1.5 + rRand() * 5.5;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', (cx + Math.cos(ang) * r0).toFixed(1));
+      line.setAttribute('y1', (cy + Math.sin(ang) * r0).toFixed(1));
+      line.setAttribute('x2', (cx + Math.cos(ang) * r1).toFixed(1));
+      line.setAttribute('y2', (cy + Math.sin(ang) * r1).toFixed(1));
+      line.setAttribute('stroke', i % 3 === 0 ? props.accentColor : 'rgba(255,255,255,0.26)');
+      line.setAttribute('stroke-width', w.toFixed(1));
+      line.setAttribute('stroke-opacity', (0.14 + rRand() * 0.35).toFixed(2));
+      raysG.appendChild(line);
+    }
+
+    // Golden-orange beam rays & lightning/fire burst shards around Dragonite
+    for (let i = 0; i < 18; i++) {
+      const ang = -0.35 + (i / 17) * 2.2;
+      const len = 260 + rRand() * 440;
+      const spread = 0.025 + rRand() * 0.035;
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      const x0 = cx - 40, y0 = cy + 20;
+      const x1 = x0 + Math.cos(ang - spread) * len;
+      const y1 = y0 + Math.sin(ang - spread) * len;
+      const x2 = x0 + Math.cos(ang + spread) * len;
+      const y2 = y0 + Math.sin(ang + spread) * len;
+      poly.setAttribute('points', `${x0},${y0} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
+      poly.setAttribute('fill', i % 2 === 0 ? '#fde047' : props.accentColor);
+      poly.setAttribute('fill-opacity', (0.12 + rRand() * 0.22).toFixed(2));
+      burstG.appendChild(poly);
+    }
+
+    for (let i = 0; i < 24; i++) {
+      const sx = 940 + rRand() * 820;
+      const sy = 40 + rRand() * 420;
+      const sz = 8 + rRand() * 16;
+      const diamond = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      diamond.setAttribute('points', `${sx},${sy - sz} ${sx + sz * 0.65},${sy} ${sx},${sy + sz} ${sx - sz * 0.65},${sy}`);
+      diamond.setAttribute('fill', i % 2 === 0 ? '#fef08a' : props.accentColor);
+      diamond.setAttribute('stroke', '#09090b');
+      diamond.setAttribute('stroke-width', '2');
+      sparksG.appendChild(diamond);
+    }
+
+    async function loadBitmap(url, frameRatio = 0.12) {
+      const resp = await fetch(url);
+      const buf = await resp.arrayBuffer();
+      if (url.toLowerCase().endsWith('.gif') && typeof ImageDecoder !== 'undefined') {
+        const dec = new ImageDecoder({ data: buf, type: 'image/gif' });
+        await dec.tracks.ready;
+        const count = dec.tracks.selectedTrack?.frameCount || 1;
+        const idx = Math.min(count - 1, Math.max(0, Math.floor(count * frameRatio)));
+        const { image } = await dec.decode({ frameIndex: idx });
+        const bmp = await createImageBitmap(image);
+        image.close();
+        dec.close();
+        return bmp;
+      }
+      return createImageBitmap(new Blob([buf]));
+    }
+
+    function measureBounds(bmp) {
+      const tmp = document.createElement('canvas');
+      tmp.width = bmp.width; tmp.height = bmp.height;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(bmp, 0, 0);
+      const data = tctx.getImageData(0, 0, bmp.width, bmp.height).data;
+      let minX = bmp.width, minY = bmp.height, maxX = 0, maxY = 0;
+      for (let y = 0; y < bmp.height; y++) {
+        for (let x = 0; x < bmp.width; x++) {
+          if (data[(y * bmp.width + x) * 4 + 3] > 20) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      return { minX, minY, sw: Math.max(1, maxX - minX + 1), sh: Math.max(1, maxY - minY + 1) };
+    }
+
+    window.__cutinReady = false;
+    (async () => {
+      const [spBmp, cuBmp] = await Promise.all([
+        loadBitmap(props.spritePath, 0.14),
+        loadBitmap(props.closeupPath, 0.14),
+      ]);
+
+      // Draw Upper Action Sprite
+      const uCvs = document.getElementById('upper-sprite');
+      const uCtx = uCvs.getContext('2d');
+      uCtx.imageSmoothingEnabled = false;
+      const uB = measureBounds(spBmp);
+      const uScale = Math.min((uCvs.width - 24) / uB.sw, (uCvs.height - 24) / uB.sh);
+      const uW = Math.round(uB.sw * uScale);
+      const uH = Math.round(uB.sh * uScale);
+      const uX = Math.round((uCvs.width - uW) / 2);
+      const uY = Math.round(uCvs.height - uH - 8);
+      uCtx.save();
+      if (props.flipSprite) {
+        uCtx.translate(uCvs.width, 0);
+        uCtx.scale(-1, 1);
+      }
+      uCtx.drawImage(spBmp, uB.minX, uB.minY, uB.sw, uB.sh, uX, uY, uW, uH);
+      uCtx.restore();
+
+      // Draw Tightly Cropped Eyes/Brow Close-Up inside the Torn-Paper Band
+      const cCvs = document.getElementById('closeup-sprite');
+      const cCtx = cCvs.getContext('2d');
+      cCtx.imageSmoothingEnabled = false;
+      const cB = measureBounds(cuBmp);
+      const [rx0, ry0, rx1, ry1] = props.closeupRegion;
+      const sx = Math.round(cB.minX + cB.sw * rx0);
+      const sy = Math.round(cB.minY + cB.sh * ry0);
+      const sw = Math.max(1, Math.round(cB.sw * (rx1 - rx0)));
+      const sh = Math.max(1, Math.round(cB.sh * (ry1 - ry0)));
+      const cScale = Math.min(cCvs.width / sw, cCvs.height / sh);
+      const dw = Math.round(sw * cScale);
+      const dh = Math.round(sh * cScale);
+      const dx = Math.round((cCvs.width - dw) / 2);
+      const dy = Math.round((cCvs.height - dh) / 2);
+      cCtx.save();
+      if (props.flipCloseup) {
+        cCtx.translate(cCvs.width, 0);
+        cCtx.scale(-1, 1);
+      }
+      cCtx.drawImage(cuBmp, sx, sy, sw, sh, dx, dy, dw, dh);
+      cCtx.restore();
+
+      window.__cutinReady = true;
+    })();
+  </script>
+</body>
+</html>

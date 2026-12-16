@@ -1,0 +1,2685 @@
+{
+  "id": "ep2_qf2_steven_vs_diantha_6v6",
+  "title": "EP2: Quarterfinal 2 — Steven vs. Diantha (Full 6v6)",
+  "roundLabel": "QF2 • FULL 6V6 • SINNOH CHAMPION CHAMBER",
+  "arena": "sinnoh_chamber",
+  "dualMovesets": true,
+  "vsIntro": {
+    "startSec": 0,
+    "endSec": 5.6,
+    "ribbon": "QUARTERFINAL 2 • 6V6 CHAMPIONSHIP",
+    "leftName": "Champion Steven",
+    "leftRole": "HOENN STEEL MASTER",
+    "leftImage": "./assets/sprites/steven_vs.png",
+    "leftFlip": true,
+    "leftAceImage": "./assets/artwork/megametagross.png",
+    "leftAceName": "ACE MEGA METAGROSS",
+    "leftAceFlip": true,
+    "leftTeam": [
+      {
+        "name": "SKARMORY",
+        "image": "./assets/artwork/skarmory.png"
+      },
+      {
+        "name": "AGGRON",
+        "image": "./assets/artwork/aggron.png"
+      },
+      {
+        "name": "ARMALDO",
+        "image": "./assets/artwork/armaldo.png"
+      },
+      {
+        "name": "CLAYDOL",
+        "image": "./assets/artwork/claydol.png"
+      },
+      {
+        "name": "CRADILY",
+        "image": "./assets/artwork/cradily.png"
+      }
+    ],
+    "rightName": "Champion Diantha",
+    "rightRole": "KALOS GRAND ACTRESS",
+    "rightImage": "./assets/sprites/diantha_vs.png",
+    "rightFlip": false,
+    "rightAceImage": "./assets/artwork/megagardevoir.png",
+    "rightAceName": "ACE MEGA GARDEVOIR",
+    "rightAceFlip": false,
+    "rightTeam": [
+      {
+        "name": "HAWLUCHA",
+        "image": "./assets/artwork/hawlucha.png"
+      },
+      {
+        "name": "AURORUS",
+        "image": "./assets/artwork/aurorus.png"
+      },
+      {
+        "name": "GOODRA",
+        "image": "./assets/artwork/goodra.png"
+      },
+      {
+        "name": "GOURGEIST",
+        "image": "./assets/artwork/gourgeist.png"
+      },
+      {
+        "name": "TYRANTRUM",
+        "image": "./assets/artwork/tyrantrum.png"
+      }
+    ]
+  },
+  "durationSec": 229.91,
+  "bgm": "dpp_bgm.mp3",
+  "bgmVolume": 0.48,
+  "camera": {
+    "allowPreSweepCues": true,
+    "sweepStartSec": 14.75,
+    "sweepEndSec": 17,
+    "tiltShiftBlurPx": 1.45,
+    "focusY": 0.47,
+    "focusBand": 0.17,
+    "vignette": 0.42
+  },
+  "intro": {
+    "hpInSec": 17,
+    "typeInSec": 17.4
+  },
+  "trainerIntroActions": [
+    {
+      "side": "left",
+      "startSec": 6.15,
+      "endSec": 7.75
+    },
+    {
+      "side": "right",
+      "startSec": 8.95,
+      "endSec": 10.55
+    }
+  ],
+  "sides": {
+    "left": {
+      "bagItems": 2,
+      "bagItemName": "FULL RESTORE",
+      "trainer": {
+        "id": "steven",
+        "name": "Champion Steven",
+        "sources": [
+          "./assets/sprites/steven_idle_b2w2.png",
+          "./assets/sprites/steven.png"
+        ],
+        "actionSources": [
+          "./assets/sprites/steven_anim.gif"
+        ],
+        "height": 2.75,
+        "x": -6.2,
+        "y": 0.03,
+        "z": 0.9,
+        "moveTo": {
+          "x": -7.1,
+          "z": -1.1
+        },
+        "walkBob": 0.08,
+        "walkSteps": 7,
+        "throwDir": 1,
+        "flipX": true,
+        "partyCount": 6,
+        "ballType": "ultraball"
+      },
+      "team": [
+        {
+          "id": "steven_skarmory",
+          "name": "Skarmory",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 271,
+          "speed": 176,
+          "ability": "Sturdy",
+          "types": [
+            "Steel",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_skarmory",
+          "sources": [
+            "./assets/sprites/skarmory_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/227.gif"
+          ],
+          "height": 3.45,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#94a3b8",
+          "ringRadius": 1.45,
+          "flashColor": "#e2e8f0",
+          "ballType": "ultraball",
+          "throw": {
+            "windupSec": 11.45,
+            "releaseSec": 11.75,
+            "landSec": 12.35,
+            "spawnSec": 12.52
+          },
+          "moves": [
+            {
+              "name": "Steel Wing",
+              "type": "Steel",
+              "category": "Physical",
+              "power": "70"
+            },
+            {
+              "name": "Aerial Ace",
+              "type": "Flying",
+              "category": "Physical",
+              "power": "60"
+            },
+            {
+              "name": "Spikes",
+              "type": "Ground",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Toxic",
+              "type": "Poison",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "steven_aggron",
+          "name": "Aggron",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 281,
+          "speed": 136,
+          "ability": "Sturdy",
+          "types": [
+            "Steel",
+            "Rock"
+          ],
+          "item": null,
+          "crySlot": "cry_aggron",
+          "sources": [
+            "./assets/sprites/aggron_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/306.gif"
+          ],
+          "height": 3.85,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#cbd5e1",
+          "ringRadius": 1.55,
+          "flashColor": "#f8fafc",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "Iron Tail",
+              "type": "Steel",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Stone Edge",
+              "type": "Rock",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Earthquake",
+              "type": "Ground",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Dragon Claw",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "80"
+            }
+          ]
+        },
+        {
+          "id": "steven_armaldo",
+          "name": "Armaldo",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 291,
+          "speed": 126,
+          "ability": "Battle Armor",
+          "types": [
+            "Rock",
+            "Bug"
+          ],
+          "item": null,
+          "crySlot": "cry_armaldo",
+          "sources": [
+            "./assets/sprites/armaldo_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/348.gif"
+          ],
+          "height": 3.55,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#38bdf8",
+          "ringRadius": 1.45,
+          "flashColor": "#bae6fd",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "X-Scissor",
+              "type": "Bug",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Rock Blast",
+              "type": "Rock",
+              "category": "Physical",
+              "power": "75"
+            },
+            {
+              "name": "Crush Claw",
+              "type": "Normal",
+              "category": "Physical",
+              "power": "75"
+            },
+            {
+              "name": "Metal Claw",
+              "type": "Steel",
+              "category": "Physical",
+              "power": "50"
+            }
+          ]
+        },
+        {
+          "id": "steven_claydol",
+          "name": "Claydol",
+          "level": 100,
+          "gender": "",
+          "maxHp": 261,
+          "speed": 186,
+          "ability": "Levitate",
+          "types": [
+            "Ground",
+            "Psychic"
+          ],
+          "item": null,
+          "crySlot": "cry_claydol",
+          "sources": [
+            "./assets/sprites/claydol_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/344.gif"
+          ],
+          "height": 3.35,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#d97706",
+          "ringRadius": 1.4,
+          "flashColor": "#fde68a",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "Earth Power",
+              "type": "Ground",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Psychic",
+              "type": "Psychic",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Ancient Power",
+              "type": "Rock",
+              "category": "Special",
+              "power": "60"
+            },
+            {
+              "name": "Light Screen",
+              "type": "Psychic",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "steven_cradily",
+          "name": "Cradily",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 313,
+          "speed": 122,
+          "ability": "Suction Cups",
+          "types": [
+            "Rock",
+            "Grass"
+          ],
+          "item": null,
+          "crySlot": "cry_cradily",
+          "sources": [
+            "./assets/sprites/cradily_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/346.gif"
+          ],
+          "height": 3.45,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#22c55e",
+          "ringRadius": 1.45,
+          "flashColor": "#86efac",
+          "ballType": "ultraball",
+          "moves": [
+            {
+              "name": "Giga Drain",
+              "type": "Grass",
+              "category": "Special",
+              "power": "75"
+            },
+            {
+              "name": "Sludge Bomb",
+              "type": "Poison",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Ancient Power",
+              "type": "Rock",
+              "category": "Special",
+              "power": "60"
+            },
+            {
+              "name": "Confuse Ray",
+              "type": "Ghost",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "steven_metagross",
+          "name": "Metagross",
+          "tag": "ACE",
+          "level": 100,
+          "gender": "",
+          "maxHp": 301,
+          "speed": 176,
+          "ability": "Clear Body",
+          "types": [
+            "Steel",
+            "Psychic"
+          ],
+          "item": "Metagrossite",
+          "itemKind": "sash",
+          "role": "CHAMPION ACE",
+          "crySlot": "cry_metagross",
+          "sources": [
+            "./assets/sprites/metagross_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/376.gif"
+          ],
+          "height": 3.35,
+          "x": -3.2,
+          "z": 0.55,
+          "flipX": true,
+          "ringColor": "#38bdf8",
+          "ringRadius": 1.55,
+          "flashColor": "#bae6fd",
+          "ballType": "ultraball",
+          "mega": {
+            "name": "Mega Metagross",
+            "tag": "MEGA",
+            "speed": 256,
+            "ability": "Tough Claws",
+            "sources": [
+              "./assets/sprites/megametagross_anim.gif"
+            ],
+            "height": 3,
+            "ringColor": "#f472b6",
+            "flashColor": "#e0f2fe"
+          },
+          "moves": [
+            {
+              "name": "Meteor Mash",
+              "type": "Steel",
+              "category": "Physical",
+              "power": "90"
+            },
+            {
+              "name": "Zen Headbutt",
+              "type": "Psychic",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Bullet Punch",
+              "type": "Steel",
+              "category": "Physical",
+              "power": "40"
+            },
+            {
+              "name": "Giga Impact",
+              "type": "Normal",
+              "category": "Physical",
+              "power": "150"
+            }
+          ]
+        }
+      ]
+    },
+    "right": {
+      "bagItems": 2,
+      "bagItemName": "FULL RESTORE",
+      "trainer": {
+        "id": "diantha",
+        "name": "Champion Diantha",
+        "sources": [
+          "./assets/sprites/diantha.png"
+        ],
+        "height": 2.72,
+        "x": 6.2,
+        "y": 0.03,
+        "z": 0.9,
+        "moveTo": {
+          "x": 7.1,
+          "z": -1.1
+        },
+        "walkBob": 0.08,
+        "walkSteps": 7,
+        "throwDir": -1,
+        "flipX": false,
+        "partyCount": 6,
+        "ballType": "pokeball"
+      },
+      "team": [
+        {
+          "id": "diantha_hawlucha",
+          "name": "Hawlucha",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 297,
+          "speed": 272,
+          "ability": "Limber",
+          "types": [
+            "Fighting",
+            "Flying"
+          ],
+          "item": null,
+          "crySlot": "cry_hawlucha",
+          "sources": [
+            "./assets/sprites/hawlucha_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/701.gif"
+          ],
+          "height": 2.95,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#ef4444",
+          "ringRadius": 1.35,
+          "flashColor": "#fca5a5",
+          "ballType": "pokeball",
+          "throw": {
+            "windupSec": 13.05,
+            "releaseSec": 13.35,
+            "landSec": 13.95,
+            "spawnSec": 14.12
+          },
+          "moves": [
+            {
+              "name": "Flying Press",
+              "type": "Fighting",
+              "category": "Physical",
+              "power": "100"
+            },
+            {
+              "name": "Swords Dance",
+              "type": "Normal",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "X-Scissor",
+              "type": "Bug",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Poison Jab",
+              "type": "Poison",
+              "category": "Physical",
+              "power": "80"
+            }
+          ]
+        },
+        {
+          "id": "diantha_aurorus",
+          "name": "Aurorus",
+          "level": 100,
+          "gender": "F",
+          "maxHp": 387,
+          "speed": 152,
+          "ability": "Refrigerate",
+          "types": [
+            "Rock",
+            "Ice"
+          ],
+          "item": null,
+          "crySlot": "cry_aurorus",
+          "sources": [
+            "./assets/sprites/aurorus_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/699.gif"
+          ],
+          "height": 3.95,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#38bdf8",
+          "ringRadius": 1.55,
+          "flashColor": "#bae6fd",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Thunder",
+              "type": "Electric",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Blizzard",
+              "type": "Ice",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Light Screen",
+              "type": "Psychic",
+              "category": "Status",
+              "power": "—"
+            },
+            {
+              "name": "Reflect",
+              "type": "Psychic",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "diantha_goodra",
+          "name": "Goodra",
+          "level": 100,
+          "gender": "F",
+          "maxHp": 321,
+          "speed": 196,
+          "ability": "Sap Sipper",
+          "types": [
+            "Dragon"
+          ],
+          "item": null,
+          "crySlot": "cry_goodra",
+          "sources": [
+            "./assets/sprites/goodra_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/706.gif"
+          ],
+          "height": 3.85,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#a855f7",
+          "ringRadius": 1.5,
+          "flashColor": "#e9d5ff",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Dragon Pulse",
+              "type": "Dragon",
+              "category": "Special",
+              "power": "85"
+            },
+            {
+              "name": "Focus Blast",
+              "type": "Fighting",
+              "category": "Special",
+              "power": "120"
+            },
+            {
+              "name": "Fire Blast",
+              "type": "Fire",
+              "category": "Special",
+              "power": "110"
+            },
+            {
+              "name": "Muddy Water",
+              "type": "Water",
+              "category": "Special",
+              "power": "90"
+            }
+          ]
+        },
+        {
+          "id": "diantha_gourgeist",
+          "name": "Gourgeist",
+          "level": 100,
+          "gender": "F",
+          "maxHp": 271,
+          "speed": 204,
+          "ability": "Pickup",
+          "types": [
+            "Ghost",
+            "Grass"
+          ],
+          "item": null,
+          "crySlot": "cry_gourgeist",
+          "sources": [
+            "./assets/sprites/gourgeist_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/711.gif"
+          ],
+          "height": 3.25,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#c026d3",
+          "ringRadius": 1.4,
+          "flashColor": "#f0abfc",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Seed Bomb",
+              "type": "Grass",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Phantom Force",
+              "type": "Ghost",
+              "category": "Physical",
+              "power": "90"
+            },
+            {
+              "name": "Shadow Sneak",
+              "type": "Ghost",
+              "category": "Physical",
+              "power": "40"
+            },
+            {
+              "name": "Trick-or-Treat",
+              "type": "Ghost",
+              "category": "Status",
+              "power": "—"
+            }
+          ]
+        },
+        {
+          "id": "diantha_tyrantrum",
+          "name": "Tyrantrum",
+          "level": 100,
+          "gender": "M",
+          "maxHp": 305,
+          "speed": 178,
+          "ability": "Strong Jaw",
+          "types": [
+            "Rock",
+            "Dragon"
+          ],
+          "item": null,
+          "crySlot": "cry_tyrantrum",
+          "sources": [
+            "./assets/sprites/tyrantrum_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/697.gif"
+          ],
+          "height": 3.95,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#b91c1c",
+          "ringRadius": 1.55,
+          "flashColor": "#fca5a5",
+          "ballType": "pokeball",
+          "moves": [
+            {
+              "name": "Head Smash",
+              "type": "Rock",
+              "category": "Physical",
+              "power": "150"
+            },
+            {
+              "name": "Dragon Claw",
+              "type": "Dragon",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Crunch",
+              "type": "Dark",
+              "category": "Physical",
+              "power": "80"
+            },
+            {
+              "name": "Earthquake",
+              "type": "Ground",
+              "category": "Physical",
+              "power": "100"
+            }
+          ]
+        },
+        {
+          "id": "diantha_gardevoir",
+          "name": "Gardevoir",
+          "tag": "ACE",
+          "level": 100,
+          "gender": "F",
+          "maxHp": 277,
+          "speed": 196,
+          "ability": "Trace",
+          "types": [
+            "Psychic",
+            "Fairy"
+          ],
+          "item": "Gardevoirite",
+          "itemKind": "sash",
+          "role": "CHAMPION ACE",
+          "crySlot": "cry_gardevoir",
+          "sources": [
+            "./assets/sprites/gardevoir_anim.gif",
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/282.gif"
+          ],
+          "height": 3.45,
+          "x": 3.2,
+          "z": 0.55,
+          "flipX": false,
+          "ringColor": "#f472b6",
+          "ringRadius": 1.5,
+          "flashColor": "#fbcfe8",
+          "ballType": "ultraball",
+          "mega": {
+            "name": "Mega Gardevoir",
+            "tag": "MEGA",
+            "speed": 236,
+            "ability": "Pixilate",
+            "sources": [
+              "./assets/sprites/megagardevoir_anim.gif"
+            ],
+            "height": 3.75,
+            "ringColor": "#ec4899",
+            "flashColor": "#fce7f3"
+          },
+          "moves": [
+            {
+              "name": "Moonblast",
+              "type": "Fairy",
+              "category": "Special",
+              "power": "95"
+            },
+            {
+              "name": "Psychic",
+              "type": "Psychic",
+              "category": "Special",
+              "power": "90"
+            },
+            {
+              "name": "Shadow Ball",
+              "type": "Ghost",
+              "category": "Special",
+              "power": "80"
+            },
+            {
+              "name": "Thunderbolt",
+              "type": "Electric",
+              "category": "Special",
+              "power": "90"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "type": "turn",
+      "turn": 1,
+      "startSec": 17
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "right",
+      "moveName": "Swords Dance",
+      "moveType": "Normal",
+      "power": "STATUS",
+      "vfx": "stat_boost",
+      "color": "#ef4444",
+      "accentColor": "#fde047",
+      "shout": {
+        "startSec": 17.08,
+        "endSec": 19.068,
+        "text": "Set the stage, Hawlucha — Swords Dance!"
+      },
+      "cubeScanStartSec": 17,
+      "cubeLockSec": 17.63,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": "HAWLUCHA'S ATTACK ROSE SHARPLY!",
+      "meleeDash": false,
+      "phaseLabel": "Swords Dance",
+      "startSec": 18.904,
+      "fxStart": 19.004,
+      "fxEnd": 20.704,
+      "endSec": 20.704,
+      "statChanges": [
+        {
+          "stat": "ATK",
+          "delta": 2
+        }
+      ],
+      "cubeEndSec": 21.364
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Aerial Ace",
+      "moveType": "Flying",
+      "power": "60 BP",
+      "vfx": "slash_flurry",
+      "color": "#38bdf8",
+      "accentColor": "#e0f2fe",
+      "sfx": "air_slash",
+      "shout": {
+        "startSec": 21.624,
+        "endSec": 23.612,
+        "text": "Clip its wings, Skarmory — Aerial Ace!"
+      },
+      "cubeScanStartSec": 21.544,
+      "cubeLockSec": 22.174,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Aerial Ace",
+      "startSec": 23.448,
+      "endSec": 24.848,
+      "hits": [
+        {
+          "slashStart": 23.568,
+          "hitSec": 23.868,
+          "slashEnd": 24.588,
+          "damage": 162,
+          "hpAfter": 135,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 25.438
+    },
+    {
+      "type": "turn",
+      "turn": 2,
+      "startSec": 25.618
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Flying Press",
+      "moveType": "Fighting",
+      "power": "100 BP",
+      "vfx": "dragon_charge",
+      "color": "#f97316",
+      "accentColor": "#fde047",
+      "shout": {
+        "startSec": 25.698,
+        "endSec": 27.686,
+        "text": "Dive from the rafters — Flying Press!"
+      },
+      "cubeScanStartSec": 25.618,
+      "cubeLockSec": 26.248,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Flying Press",
+      "startSec": 27.522,
+      "chargeSec": 27.522,
+      "rushSec": 27.662,
+      "endSec": 29.482,
+      "hits": [
+        {
+          "hitSec": 28.362,
+          "damage": 178,
+          "hpAfter": 93,
+          "effectiveness": "normal",
+          "badgeText": "+2 ATK BOOST!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 30.072
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Aerial Ace",
+      "moveType": "Flying",
+      "power": "60 BP",
+      "vfx": "slash_flurry",
+      "color": "#38bdf8",
+      "accentColor": "#e0f2fe",
+      "sfx": "air_slash",
+      "shout": {
+        "startSec": 30.332,
+        "endSec": 32.32,
+        "text": "Precision steel — Aerial Ace!"
+      },
+      "cubeScanStartSec": 30.252,
+      "cubeLockSec": 30.882,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "AERIAL ACE!",
+        "subtitle": "FIRST BLOOD!",
+        "color": "#38bdf8",
+        "image": "./assets/cutins/qf2_skarmory_aerial_ace.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #38bdf8 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #0f172a 0%, #38bdf8 52%, #082f49 100%)",
+        "startSec": 32.236,
+        "endSec": 33.386
+      },
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Aerial Ace (KO!)",
+      "startSec": 33.436,
+      "endSec": 34.836,
+      "hits": [
+        {
+          "slashStart": 33.556,
+          "hitSec": 33.856,
+          "slashEnd": 34.576,
+          "damage": 135,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "FIRST BLOOD!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 34.856,
+          "faintRecallStartSec": 35.406,
+          "faintDoneSec": 36.306
+        }
+      ],
+      "cubeEndSec": 36.926
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 1,
+      "fromFaint": true,
+      "startSec": 37.106,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 38.046,
+      "releaseSec": 38.296,
+      "landSec": 38.876,
+      "spawnSec": 39.036,
+      "shout": {
+        "startSec": 37.156,
+        "endSec": 38.646,
+        "text": "Step into the spotlight, Aurorus!"
+      },
+      "toast": "DIANTHA SENT OUT AURORUS!",
+      "phaseLabel": "DIANTHA SENT OUT AURORUS!"
+    },
+    {
+      "type": "turn",
+      "turn": 3,
+      "startSec": 40.856
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Steel Wing",
+      "moveType": "Steel",
+      "power": "70 BP",
+      "vfx": "slash_flurry",
+      "color": "#94a3b8",
+      "accentColor": "#f8fafc",
+      "shout": {
+        "startSec": 40.936,
+        "endSec": 42.924,
+        "text": "Strike its crystal armor — Steel Wing!"
+      },
+      "cubeScanStartSec": 40.856,
+      "cubeLockSec": 41.486,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Steel Wing",
+      "startSec": 42.76,
+      "endSec": 44.16,
+      "hits": [
+        {
+          "slashStart": 42.88,
+          "hitSec": 43.18,
+          "slashEnd": 43.9,
+          "damage": 232,
+          "hpAfter": 155,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 44.75
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Thunder",
+      "moveType": "Electric",
+      "power": "110 BP",
+      "vfx": "thunder_bolt",
+      "color": "#facc15",
+      "accentColor": "#fef9c3",
+      "sfx": "thunder",
+      "shout": {
+        "startSec": 45.01,
+        "endSec": 46.998,
+        "text": "Shatter that steel — Thunder!"
+      },
+      "cubeScanStartSec": 44.93,
+      "cubeLockSec": 45.56,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "THUNDER!",
+        "subtitle": "5-5 TIED!",
+        "color": "#facc15",
+        "image": "./assets/cutins/qf2_aurorus_thunder.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #facc15 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #500724 0%, #db2777 52%, #1f0a1a 100%)",
+        "startSec": 46.914,
+        "endSec": 48.064
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Thunder (KO!)",
+      "startSec": 48.114,
+      "chargeSec": 48.114,
+      "strikeSec": 48.454,
+      "endSec": 49.704,
+      "hits": [
+        {
+          "hitSec": 48.554,
+          "damage": 93,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "5-5 TIED!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 49.554,
+          "faintRecallStartSec": 50.104,
+          "faintDoneSec": 51.004
+        }
+      ],
+      "cubeEndSec": 51.624
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 1,
+      "fromFaint": true,
+      "startSec": 51.804,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 52.744,
+      "releaseSec": 52.994,
+      "landSec": 53.574,
+      "spawnSec": 53.734,
+      "shout": {
+        "startSec": 51.854,
+        "endSec": 53.344,
+        "text": "Aggron, show them true iron might!"
+      },
+      "toast": "STEVEN SENT OUT AGGRON!",
+      "phaseLabel": "STEVEN SENT OUT AGGRON!"
+    },
+    {
+      "type": "turn",
+      "turn": 4,
+      "startSec": 55.554
+    },
+    {
+      "type": "trainer_item",
+      "side": "right",
+      "startSec": 55.554,
+      "fxStart": 57.304,
+      "fxEnd": 59.154,
+      "healStart": 57.444,
+      "healEnd": 58.754,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 55.604,
+        "endSec": 57.554,
+        "text": "Encore performance — Full Restore, Aurorus!"
+      },
+      "toast": "DIANTHA USED FULL RESTORE! (1 LEFT)",
+      "phaseLabel": "DIANTHA USED FULL RESTORE! (1 LEFT)"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Iron Tail",
+      "moveType": "Steel",
+      "power": "100 BP",
+      "vfx": "slash_flurry",
+      "color": "#cbd5e1",
+      "accentColor": "#ffffff",
+      "shout": {
+        "startSec": 60.354,
+        "endSec": 62.342,
+        "text": "Crush right through the heal — Iron Tail!"
+      },
+      "cubeScanStartSec": 60.274,
+      "cubeLockSec": 60.904,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "IRON TAIL!",
+        "subtitle": "4× ONE-SHOT KO!",
+        "color": "#cbd5e1",
+        "image": "./assets/cutins/qf2_aggron_iron_tail.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #cbd5e1 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #0f172a 0%, #38bdf8 52%, #082f49 100%)",
+        "startSec": 62.258,
+        "endSec": 63.408
+      },
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Iron Tail (KO!)",
+      "startSec": 63.458,
+      "endSec": 64.858,
+      "hits": [
+        {
+          "slashStart": 63.578,
+          "hitSec": 63.878,
+          "slashEnd": 64.598,
+          "damage": 387,
+          "hpAfter": 0,
+          "effectiveness": "quad",
+          "badgeText": "4× ONE-SHOT KO!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 64.878,
+          "faintRecallStartSec": 65.428,
+          "faintDoneSec": 66.328
+        }
+      ],
+      "cubeEndSec": 66.948
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 2,
+      "fromFaint": true,
+      "startSec": 67.128,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 68.068,
+      "releaseSec": 68.318,
+      "landSec": 68.898,
+      "spawnSec": 69.058,
+      "shout": {
+        "startSec": 67.178,
+        "endSec": 68.668,
+        "text": "Melt that iron wall, Goodra!"
+      },
+      "toast": "DIANTHA SENT OUT GOODRA!",
+      "phaseLabel": "DIANTHA SENT OUT GOODRA!"
+    },
+    {
+      "type": "turn",
+      "turn": 5,
+      "startSec": 70.878
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Focus Blast",
+      "moveType": "Fighting",
+      "power": "120 BP",
+      "vfx": "projectile_burst",
+      "color": "#f97316",
+      "accentColor": "#fef08a",
+      "shout": {
+        "startSec": 70.958,
+        "endSec": 72.946,
+        "text": "End it in one blow — Focus Blast!"
+      },
+      "cubeScanStartSec": 70.878,
+      "cubeLockSec": 71.508,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Focus Blast",
+      "startSec": 72.782,
+      "fireSec": 72.922,
+      "endSec": 74.482,
+      "hits": [
+        {
+          "hitSec": 73.402,
+          "damage": 280,
+          "hpAfter": 1,
+          "effectiveness": "quad",
+          "badgeText": "4× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false,
+          "afterProc": {
+            "variant": "sash",
+            "popupText": "STURDY!",
+            "badgeText": "SURVIVED AT 1 HP",
+            "toast": "AGGRON'S STURDY HELD ON AT 1 HP!",
+            "color": "#facc15",
+            "icon": "sash",
+            "side": "left",
+            "fxStart": 74.452,
+            "fxEnd": 76.002
+          }
+        }
+      ],
+      "cubeEndSec": 76.522
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Dragon Claw",
+      "moveType": "Dragon",
+      "power": "80 BP",
+      "vfx": "slash_flurry",
+      "color": "#6366f1",
+      "accentColor": "#c7d2fe",
+      "shout": {
+        "startSec": 76.782,
+        "endSec": 78.77,
+        "text": "Counter with everything — Dragon Claw!"
+      },
+      "cubeScanStartSec": 76.702,
+      "cubeLockSec": 77.332,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Dragon Claw",
+      "startSec": 78.606,
+      "endSec": 80.006,
+      "hits": [
+        {
+          "slashStart": 78.726,
+          "hitSec": 79.026,
+          "slashEnd": 79.746,
+          "damage": 148,
+          "hpAfter": 173,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "dragon",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 80.596
+    },
+    {
+      "type": "turn",
+      "turn": 6,
+      "startSec": 80.776
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Dragon Pulse",
+      "moveType": "Dragon",
+      "power": "85 BP",
+      "vfx": "beam",
+      "color": "#8b5cf6",
+      "accentColor": "#f0abfc",
+      "shout": {
+        "startSec": 80.856,
+        "endSec": 82.844,
+        "text": "Curtain call — Dragon Pulse!"
+      },
+      "cubeScanStartSec": 80.776,
+      "cubeLockSec": 81.406,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "DRAGON PULSE!",
+        "subtitle": "4-4 TIED!",
+        "color": "#8b5cf6",
+        "image": "./assets/cutins/qf2_goodra_dragon_pulse.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #8b5cf6 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #500724 0%, #db2777 52%, #1f0a1a 100%)",
+        "startSec": 82.76,
+        "endSec": 83.91
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Dragon Pulse (KO!)",
+      "startSec": 83.96,
+      "chargeSec": 83.96,
+      "fireSec": 84.36,
+      "endSec": 85.83,
+      "hits": [
+        {
+          "hitSec": 84.68,
+          "damage": 1,
+          "hpAfter": 0,
+          "effectiveness": "weak",
+          "badgeText": "4-4 TIED!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 85.68,
+          "faintRecallStartSec": 86.23,
+          "faintDoneSec": 87.13
+        }
+      ],
+      "cubeEndSec": 87.75
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 2,
+      "fromFaint": true,
+      "startSec": 87.93,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 88.87,
+      "releaseSec": 89.12,
+      "landSec": 89.7,
+      "spawnSec": 89.86,
+      "shout": {
+        "startSec": 87.98,
+        "endSec": 89.47,
+        "text": "Armaldo, take the field!"
+      },
+      "toast": "STEVEN SENT OUT ARMALDO!",
+      "phaseLabel": "STEVEN SENT OUT ARMALDO!"
+    },
+    {
+      "type": "turn",
+      "turn": 7,
+      "startSec": 91.68
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Fire Blast",
+      "moveType": "Fire",
+      "power": "110 BP",
+      "vfx": "projectile_burst",
+      "color": "#ef4444",
+      "accentColor": "#fde047",
+      "shout": {
+        "startSec": 91.76,
+        "endSec": 93.748,
+        "text": "Scorch the arena, Goodra — Fire Blast!"
+      },
+      "cubeScanStartSec": 91.68,
+      "cubeLockSec": 92.31,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Fire Blast",
+      "startSec": 93.584,
+      "fireSec": 93.724,
+      "endSec": 95.284,
+      "hits": [
+        {
+          "hitSec": 94.204,
+          "damage": 152,
+          "hpAfter": 139,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 95.874
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "X-Scissor",
+      "moveType": "Bug",
+      "power": "80 BP",
+      "vfx": "slash_flurry",
+      "color": "#84cc16",
+      "accentColor": "#ecfccb",
+      "shout": {
+        "startSec": 96.134,
+        "endSec": 98.122,
+        "text": "Slice right back — X-Scissor!"
+      },
+      "cubeScanStartSec": 96.054,
+      "cubeLockSec": 96.684,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "X-Scissor",
+      "startSec": 97.958,
+      "endSec": 99.358,
+      "hits": [
+        {
+          "slashStart": 98.078,
+          "hitSec": 98.378,
+          "slashEnd": 99.098,
+          "damage": 124,
+          "hpAfter": 49,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 99.948
+    },
+    {
+      "type": "turn",
+      "turn": 8,
+      "startSec": 100.128
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Dragon Pulse",
+      "moveType": "Dragon",
+      "power": "85 BP",
+      "vfx": "beam",
+      "color": "#8b5cf6",
+      "accentColor": "#f0abfc",
+      "shout": {
+        "startSec": 100.208,
+        "endSec": 102.196,
+        "text": "Another encore — Dragon Pulse!"
+      },
+      "cubeScanStartSec": 100.128,
+      "cubeLockSec": 100.758,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "DRAGON PULSE!",
+        "subtitle": "4-3 DIANTHA!",
+        "color": "#8b5cf6",
+        "image": "./assets/cutins/qf2_goodra_dragon_pulse.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #8b5cf6 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #500724 0%, #db2777 52%, #1f0a1a 100%)",
+        "startSec": 102.112,
+        "endSec": 103.262
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Dragon Pulse (KO!)",
+      "startSec": 103.312,
+      "chargeSec": 103.312,
+      "fireSec": 103.712,
+      "endSec": 105.182,
+      "hits": [
+        {
+          "hitSec": 104.032,
+          "damage": 139,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "4-3 DIANTHA!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 105.032,
+          "faintRecallStartSec": 105.582,
+          "faintDoneSec": 106.482
+        }
+      ],
+      "cubeEndSec": 107.102
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 3,
+      "fromFaint": true,
+      "startSec": 107.282,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 108.222,
+      "releaseSec": 108.472,
+      "landSec": 109.052,
+      "spawnSec": 109.212,
+      "shout": {
+        "startSec": 107.332,
+        "endSec": 108.822,
+        "text": "Claydol, shut Goodra down!"
+      },
+      "toast": "STEVEN SENT OUT CLAYDOL!",
+      "phaseLabel": "STEVEN SENT OUT CLAYDOL!"
+    },
+    {
+      "type": "turn",
+      "turn": 9,
+      "startSec": 111.032
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Muddy Water",
+      "moveType": "Water",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#2563eb",
+      "accentColor": "#bae6fd",
+      "sfx": "water_crash",
+      "shout": {
+        "startSec": 111.112,
+        "endSec": 113.1,
+        "text": "Wash it away — Muddy Water!"
+      },
+      "cubeScanStartSec": 111.032,
+      "cubeLockSec": 111.662,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Muddy Water",
+      "startSec": 112.936,
+      "fireSec": 113.076,
+      "endSec": 114.636,
+      "hits": [
+        {
+          "hitSec": 113.556,
+          "damage": 128,
+          "hpAfter": 133,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 115.226
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Earth Power",
+      "moveType": "Ground",
+      "power": "90 BP",
+      "vfx": "ground_slam",
+      "color": "#d97706",
+      "accentColor": "#fde68a",
+      "shout": {
+        "startSec": 115.486,
+        "endSec": 117.474,
+        "text": "Rupture the ground — Earth Power!"
+      },
+      "cubeScanStartSec": 115.406,
+      "cubeLockSec": 116.036,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "EARTH POWER!",
+        "subtitle": "3-3 TIED!",
+        "color": "#d97706",
+        "image": "./assets/cutins/qf2_claydol_earth_power.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #d97706 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #0f172a 0%, #38bdf8 52%, #082f49 100%)",
+        "startSec": 117.39,
+        "endSec": 118.54
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Earth Power (KO!)",
+      "startSec": 118.59,
+      "jumpSec": 118.59,
+      "slamSec": 118.93,
+      "endSec": 120.2,
+      "hits": [
+        {
+          "hitSec": 119.05,
+          "damage": 49,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "3-3 TIED!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 120.05,
+          "faintRecallStartSec": 120.6,
+          "faintDoneSec": 121.5
+        }
+      ],
+      "cubeEndSec": 122.12
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 3,
+      "fromFaint": true,
+      "startSec": 122.3,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 123.24,
+      "releaseSec": 123.49,
+      "landSec": 124.07,
+      "spawnSec": 124.23,
+      "shout": {
+        "startSec": 122.35,
+        "endSec": 123.84,
+        "text": "Gourgeist, harvest the victory!"
+      },
+      "toast": "DIANTHA SENT OUT GOURGEIST!",
+      "phaseLabel": "DIANTHA SENT OUT GOURGEIST!"
+    },
+    {
+      "type": "turn",
+      "turn": 10,
+      "startSec": 126.05
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Seed Bomb",
+      "moveType": "Grass",
+      "power": "80 BP",
+      "vfx": "projectile_burst",
+      "color": "#22c55e",
+      "accentColor": "#bbf7d0",
+      "shout": {
+        "startSec": 126.13,
+        "endSec": 128.118,
+        "text": "Outspeed and strike — Seed Bomb!"
+      },
+      "cubeScanStartSec": 126.05,
+      "cubeLockSec": 126.68,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "SEED BOMB!",
+        "subtitle": "3-2 DIANTHA!",
+        "color": "#22c55e",
+        "image": "./assets/cutins/qf2_gourgeist_seed_bomb.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #22c55e 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #500724 0%, #db2777 52%, #1f0a1a 100%)",
+        "startSec": 128.034,
+        "endSec": 129.184
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Seed Bomb (KO!)",
+      "startSec": 129.234,
+      "fireSec": 129.374,
+      "endSec": 130.934,
+      "hits": [
+        {
+          "hitSec": 129.854,
+          "damage": 133,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "3-2 DIANTHA!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 130.854,
+          "faintRecallStartSec": 131.404,
+          "faintDoneSec": 132.304
+        }
+      ],
+      "cubeEndSec": 132.924
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 4,
+      "fromFaint": true,
+      "startSec": 133.104,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 134.044,
+      "releaseSec": 134.294,
+      "landSec": 134.874,
+      "spawnSec": 135.034,
+      "shout": {
+        "startSec": 133.154,
+        "endSec": 134.644,
+        "text": "Cradily, weather the storm!"
+      },
+      "toast": "STEVEN SENT OUT CRADILY!",
+      "phaseLabel": "STEVEN SENT OUT CRADILY!"
+    },
+    {
+      "type": "turn",
+      "turn": 11,
+      "startSec": 136.854
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Phantom Force",
+      "moveType": "Ghost",
+      "power": "90 BP",
+      "vfx": "slash_flurry",
+      "color": "#9333ea",
+      "accentColor": "#f0abfc",
+      "shout": {
+        "startSec": 136.934,
+        "endSec": 138.922,
+        "text": "Strike from the shadows — Phantom Force!"
+      },
+      "cubeScanStartSec": 136.854,
+      "cubeLockSec": 137.484,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Phantom Force",
+      "startSec": 138.758,
+      "endSec": 140.158,
+      "hits": [
+        {
+          "slashStart": 138.878,
+          "hitSec": 139.178,
+          "slashEnd": 139.898,
+          "damage": 118,
+          "hpAfter": 195,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 140.748
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Sludge Bomb",
+      "moveType": "Poison",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#9333ea",
+      "accentColor": "#e9d5ff",
+      "sfx": "sludge_bomb",
+      "shout": {
+        "startSec": 141.008,
+        "endSec": 142.996,
+        "text": "Answer with venom — Sludge Bomb!"
+      },
+      "cubeScanStartSec": 140.928,
+      "cubeLockSec": 141.558,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Sludge Bomb",
+      "startSec": 142.832,
+      "fireSec": 142.972,
+      "endSec": 144.532,
+      "hits": [
+        {
+          "hitSec": 143.452,
+          "damage": 144,
+          "hpAfter": 127,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 145.122
+    },
+    {
+      "type": "turn",
+      "turn": 12,
+      "startSec": 145.302
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Seed Bomb",
+      "moveType": "Grass",
+      "power": "80 BP",
+      "vfx": "projectile_burst",
+      "color": "#22c55e",
+      "accentColor": "#bbf7d0",
+      "shout": {
+        "startSec": 145.382,
+        "endSec": 147.37,
+        "text": "Keep pressing, Gourgeist — Seed Bomb!"
+      },
+      "cubeScanStartSec": 145.302,
+      "cubeLockSec": 145.932,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Seed Bomb",
+      "startSec": 147.206,
+      "fireSec": 147.346,
+      "endSec": 148.906,
+      "hits": [
+        {
+          "hitSec": 147.826,
+          "damage": 108,
+          "hpAfter": 87,
+          "effectiveness": "normal",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 149.496
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Sludge Bomb",
+      "moveType": "Poison",
+      "power": "90 BP",
+      "vfx": "projectile_burst",
+      "color": "#9333ea",
+      "accentColor": "#e9d5ff",
+      "sfx": "sludge_bomb",
+      "shout": {
+        "startSec": 149.756,
+        "endSec": 151.744,
+        "text": "Finish it, Cradily — Sludge Bomb!"
+      },
+      "cubeScanStartSec": 149.676,
+      "cubeLockSec": 150.306,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "SLUDGE BOMB!",
+        "subtitle": "2-2 TIED!",
+        "color": "#9333ea",
+        "image": "./assets/cutins/qf2_cradily_sludge_bomb.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #9333ea 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #0f172a 0%, #38bdf8 52%, #082f49 100%)",
+        "startSec": 151.66,
+        "endSec": 152.81
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Sludge Bomb (KO!)",
+      "startSec": 152.86,
+      "fireSec": 153,
+      "endSec": 154.56,
+      "hits": [
+        {
+          "hitSec": 153.48,
+          "damage": 127,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "2-2 TIED!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 154.48,
+          "faintRecallStartSec": 155.03,
+          "faintDoneSec": 155.93
+        }
+      ],
+      "cubeEndSec": 156.55
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 4,
+      "fromFaint": true,
+      "startSec": 156.73,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 157.67,
+      "releaseSec": 157.92,
+      "landSec": 158.5,
+      "spawnSec": 158.66,
+      "shout": {
+        "startSec": 156.78,
+        "endSec": 158.27,
+        "text": "Tyrantrum, roar and dominate!"
+      },
+      "toast": "DIANTHA SENT OUT TYRANTRUM!",
+      "phaseLabel": "DIANTHA SENT OUT TYRANTRUM!"
+    },
+    {
+      "type": "turn",
+      "turn": 13,
+      "startSec": 160.48
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Head Smash",
+      "moveType": "Rock",
+      "power": "150 BP",
+      "vfx": "dragon_charge",
+      "color": "#b91c1c",
+      "accentColor": "#fca5a5",
+      "shout": {
+        "startSec": 160.56,
+        "endSec": 162.548,
+        "text": "Unleash prehistoric force — Head Smash!"
+      },
+      "cubeScanStartSec": 160.48,
+      "cubeLockSec": 161.11,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "HEAD SMASH!",
+        "subtitle": "2-1 DIANTHA!",
+        "color": "#b91c1c",
+        "image": "./assets/cutins/qf2_tyrantrum_head_smash.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #b91c1c 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #500724 0%, #db2777 52%, #1f0a1a 100%)",
+        "startSec": 162.464,
+        "endSec": 163.614
+      },
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Head Smash (KO!)",
+      "startSec": 163.664,
+      "chargeSec": 163.664,
+      "rushSec": 163.804,
+      "endSec": 165.624,
+      "hits": [
+        {
+          "hitSec": 164.504,
+          "damage": 87,
+          "hpAfter": 0,
+          "effectiveness": "normal",
+          "badgeText": "2-1 DIANTHA!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 165.504,
+          "faintRecallStartSec": 166.054,
+          "faintDoneSec": 166.954
+        }
+      ],
+      "cubeEndSec": 167.574
+    },
+    {
+      "type": "switch",
+      "side": "left",
+      "toIndex": 5,
+      "fromFaint": true,
+      "startSec": 167.754,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 168.694,
+      "releaseSec": 168.944,
+      "landSec": 169.524,
+      "spawnSec": 169.684,
+      "shout": {
+        "startSec": 167.804,
+        "endSec": 169.294,
+        "text": "Our final trump card — Metagross, show them perfection!"
+      },
+      "toast": "STEVEN SENT OUT METAGROSS!",
+      "phaseLabel": "STEVEN SENT OUT METAGROSS!"
+    },
+    {
+      "type": "turn",
+      "turn": 14,
+      "startSec": 171.504
+    },
+    {
+      "type": "mega_evolve",
+      "side": "left",
+      "startSec": 172.694,
+      "swapSec": 173.794,
+      "endSec": 174.944,
+      "color": "#38bdf8",
+      "shout": {
+        "startSec": 171.564,
+        "endSec": 173.994,
+        "text": "Respond to my heart — Key Stone, Mega Evolve Metagross!"
+      },
+      "toast": "METAGROSS MEGA EVOLVED INTO MEGA METAGROSS! (256 SPE)",
+      "phaseLabel": "METAGROSS MEGA EVOLVED INTO MEGA METAGROSS! (256 SPE)"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Meteor Mash",
+      "moveType": "Steel",
+      "power": "90 BP",
+      "vfx": "slash_flurry",
+      "color": "#94a3b8",
+      "accentColor": "#e0f2fe",
+      "shout": {
+        "startSec": 176.032,
+        "endSec": 178.02,
+        "text": "Tough Claws steel — Meteor Mash!"
+      },
+      "cubeScanStartSec": 175.952,
+      "cubeLockSec": 176.582,
+      "isFinisher": false,
+      "cutin": {
+        "eyebrow": "ELIMINATION • KO STRIKE",
+        "title": "METEOR MASH!",
+        "subtitle": "1-1 FINAL ACES!",
+        "color": "#94a3b8",
+        "image": "./assets/cutins/qf2_mega_metagross_meteor_mash.jpg",
+        "bg": "linear-gradient(180deg, #060b18 0%, #94a3b8 50%, #060b18 100%)",
+        "trainerBg": "linear-gradient(180deg, #0f172a 0%, #38bdf8 52%, #082f49 100%)",
+        "startSec": 177.936,
+        "endSec": 179.086
+      },
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Meteor Mash (KO!)",
+      "startSec": 179.136,
+      "endSec": 180.536,
+      "hits": [
+        {
+          "slashStart": 179.256,
+          "hitSec": 179.556,
+          "slashEnd": 180.276,
+          "damage": 305,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "1-1 FINAL ACES!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 180.556,
+          "faintRecallStartSec": 181.106,
+          "faintDoneSec": 182.006
+        }
+      ],
+      "cubeEndSec": 182.626
+    },
+    {
+      "type": "switch",
+      "side": "right",
+      "toIndex": 5,
+      "fromFaint": true,
+      "startSec": 182.806,
+      "recallStartSec": null,
+      "recallEndSec": null,
+      "windupSec": 183.746,
+      "releaseSec": 183.996,
+      "landSec": 184.576,
+      "spawnSec": 184.736,
+      "shout": {
+        "startSec": 182.856,
+        "endSec": 184.346,
+        "text": "The grand finale begins — Gardevoir, take center stage!"
+      },
+      "toast": "DIANTHA SENT OUT GARDEVOIR!",
+      "phaseLabel": "DIANTHA SENT OUT GARDEVOIR!"
+    },
+    {
+      "type": "turn",
+      "turn": 15,
+      "startSec": 186.556
+    },
+    {
+      "type": "mega_evolve",
+      "side": "right",
+      "startSec": 187.746,
+      "swapSec": 188.846,
+      "endSec": 189.996,
+      "color": "#ec4899",
+      "shout": {
+        "startSec": 186.616,
+        "endSec": 189.046,
+        "text": "Shine brighter than ever — Mega Evolve, Gardevoir!"
+      },
+      "toast": "GARDEVOIR MEGA EVOLVED INTO MEGA GARDEVOIR! (236 SPE)",
+      "phaseLabel": "GARDEVOIR MEGA EVOLVED INTO MEGA GARDEVOIR! (236 SPE)"
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Zen Headbutt",
+      "moveType": "Psychic",
+      "power": "80 BP",
+      "vfx": "slash_flurry",
+      "color": "#a855f7",
+      "accentColor": "#e9d5ff",
+      "shout": {
+        "startSec": 191.084,
+        "endSec": 193.072,
+        "text": "Test its defenses — Zen Headbutt!"
+      },
+      "cubeScanStartSec": 191.004,
+      "cubeLockSec": 191.634,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Zen Headbutt",
+      "startSec": 192.908,
+      "endSec": 194.308,
+      "hits": [
+        {
+          "slashStart": 193.028,
+          "hitSec": 193.328,
+          "slashEnd": 194.048,
+          "damage": 124,
+          "hpAfter": 153,
+          "effectiveness": "weak",
+          "badgeText": "RESISTED",
+          "badgeStyle": "ice",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 194.898
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Shadow Ball",
+      "moveType": "Ghost",
+      "power": "80 BP",
+      "vfx": "projectile_burst",
+      "color": "#7e22ce",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 195.158,
+        "endSec": 197.146,
+        "text": "Gen 6 Steel loses Ghost resist — Shadow Ball!"
+      },
+      "cubeScanStartSec": 195.078,
+      "cubeLockSec": 195.708,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Shadow Ball",
+      "startSec": 196.982,
+      "fireSec": 197.122,
+      "endSec": 198.682,
+      "hits": [
+        {
+          "hitSec": 197.602,
+          "damage": 172,
+          "hpAfter": 129,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 199.272
+    },
+    {
+      "type": "turn",
+      "turn": 16,
+      "startSec": 199.452
+    },
+    {
+      "type": "trainer_item",
+      "side": "left",
+      "startSec": 199.452,
+      "fxStart": 201.202,
+      "fxEnd": 203.052,
+      "healStart": 201.342,
+      "healEnd": 202.652,
+      "healToFull": true,
+      "clearsStatus": true,
+      "itemName": "Full Restore",
+      "color": "#38bdf8",
+      "icon": "berry",
+      "badgeText": "FULL RESTORE!",
+      "shout": {
+        "startSec": 199.502,
+        "endSec": 201.452,
+        "text": "Full Restore! Back to peak condition, Mega Metagross!"
+      },
+      "toast": "STEVEN USED FULL RESTORE! (1 LEFT)",
+      "phaseLabel": "STEVEN USED FULL RESTORE! (1 LEFT)"
+    },
+    {
+      "type": "move",
+      "actor": "right",
+      "target": "left",
+      "moveName": "Shadow Ball",
+      "moveType": "Ghost",
+      "power": "80 BP",
+      "vfx": "projectile_burst",
+      "color": "#7e22ce",
+      "accentColor": "#e879f9",
+      "shout": {
+        "startSec": 204.252,
+        "endSec": 206.24,
+        "text": "Strike again before it closes in — Shadow Ball!"
+      },
+      "cubeScanStartSec": 204.172,
+      "cubeLockSec": 204.802,
+      "isFinisher": false,
+      "cutin": null,
+      "toast": null,
+      "meleeDash": false,
+      "phaseLabel": "Shadow Ball",
+      "startSec": 206.076,
+      "fireSec": 206.216,
+      "endSec": 207.776,
+      "hits": [
+        {
+          "hitSec": 206.696,
+          "damage": 172,
+          "hpAfter": 129,
+          "effectiveness": "super",
+          "badgeText": "2× SUPER EFFECTIVE!",
+          "badgeStyle": "gold",
+          "immune": false,
+          "ko": false
+        }
+      ],
+      "cubeEndSec": 208.366
+    },
+    {
+      "type": "freeze_callout",
+      "startSec": 208.796,
+      "endSec": 213.696,
+      "tag": "THE MEGA SPEED CHECKMATE",
+      "title": "TOUGH CLAWS METEOR MASH OUTSPEEDS BY 20!",
+      "accent": "#38bdf8",
+      "chips": [
+        {
+          "label": "MEGA METAGROSS",
+          "value": "256 SPE",
+          "tone": "ally"
+        },
+        {
+          "label": "MEGA GARDEVOIR",
+          "value": "236 SPE",
+          "tone": "enemy"
+        },
+        {
+          "label": "TOUGH CLAWS",
+          "value": "1.3× STAB",
+          "tone": "final"
+        },
+        {
+          "label": "METEOR MASH",
+          "value": "OHKO RANGE",
+          "tone": "final"
+        }
+      ],
+      "note": "Mega Metagross jumps to 256 Speed — cleanly outspeeding Mega Gardevoir (236) to seal Quarterfinal 2."
+    },
+    {
+      "type": "turn",
+      "turn": 17,
+      "startSec": 214.466
+    },
+    {
+      "type": "move",
+      "actor": "left",
+      "target": "right",
+      "moveName": "Meteor Mash",
+      "moveType": "Steel",
+      "power": "90 BP",
+      "vfx": "slash_flurry",
+      "color": "#94a3b8",
+      "accentColor": "#e0f2fe",
+      "shout": {
+        "startSec": 214.546,
+        "endSec": 216.534,
+        "text": "End this masterpiece — Meteor Mash!"
+      },
+      "cubeScanStartSec": 214.466,
+      "cubeLockSec": 215.096,
+      "isFinisher": true,
+      "cutin": {
+        "eyebrow": "FINAL BLOW • MEGA CLIMAX",
+        "title": "METEOR MASH!",
+        "subtitle": "STEVEN ADVANCES TO SEMIFINAL 1",
+        "color": "#38bdf8",
+        "bg": "linear-gradient(180deg,#082f49,#38bdf8 50%,#0f172a)",
+        "trainerBg": "linear-gradient(180deg,#0f172a,#334155 52%,#020617)",
+        "glow": "rgba(56,189,248,0.95)",
+        "image": "./assets/cutins/qf2_mega_metagross_meteor_mash.jpg",
+        "startSec": 216.47,
+        "endSec": 218.02
+      },
+      "toast": null,
+      "meleeDash": true,
+      "phaseLabel": "Meteor Mash (KO!)",
+      "startSec": 218.09,
+      "slowMo": {
+        "startSec": 218.51,
+        "endSec": 220.16,
+        "factor": 0.26
+      },
+      "endSec": 220.66,
+      "hits": [
+        {
+          "slashStart": 218.21,
+          "hitSec": 218.51,
+          "slashEnd": 219.96,
+          "damage": 153,
+          "hpAfter": 0,
+          "effectiveness": "super",
+          "badgeText": "STEVEN ADVANCES!",
+          "badgeStyle": "ko",
+          "immune": false,
+          "ko": true,
+          "faintStartSec": 220.26,
+          "faintRecallStartSec": 220.91,
+          "faintDoneSec": 221.91
+        }
+      ],
+      "cubeEndSec": 222.48
+    }
+  ],
+  "cameraCues": [
+    {
+      "preset": "trainer_left",
+      "startSec": 5.75,
+      "endSec": 8.05,
+      "cut": false,
+      "transitionSec": 0.45,
+      "outSec": 0.45
+    },
+    {
+      "preset": "trainer_right",
+      "startSec": 8.55,
+      "endSec": 10.75,
+      "cut": false,
+      "transitionSec": 0.45,
+      "outSec": 0.45
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 32.886,
+      "endSec": 36.986,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 37.106,
+      "endSec": 40.266,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 47.564,
+      "endSec": 51.684,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 51.804,
+      "endSec": 54.964,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 55.554,
+      "endSec": 59.644,
+      "cut": false,
+      "transitionSec": 0.58,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 62.908,
+      "endSec": 67.008,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 67.128,
+      "endSec": 70.288,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 83.41,
+      "endSec": 87.81,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 87.93,
+      "endSec": 91.09,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 102.762,
+      "endSec": 107.162,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 107.282,
+      "endSec": 110.442,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 118.04,
+      "endSec": 122.18,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 122.3,
+      "endSec": 125.46,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 128.684,
+      "endSec": 132.984,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 133.104,
+      "endSec": 136.264,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 146.656,
+      "endSec": 149.556,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 152.31,
+      "endSec": 156.61,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 156.73,
+      "endSec": 159.89,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 163.114,
+      "endSec": 167.634,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 167.754,
+      "endSec": 170.914,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 171.504,
+      "endSec": 175.434,
+      "cut": false,
+      "transitionSec": 0.52,
+      "outSec": 0.55
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 178.586,
+      "endSec": 182.686,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 182.806,
+      "endSec": 185.966,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.58
+    },
+    {
+      "preset": "switch_right",
+      "startSec": 186.556,
+      "endSec": 190.486,
+      "cut": false,
+      "transitionSec": 0.52,
+      "outSec": 0.55
+    },
+    {
+      "preset": "switch_left",
+      "startSec": 199.452,
+      "endSec": 203.542,
+      "cut": false,
+      "transitionSec": 0.58,
+      "outSec": 0.58
+    },
+    {
+      "preset": "ots_right",
+      "startSec": 205.526,
+      "endSec": 208.426,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "ots_left",
+      "startSec": 217.54,
+      "endSec": 222.69,
+      "cut": false,
+      "transitionSec": 0.55,
+      "outSec": 0.62
+    },
+    {
+      "preset": "winner_left",
+      "startSec": 222.66,
+      "endSec": 229.91,
+      "cut": false,
+      "transitionSec": 0.85,
+      "outSec": 0.1
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "label": "Act 1: Steel Wall vs. Kalos Speed",
+      "startSec": 0,
+      "endSec": 91.68
+    },
+    {
+      "id": "act2",
+      "label": "Act 2: Ancient Fossils & Kalos Counter-Punch",
+      "startSec": 91.68,
+      "endSec": 171.504
+    },
+    {
+      "id": "act3",
+      "label": "Act 3: Dual Mega Evolution Ace Climax",
+      "startSec": 171.504,
+      "endSec": 229.91
+    }
+  ],
+  "winnerBanner": {
+    "startSec": 223.11,
+    "side": "left",
+    "pokemonId": "steven_metagross",
+    "crySlot": "cry_metagross",
+    "confetti": true,
+    "duckBgm": true,
+    "subtitle": "QUARTERFINAL 2 COMPLETE • FULL 6V6",
+    "title": "QF2 WINNER — CHAMPION STEVEN'S MEGA METAGROSS",
+    "detail": "DUAL MEGA CLIMAX • 256 VS 236 SPEED CHECKMATE",
+    "nextMatch": "UP NEXT • SEMIFINAL 1: WALLACE VS. STEVEN",
+    "accent": "#38bdf8"
+  }
+}

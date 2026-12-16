@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>10 AAA Versus Concepts V2 — Lance vs. Wallace 6v6</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: #05060a; color: #f8fafc;
+      font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
+    }
+    .root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+    .concept-pill {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 99; padding: 5px 20px; border-radius: 999px;
+      background: rgba(5, 7, 13, 0.88); border: 1.5px solid rgba(253, 224, 71, 0.7);
+      font-family: 'Bahnschrift', sans-serif; font-weight: 800; font-size: 14px;
+      letter-spacing: 0.16em; color: #fde047; text-transform: uppercase;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+    .flip-x { transform: scaleX(-1); }
+
+    /* =====================================================================
+       CONCEPT 01: ESPORTS WORLD FINALS BROADCAST (2x3 Glass Roster + Center Ace Stage)
+       ===================================================================== */
+    .c01 {
+      width: 100%; height: 100%; position: relative; background: #070a12; overflow: hidden;
+    }
+    .c01-bg {
+      position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px);
+      object-fit: cover; object-position: center 62%;
+      filter: blur(8px) brightness(0.28) saturate(1.1); transform: scale(1.18);
+    }
+    .c01-beams {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 42% 65% at 34% 48%, rgba(239, 68, 68, 0.34), transparent 72%),
+        radial-gradient(ellipse 42% 65% at 66% 48%, rgba(14, 165, 233, 0.34), transparent 72%),
+        linear-gradient(180deg, rgba(7, 10, 18, 0.9) 0%, rgba(7, 10, 18, 0.18) 28%, rgba(7, 10, 18, 0.25) 72%, rgba(7, 10, 18, 0.96) 100%);
+    }
+    .c01-topbar {
+      position: absolute; top: 0; left: 0; right: 0; height: 74px; z-index: 12;
+      background: rgba(9, 13, 24, 0.92); border-bottom: 1.5px solid rgba(253, 224, 71, 0.45);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 54px;
+    }
+    .c01-tb-side { display: flex; align-items: center; gap: 16px; }
+    .c01-tb-dot { width: 10px; height: 32px; border-radius: 3px; }
+    .c01-tb-title { font-family: 'Impact', sans-serif; font-size: 32px; letter-spacing: 0.08em; }
+    .c01-tb-sub { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: #94a3b8; }
+    .c01-tb-mid {
+      padding: 8px 34px; background: linear-gradient(90deg, rgba(239,68,68,0.18), rgba(253,224,71,0.22), rgba(56,189,248,0.18));
+      border: 1.5px solid rgba(253,224,71,0.65); border-radius: 6px;
+      font-weight: 800; font-size: 17px; letter-spacing: 0.2em; color: #fde047;
+    }
+    /* Far-left & far-right glassmorphic 6-slot tactical grids (ACE spans 2 cols!) */
+    .c01-roster {
+      position: absolute; top: 108px; bottom: 72px; width: 392px; z-index: 10;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 270px repeat(3, 1fr); gap: 12px;
+    }
+    .c01-roster.l { left: 42px; }
+    .c01-roster.r { right: 42px; }
+    .c01-ace-card {
+      grid-column: 1 / span 2; position: relative; border-radius: 14px; overflow: hidden;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      border: 2px solid #fde047;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), inset 0 0 36px rgba(253,224,71,0.16);
+    }
+    .c01-roster.l .c01-ace-card { background: linear-gradient(135deg, rgba(153,27,27,0.88), rgba(15,23,42,0.94)); }
+    .c01-roster.r .c01-ace-card { background: linear-gradient(225deg, rgba(7,89,133,0.88), rgba(15,23,42,0.94)); flex-direction: row-reverse; text-align: right; }
+    .c01-ace-card img { width: 205px; height: 205px; object-fit: contain; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.85)); }
+    .c01-ace-meta { display: flex; flex-direction: column; gap: 6px; }
+    .c01-ace-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 4px; background: #fde047; color: #09090b;
+      font-weight: 900; font-size: 13px; letter-spacing: 0.14em; width: fit-content;
+    }
+    .c01-roster.r .c01-ace-badge { margin-left: auto; }
+    .c01-ace-nm { font-family: 'Impact', sans-serif; font-size: 36px; letter-spacing: 0.04em; color: #fff; line-height: 1; }
+    .c01-ace-sig { font-size: 13px; font-weight: 700; color: #cbd5e1; letter-spacing: 0.08em; }
+    .c01-mini {
+      background: rgba(15, 23, 42, 0.84); border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .c01-mini.span2 { grid-column: 1 / span 2; flex-direction: row; justify-content: space-between; padding: 8px 22px; }
+    .c01-mini img { width: 102px; height: 102px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.75)); }
+    .c01-mini.span2 img { width: 112px; height: 112px; }
+    .c01-mini span { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: #e2e8f0; }
+    .c01-mini small { font-size: 12px; color: #94a3b8; letter-spacing: 0.1em; display: block; }
+    /* Center Championship Stage */
+    .c01-stage {
+      position: absolute; left: 454px; right: 454px; top: 108px; bottom: 72px; z-index: 8;
+      border-radius: 18px; overflow: hidden;
+      border: 1.5px solid rgba(253, 224, 71, 0.35);
+      background: linear-gradient(90deg, rgba(127,29,29,0.42) 0%, rgba(15,23,42,0.5) 50%, rgba(7,89,133,0.42) 100%);
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.75), 0 28px 60px rgba(0,0,0,0.75);
+    }
+    .c01-divider {
+      position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, #fde047 22%, #ffffff 50%, #fde047 78%, transparent);
+      z-index: 6;
+    }
+    .c01-stage-ace-l { position: absolute; left: -24px; top: 38px; height: 530px; opacity: 0.94; filter: drop-shadow(0 0 36px rgba(245,158,11,0.55)); }
+    .c01-stage-ace-r { position: absolute; right: -24px; top: 38px; height: 530px; opacity: 0.94; filter: drop-shadow(0 0 36px rgba(56,189,248,0.55)); }
+    .c01-stage-tr-l { position: absolute; left: 48px; bottom: 92px; height: 520px; z-index: 5; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.95)); }
+    .c01-stage-tr-r { position: absolute; right: 48px; bottom: 92px; height: 520px; z-index: 5; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.95)); }
+    .c01-stage-ftr {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: 9;
+      background: linear-gradient(180deg, rgba(9,13,24,0.75), rgba(9,13,24,0.98));
+      border-top: 1.5px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 38px;
+    }
+    .c01-fnm { font-family: 'Impact', sans-serif; font-style: italic; font-size: 52px; letter-spacing: 0.04em; }
+    .c01-vs-emblem {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10;
+      width: 124px; height: 124px; transform-origin: center;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: linear-gradient(145deg, #fef08a, #eab308);
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 0 28px rgba(253,224,71,0.85));
+    }
+    .c01-vs-inner {
+      width: 110px; height: 110px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: #090d18; display: flex; align-items: center; justify-content: center;
+      font-family: 'Impact', sans-serif; font-style: italic; font-size: 58px; color: #fde047;
+    }
+
+    /* =====================================================================
+       CONCEPT 02: ELEMENTAL VORTEX ANIME KEY VISUAL (Firestorm vs. Maelstrom)
+       ===================================================================== */
+    .c02 {
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 26% 42%, #b91c1c 0%, #450a0a 40%, #09090b 75%),
+        #05060a;
+    }
+    .c02-right-wash {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 74% 52%, rgba(14,165,233,0.92) 0%, rgba(7,89,133,0.75) 36%, transparent 64%);
+    }
+    .c02-ace-l { position: absolute; left: 195px; top: 58px; height: 610px; z-index: 5; filter: drop-shadow(0 0 46px rgba(251,146,60,0.92)) drop-shadow(0 20px 26px rgba(0,0,0,0.85)); }
+    .c02-ace-r { position: absolute; right: 185px; top: 58px; height: 620px; z-index: 5; filter: drop-shadow(0 0 46px rgba(56,189,248,0.92)) drop-shadow(0 20px 26px rgba(0,0,0,0.85)); }
+    .c02-tr-l { position: absolute; left: 485px; bottom: 52px; height: 500px; z-index: 7; filter: drop-shadow(0 16px 26px rgba(0,0,0,0.95)); }
+    .c02-tr-r { position: absolute; right: 485px; bottom: 52px; height: 500px; z-index: 7; filter: drop-shadow(0 16px 26px rgba(0,0,0,0.95)); }
+    .c02-orb {
+      position: absolute; z-index: 8; width: 152px; height: 152px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .c02-orb.l {
+      background: radial-gradient(circle at 35% 30%, rgba(251,146,60,0.45), rgba(69,10,10,0.88));
+      border: 3px solid #fbbf24; box-shadow: 0 0 28px rgba(249,115,22,0.65);
+    }
+    .c02-orb.r {
+      background: radial-gradient(circle at 35% 30%, rgba(56,189,248,0.45), rgba(8,47,73,0.88));
+      border: 3px solid #7dd3fc; box-shadow: 0 0 28px rgba(14,165,233,0.65);
+    }
+    .c02-orb img { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.85)); }
+    .c02-orb span {
+      position: absolute; bottom: -14px; padding: 2px 12px; border-radius: 999px;
+      background: #09090b; border: 1.5px solid #fff;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap;
+    }
+    .c02-name-plate {
+      position: absolute; top: 44px; z-index: 10; display: flex; flex-direction: column; gap: 4px;
+    }
+    .c02-name-plate.l { left: 56px; }
+    .c02-name-plate.r { right: 56px; text-align: right; }
+    .c02-np-big { font-family: 'Impact', sans-serif; font-style: italic; font-size: 88px; line-height: 0.9; text-shadow: 0 8px 26px rgba(0,0,0,0.92); }
+    .c02-np-ace { font-size: 20px; font-weight: 800; letter-spacing: 0.18em; color: #fde047; text-shadow: 0 3px 12px #000; }
+
+    /* =====================================================================
+       CONCEPT 03: JAPANESE SUMI-E INK & GOLD-LEAF BYŌBU FOLDING SCREEN
+       ===================================================================== */
+    .c03 {
+      width: 100%; height: 100%; position: relative;
+      background:
+        repeating-linear-gradient(90deg, rgba(161,122,42,0.08) 0 1px, transparent 1px 8px),
+        linear-gradient(135deg, #f5ecd7 0%, #e7d5b0 48%, #d4b67c 100%);
+      color: #14110f;
+    }
+    .c03-hinges {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      background: linear-gradient(90deg,
+        transparent 16.5%, rgba(64,45,16,0.38) 16.66%, rgba(255,244,210,0.5) 16.85%, transparent 17.2%,
+        transparent 49.8%, rgba(64,45,16,0.45) 50%, rgba(255,244,210,0.55) 50.2%, transparent 50.6%,
+        transparent 83.1%, rgba(64,45,16,0.38) 83.33%, rgba(255,244,210,0.5) 83.5%, transparent 83.9%);
+    }
+    .c03-border {
+      position: absolute; inset: 18px; border: 6px solid #1c1917;
+      box-shadow: inset 0 0 0 3px #b45309; z-index: 20; pointer-events: none;
+    }
+    .c03-scroll-col {
+      position: absolute; top: 44px; bottom: 44px; width: 312px; z-index: 10;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 0 14px;
+    }
+    .c03-scroll-col.l { left: 22px; }
+    .c03-scroll-col.r { right: 22px; }
+    .c03-scroll-item {
+      height: 182px; background: rgba(20, 17, 15, 0.92); border: 2.5px solid #ca8a04;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.28);
+      display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; gap: 10px;
+    }
+    .c03-scroll-col.r .c03-scroll-item { flex-direction: row-reverse; text-align: right; }
+    .c03-scroll-item img { width: 106px; height: 106px; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.85)); }
+    .c03-scroll-item b { font-family: 'Georgia', serif; font-size: 17px; color: #fef3c7; letter-spacing: 0.04em; display: block; white-space: nowrap; }
+    .c03-scroll-item small { font-size: 11px; color: #d97706; letter-spacing: 0.1em; white-space: nowrap; }
+    .c03-hanko {
+      position: absolute; top: 56px; width: 82px; height: 82px; z-index: 12;
+      border: 4px solid #b91c1c; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Georgia', serif; font-weight: 900; font-size: 44px; color: #b91c1c;
+      background: rgba(245, 236, 215, 0.85); transform: rotate(-5deg);
+    }
+    .c03-hanko.l { left: 344px; }
+    .c03-hanko.r { right: 344px; border-color: #0369a1; color: #0369a1; transform: rotate(5deg); }
+    .c03-ace-l { position: absolute; left: 380px; top: 145px; height: 590px; z-index: 6; filter: drop-shadow(12px 16px 0 rgba(20,17,15,0.32)); }
+    .c03-ace-r { position: absolute; right: 380px; top: 145px; height: 590px; z-index: 6; filter: drop-shadow(-12px 16px 0 rgba(20,17,15,0.32)); }
+    .c03-tr-l { position: absolute; left: 660px; bottom: 130px; height: 470px; z-index: 8; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55)); }
+    .c03-tr-r { position: absolute; right: 660px; bottom: 130px; height: 470px; z-index: 8; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55)); }
+    .c03-namebar {
+      position: absolute; bottom: 52px; left: 344px; right: 344px; height: 86px; z-index: 12;
+      background: #14110f; border: 3px solid #ca8a04;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 42px;
+    }
+    .c03-nb-t { font-family: 'Georgia', serif; font-weight: 700; font-size: 40px; letter-spacing: 0.1em; color: #fef3c7; }
+    .c03-nb-vs { font-family: 'Georgia', serif; font-style: italic; font-weight: 900; font-size: 46px; color: #f59e0b; }
+
+    /* =====================================================================
+       CONCEPT 04: UFC / PPV MAIN EVENT — TALE OF THE TAPE
+       ===================================================================== */
+    .c04 {
+      width: 100%; height: 100%; position: relative; background: #070709; overflow: hidden;
+    }
+    .c04-spot {
+      position: absolute; top: -120px; width: 760px; height: 1050px; pointer-events: none;
+      clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+    }
+    .c04-spot.l { left: -20px; background: linear-gradient(180deg, rgba(239,68,68,0.34) 0%, rgba(239,68,68,0.03) 85%); }
+    .c04-spot.r { right: -20px; background: linear-gradient(180deg, rgba(56,189,248,0.34) 0%, rgba(56,189,248,0.03) 85%); }
+    .c04-hdr {
+      position: absolute; top: 30px; left: 0; right: 0; text-align: center; z-index: 10;
+    }
+    .c04-hdr-sub { font-size: 16px; font-weight: 800; letter-spacing: 0.34em; color: #d4af37; }
+    .c04-hdr-main { font-family: 'Impact', sans-serif; font-size: 56px; letter-spacing: 0.1em; color: #fff; line-height: 1.05; }
+    .c04-tape {
+      position: absolute; left: 50%; top: 158px; transform: translateX(-50%); width: 470px; z-index: 12;
+      background: rgba(12, 13, 18, 0.92); border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.88);
+    }
+    .c04-tape-head {
+      padding: 12px 0; text-align: center; background: linear-gradient(90deg, #991b1b, #d4af37, #075985);
+      font-family: 'Impact', sans-serif; font-size: 24px; letter-spacing: 0.16em; color: #09090b;
+    }
+    .c04-row {
+      display: grid; grid-template-columns: 1fr 144px 1fr; align-items: center;
+      padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .c04-row b { font-family: 'Impact', sans-serif; font-size: 26px; letter-spacing: 0.04em; color: #fff; }
+    .c04-row b:last-child { text-align: right; }
+    .c04-row span { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #d4af37; }
+    .c04-ace-l { position: absolute; left: 46px; top: 140px; height: 550px; z-index: 5; filter: drop-shadow(0 0 34px rgba(239,68,68,0.5)); }
+    .c04-tr-l { position: absolute; left: 375px; bottom: 215px; height: 470px; z-index: 7; filter: drop-shadow(0 16px 26px rgba(0,0,0,0.95)); }
+    .c04-ace-r { position: absolute; right: 46px; top: 140px; height: 550px; z-index: 5; filter: drop-shadow(0 0 34px rgba(56,189,248,0.5)); }
+    .c04-tr-r { position: absolute; right: 375px; bottom: 215px; height: 470px; z-index: 7; filter: drop-shadow(0 16px 26px rgba(0,0,0,0.95)); }
+    .c04-fname {
+      position: absolute; bottom: 205px; z-index: 10;
+      font-family: 'Impact', sans-serif; font-size: 76px; letter-spacing: 0.06em; text-shadow: 0 8px 24px #000;
+    }
+    .c04-fname.l { left: 56px; color: #fca5a5; }
+    .c04-fname.r { right: 56px; color: #7dd3fc; }
+    .c04-undercard {
+      position: absolute; bottom: 48px; width: 690px; height: 142px; z-index: 10;
+      background: rgba(15,17,24,0.92); border-top: 3px solid #d4af37;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 10px 12px;
+    }
+    .c04-undercard.l { left: 44px; }
+    .c04-undercard.r { right: 44px; }
+    .c04-uc { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .c04-uc img { width: 92px; height: 92px; object-fit: contain; }
+    .c04-uc span { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #cbd5e1; }
+
+    /* =====================================================================
+       CONCEPT 05: SMASH BROS. ULTIMATE KINETIC PAINT-SPLASH
+       ===================================================================== */
+    .c05 {
+      width: 100%; height: 100%; position: relative; background: #101116; overflow: hidden;
+    }
+    .c05-giant-bg {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .c05-giant-txt {
+      position: absolute; font-family: 'Impact', sans-serif; font-style: italic;
+      font-size: 360px; line-height: 0.85; letter-spacing: -0.02em;
+      color: rgba(255,255,255,0.06); white-space: nowrap;
+    }
+    .c05-slash-l {
+      position: absolute; left: -60px; top: 110px; width: 1080px; height: 590px; z-index: 3;
+      background: linear-gradient(115deg, #ef4444 0%, #b91c1c 75%, #f59e0b 100%);
+      clip-path: polygon(0 12%, 96% 0%, 84% 94%, 0 100%);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.8);
+    }
+    .c05-slash-r {
+      position: absolute; right: -60px; top: 130px; width: 1080px; height: 590px; z-index: 3;
+      background: linear-gradient(245deg, #0ea5e9 0%, #0369a1 75%, #22d3ee 100%);
+      clip-path: polygon(16% 6%, 100% 0%, 100% 88%, 4% 100%);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.8);
+    }
+    .c05-ace-l { position: absolute; left: 95px; top: 38px; height: 670px; z-index: 6; filter: drop-shadow(14px 14px 0 #09090b); }
+    .c05-tr-l { position: absolute; left: 530px; top: 175px; height: 540px; z-index: 7; filter: drop-shadow(10px 10px 0 #09090b); }
+    .c05-ace-r { position: absolute; right: 95px; top: 38px; height: 670px; z-index: 6; filter: drop-shadow(-14px 14px 0 #09090b); }
+    .c05-tr-r { position: absolute; right: 530px; top: 175px; height: 540px; z-index: 7; filter: drop-shadow(-10px 10px 0 #09090b); }
+    .c05-stock-bar {
+      position: absolute; bottom: 52px; left: 48px; right: 48px; height: 180px; z-index: 12;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .c05-stocks { display: flex; align-items: flex-end; gap: 10px; }
+    .c05-st {
+      width: 124px; height: 134px; background: #09090b; border: 4px solid #fff; transform: skewX(-10deg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 6px 6px 0 #09090b;
+    }
+    .c05-st.ace {
+      width: 186px; height: 186px; border: 5px solid #fde047;
+      background: linear-gradient(180deg, #b45309, #09090b);
+      box-shadow: 8px 8px 0 #fde047;
+    }
+    .c05-st img { width: 92px; height: 92px; object-fit: contain; transform: skewX(10deg); }
+    .c05-st.ace img { width: 136px; height: 136px; }
+    .c05-st span { font-family: 'Impact', sans-serif; font-size: 14px; color: #fff; transform: skewX(10deg); }
+    .c05-st.ace span { font-size: 18px; color: #fde047; }
+
+    /* =====================================================================
+       CONCEPT 06: SWISS LUXURY EDITORIAL / PRINT MAGAZINE SPLIT
+       ===================================================================== */
+    .c06 {
+      width: 100%; height: 100%; position: relative; background: #0e0e11;
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .c06-half { position: relative; padding: 54px 64px 72px; overflow: hidden; }
+    .c06-half.l { border-right: 1px solid rgba(253,224,71,0.35); background: linear-gradient(160deg, #1b0b0e 0%, #0e0e11 65%); }
+    .c06-half.r { background: linear-gradient(200deg, #071926 0%, #0e0e11 65%); }
+    .c06-num-bg {
+      position: absolute; top: -36px; font-family: 'Georgia', serif; font-weight: 700;
+      font-size: 320px; color: rgba(255,255,255,0.035); line-height: 1; pointer-events: none;
+    }
+    .c06-half.l .c06-num-bg { left: 32px; }
+    .c06-half.r .c06-num-bg { right: 32px; }
+    .c06-kicker { font-size: 14px; font-weight: 800; letter-spacing: 0.3em; color: #d4af37; text-transform: uppercase; }
+    .c06-h1 { font-family: 'Georgia', serif; font-size: 92px; font-weight: 700; letter-spacing: 0.04em; color: #fff; line-height: 1; margin-top: 8px; }
+    .c06-half.r .c06-kicker, .c06-half.r .c06-h1 { text-align: right; }
+    .c06-rule { height: 1px; background: linear-gradient(90deg, #d4af37, transparent); margin: 18px 0 26px; }
+    .c06-half.r .c06-rule { background: linear-gradient(270deg, #d4af37, transparent); }
+    .c06-index { width: 340px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 6; }
+    .c06-half.r .c06-index { margin-left: auto; }
+    .c06-idx-row {
+      display: flex; align-items: center; gap: 14px; padding: 8px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+    }
+    .c06-half.r .c06-idx-row { flex-direction: row-reverse; text-align: right; }
+    .c06-idx-row.ace { border: 1.5px solid #d4af37; background: rgba(212,175,55,0.14); padding: 12px 14px; }
+    .c06-idx-row img { width: 62px; height: 62px; object-fit: contain; }
+    .c06-idx-row.ace img { width: 84px; height: 84px; }
+    .c06-idx-row b { font-size: 19px; letter-spacing: 0.08em; color: #fff; display: block; }
+    .c06-idx-row.ace b { color: #fde047; font-size: 22px; }
+    .c06-idx-row small { font-size: 12px; color: #94a3b8; letter-spacing: 0.14em; }
+    .c06-art-ace { position: absolute; bottom: 250px; height: 500px; z-index: 4; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.85)); }
+    .c06-half.l .c06-art-ace { right: 18px; }
+    .c06-half.r .c06-art-ace { left: 18px; }
+    .c06-art-tr { position: absolute; bottom: 48px; height: 470px; z-index: 5; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.95)); }
+    .c06-half.l .c06-art-tr { right: 200px; }
+    .c06-half.r .c06-art-tr { left: 200px; }
+
+    /* =====================================================================
+       CONCEPT 07: PERSONA 5 ROYAL "SHOWTIME" DOUBLE CUT-IN COLLAGE
+       ===================================================================== */
+    .c07 {
+      width: 100%; height: 100%; position: relative; background: #0b0b0e; overflow: hidden;
+    }
+    .c07-polaroid {
+      position: absolute; z-index: 11; width: 162px; padding: 8px 8px 26px;
+      background: #f8fafc; border: 4px solid #09090b; box-shadow: 7px 7px 0 #09090b;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .c07-polaroid .pic { width: 138px; height: 112px; background: #18181b; display: flex; align-items: center; justify-content: center; }
+    .c07-polaroid img { width: 108px; height: 108px; object-fit: contain; }
+    .c07-polaroid span { font-family: 'Impact', sans-serif; font-size: 16px; color: #09090b; margin-top: 6px; letter-spacing: 0.05em; }
+
+    /* =====================================================================
+       CONCEPT 08: HD-2D OCTOPATH TRAVELER RPG BOSS ENCOUNTER (ACTUAL PIXEL SPRITES!)
+       ===================================================================== */
+    .c08 { width: 100%; height: 100%; position: relative; background: #0a0808; overflow: hidden; }
+    .c08-bg {
+      position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px);
+      object-fit: cover; object-position: center 60%;
+      filter: blur(2.5px) brightness(0.62) saturate(1.22); transform: scale(1.18);
+    }
+    .c08-vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 56%, transparent 32%, rgba(8,6,10,0.88) 100%);
+    }
+    .c08-ledger {
+      position: absolute; top: 38px; width: 730px; z-index: 10;
+      background: rgba(14, 11, 14, 0.9); border: 2px solid #d4af37;
+      box-shadow: inset 0 0 0 4px rgba(14,11,14,0.9), inset 0 0 0 5.5px rgba(212,175,55,0.45), 0 18px 40px rgba(0,0,0,0.85);
+      padding: 16px 22px;
+    }
+    .c08-ledger.l { left: 48px; }
+    .c08-ledger.r { right: 48px; }
+    .c08-l-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(212,175,55,0.45); padding-bottom: 8px; margin-bottom: 12px; }
+    .c08-l-hdr b { font-family: 'Georgia', serif; font-size: 32px; letter-spacing: 0.1em; color: #fef3c7; }
+    .c08-l-hdr span { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: #d4af37; }
+    .c08-l-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .c08-l-cell {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.28);
+      padding: 6px 4px; display: flex; flex-direction: column; align-items: center;
+    }
+    .c08-l-cell.ace { background: rgba(212,175,55,0.18); border: 2px solid #fde047; }
+    .c08-l-cell img { width: 78px; height: 78px; object-fit: contain; }
+    .c08-l-cell small { font-size: 11px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+    .c08-px { position: absolute; image-rendering: pixelated; z-index: 8; }
+    .c08-center-crest {
+      position: absolute; left: 50%; top: 39%; transform: translate(-50%, -50%); z-index: 12;
+      text-align: center;
+    }
+    .c08-vs-gold {
+      font-family: 'Georgia', serif; font-style: italic; font-weight: 900; font-size: 112px;
+      color: #fef08a; text-shadow: 0 6px 0 #1c1917, 0 0 38px rgba(245,158,11,0.9);
+    }
+
+    /* =====================================================================
+       CONCEPT 09: NEON TOKYO SHIBUYA BILLBOARD
+       ===================================================================== */
+    .c09 {
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #16092b 0%, #05050d 78%);
+    }
+    .c09-rain {
+      position: absolute; inset: 0; opacity: 0.24; pointer-events: none;
+      background: repeating-linear-gradient(102deg, transparent 0 42px, rgba(56,189,248,0.5) 42px 44px, transparent 44px 96px);
+    }
+    .c09-frame {
+      position: absolute; top: 58px; bottom: 86px; width: 620px; border-radius: 22px; z-index: 6;
+      background: rgba(8, 10, 22, 0.78); overflow: hidden;
+    }
+    .c09-frame.l { left: 320px; border: 4px solid #ff1e56; box-shadow: 0 0 32px #ff1e56, inset 0 0 40px rgba(255,30,86,0.3); }
+    .c09-frame.r { right: 320px; border: 4px solid #00f5ff; box-shadow: 0 0 32px #00f5ff, inset 0 0 40px rgba(0,245,255,0.3); }
+    .c09-ace { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); height: 500px; }
+    .c09-frame.l .c09-ace { filter: drop-shadow(0 0 34px rgba(255,30,86,0.85)); }
+    .c09-frame.r .c09-ace { filter: drop-shadow(0 0 34px rgba(0,245,255,0.85)); }
+    .c09-tr { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%); height: 470px; z-index: 4; filter: drop-shadow(0 16px 26px rgba(0,0,0,0.95)); }
+    .c09-sign {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 92px; z-index: 8;
+      background: rgba(5, 5, 13, 0.94); display: flex; align-items: center; justify-content: center;
+      font-family: 'Impact', sans-serif; font-size: 56px; letter-spacing: 0.1em;
+    }
+    .c09-frame.l .c09-sign { color: #ff6b8b; text-shadow: 0 0 22px #ff1e56; border-top: 2px solid #ff1e56; }
+    .c09-frame.r .c09-sign { color: #7ffcff; text-shadow: 0 0 22px #00f5ff; border-top: 2px solid #00f5ff; }
+    .c09-marquee {
+      position: absolute; top: 58px; bottom: 86px; width: 256px; z-index: 8;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .c09-marquee.l { left: 36px; }
+    .c09-marquee.r { right: 36px; }
+    .c09-pill {
+      height: 170px; border-radius: 16px; background: rgba(10, 12, 26, 0.9);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .c09-marquee.l .c09-pill { border: 2.5px solid rgba(255,30,86,0.75); box-shadow: 0 0 18px rgba(255,30,86,0.3); }
+    .c09-marquee.r .c09-pill { border: 2.5px solid rgba(0,245,255,0.75); box-shadow: 0 0 18px rgba(0,245,255,0.3); }
+    .c09-pill img { width: 118px; height: 118px; object-fit: contain; }
+    .c09-pill span { font-size: 14px; font-weight: 800; letter-spacing: 0.12em; color: #f8fafc; }
+
+    /* =====================================================================
+       CONCEPT 10: HALL OF FAME — CONVERGING ARCHITECTURAL MONOLITH PILLARS
+       ===================================================================== */
+    .c10 {
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #221610 0%, #06070c 78%);
+    }
+    .c10-pillars {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 28px;
+    }
+    .c10-p {
+      position: relative; overflow: visible; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 18px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.85);
+    }
+    .c10-p.l { background: linear-gradient(180deg, #7f1d1d 0%, #1c0a0d 100%); border: 2px solid rgba(239,68,68,0.55); }
+    .c10-p.r { background: linear-gradient(180deg, #075985 0%, #071320 100%); border: 2px solid rgba(56,189,248,0.55); }
+    .c10-p.ace-p {
+      width: 316px; height: 920px; border: 4px solid #fde047; overflow: hidden;
+      box-shadow: 0 0 48px rgba(253,224,71,0.38), 0 28px 60px rgba(0,0,0,0.92);
+    }
+    .c10-p img.mon { position: absolute; top: 48%; left: 50%; transform: translate(-50%, -54%); width: 118%; object-fit: contain; z-index: 4; filter: drop-shadow(0 12px 20px rgba(0,0,0,0.92)); }
+    .c10-p.ace-p img.ace { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); width: 340px; height: 340px; object-fit: contain; z-index: 3; filter: drop-shadow(0 0 30px rgba(253,224,71,0.75)); }
+    .c10-p.ace-p img.tr { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%); height: 470px; z-index: 4; filter: drop-shadow(0 14px 24px rgba(0,0,0,0.95)); }
+    .c10-p span { position: relative; z-index: 6; font-family: 'Impact', sans-serif; font-size: 16px; letter-spacing: 0.08em; color: #f8fafc; text-shadow: 0 3px 8px #000; }
+    .c10-p.ace-p span { font-size: 32px; color: #fde047; }
+    .c10-portal {
+      width: 112px; height: 940px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .c10-portal-beam {
+      position: absolute; top: 40px; bottom: 40px; width: 10px;
+      background: linear-gradient(180deg, transparent, #fde047, #ffffff, #fde047, transparent);
+      box-shadow: 0 0 42px #fde047;
+    }
+    .c10-portal-vs {
+      position: relative; z-index: 5; width: 112px; height: 112px; border-radius: 50%;
+      background: #09090b; border: 5px solid #fde047;
+      box-shadow: 0 0 40px rgba(253,224,71,0.9);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Impact', sans-serif; font-style: italic; font-size: 56px; color: #fde047;
+    }
+  </style>
+</head>
+<body>
+  <div class="root" id="root"></div>
+
+  <script>
+    const L5 = [
+      ['GYARADOS', '../assets/artwork/gyarados.png', 'WATER / FLYING'],
+      ['DRAGONITE I', '../assets/artwork/dragonite.png', 'DRAGON / FLYING'],
+      ['AERODACTYL', '../assets/artwork/aerodactyl.png', 'ROCK / FLYING'],
+      ['DRAGONITE II', '../assets/artwork/dragonite.png', 'DRAGON / FLYING'],
+      ['CHARIZARD', '../assets/artwork/charizard.png', 'FIRE / FLYING'],
+    ];
+    const W5 = [
+      ['WAILORD', '../assets/artwork/wailord.png', 'WATER'],
+      ['WHISCASH', '../assets/artwork/whiscash.png', 'WATER / GROUND'],
+      ['TENTACRUEL', '../assets/artwork/tentacruel.png', 'WATER / POISON'],
+      ['LUDICOLO', '../assets/artwork/ludicolo.png', 'WATER / GRASS'],
+      ['GYARADOS', '../assets/artwork/gyarados.png', 'WATER / FLYING'],
+    ];
+    const L_TR = '../assets/sprites/lance_vs.png';
+    const W_TR = '../assets/sprites/wallace_vs.png';
+    const L_ACE = '../assets/artwork/dragonite.png';
+    const W_ACE = '../assets/artwork/milotic.png';
+    const BG = '../assets/bg/indigo_dragon_chamber.png';
+
+    const style = Number(new URLSearchParams(location.search).get('style') || 1);
+    const root = document.getElementById('root');
+
+    async function drawPixelSprite(canvasId, url, flip = false) {
+      const cvs = document.getElementById(canvasId);
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const resp = await fetch(url);
+      const buf = await resp.arrayBuffer();
+      let bmp;
+      if (url.endsWith('.gif') && typeof ImageDecoder !== 'undefined') {
+        const dec = new ImageDecoder({ data: buf, type: 'image/gif' });
+        await dec.tracks.ready;
+        const { image } = await dec.decode({ frameIndex: 2 });
+        bmp = await createImageBitmap(image);
+        image.close(); dec.close();
+      } else {
+        bmp = await createImageBitmap(new Blob([buf]));
+      }
+      const scale = Math.min((cvs.width - 10) / bmp.width, (cvs.height - 10) / bmp.height);
+      const dw = Math.round(bmp.width * scale), dh = Math.round(bmp.height * scale);
+      const dx = Math.round((cvs.width - dw) / 2), dy = Math.round(cvs.height - dh - 4);
+      ctx.save();
+      if (flip) { ctx.translate(cvs.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(bmp, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    const builders = {
+      1: () => `
+        <div class="c01">
+          <img class="c01-bg" src="${BG}" />
+          <div class="c01-beams"></div>
+          <div class="c01-topbar">
+            <div class="c01-tb-side"><div class="c01-tb-dot" style="background:#ef4444;"></div><div><div class="c01-tb-title">CHAMPION LANCE</div><div class="c01-tb-sub">INDIGO PLATEAU • DRAGON MASTER</div></div></div>
+            <div class="c01-tb-mid">QUARTERFINAL 1 • 6V6 CHAMPIONSHIP</div>
+            <div class="c01-tb-side" style="text-align:right;"><div><div class="c01-tb-title">CHAMPION WALLACE</div><div class="c01-tb-sub">HOENN REGION • WATER SOVEREIGN</div></div><div class="c01-tb-dot" style="background:#38bdf8;"></div></div>
+          </div>
+
+          <div class="c01-roster l">
+            <div class="c01-ace-card">
+              <div class="c01-ace-meta">
+                <span class="c01-ace-badge">★ TEAM ACE</span>
+                <div class="c01-ace-nm">DRAGONITE</div>
+                <div class="c01-ace-sig">LV.100 • OUTRAGE</div>
+              </div>
+              <img src="${L_ACE}" />
+            </div>
+            ${L5.slice(0, 4).map(([n, s]) => `<div class="c01-mini"><img src="${s}" /><span>${n}</span></div>`).join('')}
+            <div class="c01-mini span2"><div><span>${L5[4][0]}</span><small>${L5[4][2]}</small></div><img src="${L5[4][1]}" /></div>
+          </div>
+
+          <div class="c01-stage">
+            <img class="c01-stage-ace-l" src="${L_ACE}" />
+            <img class="c01-stage-ace-r" src="${W_ACE}" />
+            <img class="c01-stage-tr-l" src="${L_TR}" />
+            <img class="c01-stage-tr-r" src="${W_TR}" />
+            <div class="c01-divider"></div>
+            <div class="c01-vs-emblem"><div class="c01-vs-inner">VS</div></div>
+            <div class="c01-stage-ftr">
+              <div class="c01-fnm" style="color:#fca5a5;">LANCE</div>
+              <div style="font-weight:800;letter-spacing:0.2em;color:#fde047;">2 FULL RESTORES • NO REVIVES</div>
+              <div class="c01-fnm" style="color:#7dd3fc;">WALLACE</div>
+            </div>
+          </div>
+
+          <div class="c01-roster r">
+            <div class="c01-ace-card">
+              <div class="c01-ace-meta">
+                <span class="c01-ace-badge">★ TEAM ACE</span>
+                <div class="c01-ace-nm">MILOTIC</div>
+                <div class="c01-ace-sig">LV.100 • ICE BEAM</div>
+              </div>
+              <img src="${W_ACE}" />
+            </div>
+            ${W5.slice(0, 4).map(([n, s]) => `<div class="c01-mini"><img src="${s}" /><span>${n}</span></div>`).join('')}
+            <div class="c01-mini span2"><img src="${W5[4][1]}" /><div style="text-align:right;"><span>${W5[4][0]}</span><small>${W5[4][2]}</small></div></div>
+          </div>
+          <div class="concept-pill">01 • ESPORTS WORLD FINALS BROADCAST</div>
+        </div>`,
+
+      2: () => {
+        const lOrbs = [[66, 210], [42, 395], [76, 580], [186, 745], [348, 865]];
+        const rOrbs = [[66, 210], [42, 395], [76, 580], [186, 745], [348, 865]];
+        return `
+        <div class="c02">
+          <div class="c02-right-wash"></div>
+          <svg style="position:absolute;inset:0;width:1920px;height:1080px;z-index:2;pointer-events:none;" viewBox="0 0 1920 1080" fill="none">
+            <path d="M 960 -40 Q 860 320 960 540 Q 1060 760 960 1120" stroke="#fde047" stroke-width="14" opacity="0.88" style="filter:drop-shadow(0 0 28px #fde047);" />
+            <path d="M -40 420 Q 420 180 960 540" stroke="rgba(251,146,60,0.45)" stroke-width="18" />
+            <path d="M 1960 420 Q 1500 180 960 540" stroke="rgba(56,189,248,0.45)" stroke-width="18" />
+            <circle cx="960" cy="540" r="195" fill="radial-gradient(#fff, transparent)" stroke="rgba(253,224,71,0.5)" stroke-width="4" stroke-dasharray="14 10" />
+          </svg>
+          <div class="c02-name-plate l"><div class="c02-np-big">LANCE</div><div class="c02-np-ace">★ ACE: DRAGONITE</div></div>
+          <div class="c02-name-plate r"><div class="c02-np-big">WALLACE</div><div class="c02-np-ace">★ ACE: MILOTIC</div></div>
+          <img class="c02-ace-l" src="${L_ACE}" />
+          <img class="c02-ace-r" src="${W_ACE}" />
+          <img class="c02-tr-l" src="${L_TR}" />
+          <img class="c02-tr-r" src="${W_TR}" />
+          ${L5.map(([n, s], i) => `<div class="c02-orb l" style="left:${lOrbs[i][0]}px;top:${lOrbs[i][1]}px;"><img src="${s}" /><span>${n}</span></div>`).join('')}
+          ${W5.map(([n, s], i) => `<div class="c02-orb r" style="right:${rOrbs[i][0]}px;top:${rOrbs[i][1]}px;"><img src="${s}" /><span>${n}</span></div>`).join('')}
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:12;font-family:'Impact',sans-serif;font-style:italic;font-size:138px;color:#fff;text-shadow:0 0 38px #fde047, 8px 8px 0 #09090b;">VS</div>
+          <div class="concept-pill">02 • ANIME KEY VISUAL — ELEMENTAL VORTEX</div>
+        </div>`;
+      },
+
+      3: () => `
+        <div class="c03">
+          <svg style="position:absolute;inset:0;width:1920px;height:1080px;z-index:2;pointer-events:none;" viewBox="0 0 1920 1080" fill="none">
+            <circle cx="960" cy="490" r="370" fill="rgba(180,83,9,0.12)" stroke="#b45309" stroke-width="5" />
+            <path d="M 330 780 Q 650 610 960 720 Q 1270 830 1590 660" stroke="rgba(20,17,15,0.14)" stroke-width="70" stroke-linecap="round" />
+            <circle cx="660" cy="410" r="240" fill="rgba(185,28,28,0.16)" />
+            <circle cx="1260" cy="410" r="240" fill="rgba(3,105,161,0.16)" />
+          </svg>
+          <div class="c03-hinges"></div>
+          <div class="c03-border"></div>
+          <div class="c03-hanko l">龍</div>
+          <div class="c03-hanko r">水</div>
+          <div class="c03-scroll-col l">${L5.map(([n, s, ty]) => `<div class="c03-scroll-item"><img src="${s}" /><div><b>${n}</b><small>${ty}</small></div></div>`).join('')}</div>
+          <div class="c03-scroll-col r">${W5.map(([n, s, ty]) => `<div class="c03-scroll-item"><img src="${s}" /><div><b>${n}</b><small>${ty}</small></div></div>`).join('')}</div>
+          <img class="c03-ace-l" src="${L_ACE}" />
+          <img class="c03-ace-r" src="${W_ACE}" />
+          <img class="c03-tr-l" src="${L_TR}" />
+          <img class="c03-tr-r" src="${W_TR}" />
+          <div class="c03-namebar">
+            <div class="c03-nb-t">LANCE <span style="color:#f59e0b;font-size:24px;">• ACE DRAGONITE</span></div>
+            <div class="c03-nb-vs">VS</div>
+            <div class="c03-nb-t"><span style="color:#38bdf8;font-size:24px;">ACE MILOTIC • </span>WALLACE</div>
+          </div>
+          <div class="concept-pill">03 • JAPANESE SUMI-E INK & GOLD-LEAF BYŌBU</div>
+        </div>`,
+
+      4: () => `
+        <div class="c04">
+          <div class="c04-spot l"></div>
+          <div class="c04-spot r"></div>
+          <div class="c04-hdr">
+            <div class="c04-hdr-sub">INDIGO PLATEAU CHAMPIONSHIP • 6V6 SINGLE ELIMINATION</div>
+            <div class="c04-hdr-main">MAIN EVENT: LANCE VS. WALLACE</div>
+          </div>
+          <img class="c04-ace-l" src="${L_ACE}" />
+          <img class="c04-tr-l" src="${L_TR}" />
+          <img class="c04-ace-r" src="${W_ACE}" />
+          <img class="c04-tr-r" src="${W_TR}" />
+          <div class="c04-fname l">LANCE</div>
+          <div class="c04-fname r">WALLACE</div>
+          <div class="c04-tape">
+            <div class="c04-tape-head">TALE OF THE TAPE</div>
+            <div class="c04-row"><b>DRAGONITE</b><span>TEAM ACE</span><b>MILOTIC</b></div>
+            <div class="c04-row"><b>600 BST</b><span>ACE POWER</span><b>540 BST</b></div>
+            <div class="c04-row"><b>OUTRAGE</b><span>SIGNATURE</span><b>ICE BEAM</b></div>
+            <div class="c04-row"><b>KANTO</b><span>REGION</span><b>HOENN</b></div>
+            <div class="c04-row"><b>2 RESTORES</b><span>BAG ITEMS</span><b>2 RESTORES</b></div>
+            <div class="c04-row"><b>6 POKÉMON</b><span>ROSTER</span><b>6 POKÉMON</b></div>
+          </div>
+          <div class="c04-undercard l">${L5.map(([n, s]) => `<div class="c04-uc"><img src="${s}" /><span>${n}</span></div>`).join('')}</div>
+          <div class="c04-undercard r">${W5.map(([n, s]) => `<div class="c04-uc"><img src="${s}" /><span>${n}</span></div>`).join('')}</div>
+          <div class="concept-pill">04 • PPV MAIN EVENT — TALE OF THE TAPE</div>
+        </div>`,
+
+      5: () => `
+        <div class="c05">
+          <div class="c05-giant-bg">
+            <div class="c05-giant-txt" style="left:-30px;top:40px;">LANCE</div>
+            <div class="c05-giant-txt" style="right:-30px;top:410px;">WALLACE</div>
+          </div>
+          <div class="c05-slash-l"></div>
+          <div class="c05-slash-r"></div>
+          <img class="c05-ace-l" src="${L_ACE}" />
+          <img class="c05-tr-l" src="${L_TR}" />
+          <img class="c05-ace-r" src="${W_ACE}" />
+          <img class="c05-tr-r" src="${W_TR}" />
+          <div style="position:absolute;left:50%;top:41%;transform:translate(-50%,-50%) rotate(-10deg);z-index:11;padding:10px 34px;background:#fde047;border:7px solid #09090b;box-shadow:12px 12px 0 #fff;font-family:'Impact',sans-serif;font-style:italic;font-size:108px;color:#09090b;">VS</div>
+          <div class="c05-stock-bar">
+            <div class="c05-stocks">
+              ${L5.map(([n, s]) => `<div class="c05-st"><img src="${s}" /><span>${n}</span></div>`).join('')}
+              <div class="c05-st ace"><img src="${L_ACE}" /><span>★ ACE DRAGONITE</span></div>
+            </div>
+            <div class="c05-stocks">
+              <div class="c05-st ace"><img src="${W_ACE}" /><span>★ ACE MILOTIC</span></div>
+              ${W5.map(([n, s]) => `<div class="c05-st"><img src="${s}" /><span>${n}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="concept-pill">05 • SMASH BROS. KINETIC PAINT-SPLASH</div>
+        </div>`,
+
+      6: () => `
+        <div class="c06">
+          <div class="c06-half l">
+            <div class="c06-num-bg">01</div>
+            <div class="c06-kicker">INDIGO PLATEAU • DRAGON MASTER</div>
+            <div class="c06-h1">LANCE</div>
+            <div class="c06-rule"></div>
+            <div class="c06-index">
+              <div class="c06-idx-row ace"><img src="${L_ACE}" /><div><b>★ DRAGONITE</b><small>TEAM ACE • LV.100</small></div></div>
+              ${L5.map(([n, s, ty], i) => `<div class="c06-idx-row"><img src="${s}" /><div><b>0${i+1} — ${n}</b><small>${ty}</small></div></div>`).join('')}
+            </div>
+            <img class="c06-art-ace" src="${L_ACE}" />
+            <img class="c06-art-tr" src="${L_TR}" />
+          </div>
+          <div class="c06-half r">
+            <div class="c06-num-bg">02</div>
+            <div class="c06-kicker">HOENN CHAMPION • WATER SOVEREIGN</div>
+            <div class="c06-h1">WALLACE</div>
+            <div class="c06-rule"></div>
+            <div class="c06-index">
+              <div class="c06-idx-row ace"><img src="${W_ACE}" /><div><b>★ MILOTIC</b><small>TEAM ACE • LV.100</small></div></div>
+              ${W5.map(([n, s, ty], i) => `<div class="c06-idx-row"><img src="${s}" /><div><b>0${i+1} — ${n}</b><small>${ty}</small></div></div>`).join('')}
+            </div>
+            <img class="c06-art-ace" src="${W_ACE}" />
+            <img class="c06-art-tr" src="${W_TR}" />
+          </div>
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:108px;height:108px;border-radius:50%;background:#0e0e11;border:2px solid #d4af37;display:flex;align-items:center;justify-content:center;font-family:'Georgia',serif;font-style:italic;font-size:44px;color:#d4af37;z-index:12;">vs</div>
+          <div class="concept-pill">06 • SWISS LUXURY EDITORIAL SPLIT</div>
+        </div>`,
+
+      7: () => {
+        const lPol = [[36, 42, -7], [216, 36, 5], [36, 816, 6], [216, 822, -5], [396, 814, 4]];
+        const rPol = [[36, 42, 7], [216, 36, -5], [36, 816, -6], [216, 822, 5], [396, 814, -4]];
+        return `
+        <div class="c07">
+          <svg style="position:absolute;inset:0;width:1920px;height:1080px;z-index:2;" viewBox="0 0 1920 1080">
+            <polygon points="0,0 1080,0 840,1080 0,1080" fill="#dc2626" />
+            <polygon points="1080,0 1920,0 1920,1080 840,1080" fill="#0284c7" />
+            <polygon points="990,0 1120,0 890,1080 760,1080" fill="#09090b" />
+            <polygon points="1012,0 1098,0 868,1080 782,1080" fill="#fde047" />
+            <polygon points="1028,0 1082,0 852,1080 798,1080" fill="#09090b" />
+            <polygon points="0,335 1920,175 1920,765 0,925" fill="#09090b" opacity="0.28" />
+          </svg>
+          <img style="position:absolute;left:180px;top:220px;height:560px;z-index:5;filter:drop-shadow(12px 12px 0 #09090b);" src="${L_ACE}" />
+          <img style="position:absolute;left:560px;top:245px;height:550px;z-index:6;filter:drop-shadow(12px 12px 0 #09090b);" src="${L_TR}" />
+          <img style="position:absolute;right:180px;top:220px;height:560px;z-index:5;filter:drop-shadow(-12px 12px 0 #09090b);" src="${W_ACE}" />
+          <img style="position:absolute;right:560px;top:245px;height:550px;z-index:6;filter:drop-shadow(-12px 12px 0 #09090b);" src="${W_TR}" />
+          ${L5.map(([n, s], i) => `<div class="c07-polaroid" style="left:${lPol[i][0]}px;top:${lPol[i][1]}px;transform:rotate(${lPol[i][2]}deg);"><div class="pic"><img src="${s}" /></div><span>${n}</span></div>`).join('')}
+          ${W5.map(([n, s], i) => `<div class="c07-polaroid" style="right:${rPol[i][0]}px;top:${rPol[i][1]}px;transform:rotate(${rPol[i][2]}deg);"><div class="pic"><img src="${s}" /></div><span>${n}</span></div>`).join('')}
+          <div style="position:absolute;left:50%;top:64px;transform:translateX(-50%) skewX(-14deg);z-index:14;background:#09090b;border:5px solid #fff;box-shadow:10px 10px 0 #fde047;padding:12px 44px;font-family:'Impact',sans-serif;font-style:italic;font-size:60px;color:#fff;white-space:nowrap;">SHOWTIME • LANCE <span style="color:#fde047;">VS</span> WALLACE</div>
+          <div class="concept-pill">07 • PERSONA 5 ROYAL SHOWTIME COLLAGE</div>
+        </div>`;
+      },
+
+      8: () => `
+        <div class="c08">
+          <img class="c08-bg" src="${BG}" />
+          <div class="c08-vig"></div>
+          <div class="c08-ledger l">
+            <div class="c08-l-hdr"><b>LANCE</b><span>DRAGON MASTER • 6V6</span></div>
+            <div class="c08-l-row">
+              ${L5.map(([n, s]) => `<div class="c08-l-cell"><img src="${s}" /><small>${n.replace('DRAGONITE ', 'DNITE ')}</small></div>`).join('')}
+              <div class="c08-l-cell ace"><img src="${L_ACE}" /><small style="color:#fde047;">★ ACE</small></div>
+            </div>
+          </div>
+          <div class="c08-ledger r">
+            <div class="c08-l-hdr"><span>HOENN CHAMPION • 6V6</span><b>WALLACE</b></div>
+            <div class="c08-l-row">
+              <div class="c08-l-cell ace"><img src="${W_ACE}" /><small style="color:#fde047;">★ ACE</small></div>
+              ${W5.map(([n, s]) => `<div class="c08-l-cell"><img src="${s}" /><small>${n}</small></div>`).join('')}
+            </div>
+          </div>
+          <canvas class="c08-px" id="px-lance" width="380" height="440" style="left:110px;bottom:92px;filter:drop-shadow(0 18px 20px rgba(0,0,0,0.9));"></canvas>
+          <canvas class="c08-px" id="px-dnite" width="540" height="540" style="left:360px;bottom:86px;filter:drop-shadow(0 0 36px rgba(245,158,11,0.75)) drop-shadow(0 18px 20px rgba(0,0,0,0.9));"></canvas>
+          <canvas class="c08-px" id="px-milotic" width="540" height="540" style="right:360px;bottom:86px;filter:drop-shadow(0 0 36px rgba(56,189,248,0.75)) drop-shadow(0 18px 20px rgba(0,0,0,0.9));"></canvas>
+          <canvas class="c08-px" id="px-wallace" width="380" height="440" style="right:110px;bottom:92px;filter:drop-shadow(0 18px 20px rgba(0,0,0,0.9));"></canvas>
+          <div class="c08-center-crest">
+            <div class="c08-vs-gold">VS</div>
+            <div style="font-family:'Georgia',serif;font-size:22px;letter-spacing:0.24em;color:#fef3c7;background:rgba(14,11,14,0.88);padding:6px 24px;border:1.5px solid #d4af37;">INDIGO DRAGON CHAMBER</div>
+          </div>
+          <div class="concept-pill">08 • HD-2D OCTOPATH DIORAMA (PIXEL SPRITES)</div>
+        </div>`,
+
+      9: () => `
+        <div class="c09">
+          <div class="c09-rain"></div>
+          <div class="c09-marquee l">${L5.map(([n, s]) => `<div class="c09-pill"><img src="${s}" /><span>${n}</span></div>`).join('')}</div>
+          <div class="c09-frame l">
+            <img class="c09-ace" src="${L_ACE}" />
+            <img class="c09-tr" src="${L_TR}" />
+            <div class="c09-sign">LANCE ★ DRAGONITE</div>
+          </div>
+          <div style="position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:12;font-family:'Impact',sans-serif;font-style:italic;font-size:112px;color:#fff;text-shadow:0 0 22px #ff1e56, 0 0 46px #00f5ff;">VS</div>
+          <div class="c09-frame r">
+            <img class="c09-ace" src="${W_ACE}" />
+            <img class="c09-tr" src="${W_TR}" />
+            <div class="c09-sign">WALLACE ★ MILOTIC</div>
+          </div>
+          <div class="c09-marquee r">${W5.map(([n, s]) => `<div class="c09-pill"><img src="${s}" /><span>${n}</span></div>`).join('')}</div>
+          <div class="concept-pill">09 • NEON TOKYO SHIBUYA BILLBOARD</div>
+        </div>`,
+
+      10: () => {
+        const sizes = [[98, 490], [108, 575], [116, 660], [124, 745], [134, 830]];
+        return `
+        <div class="c10">
+          <div class="c10-pillars">
+            ${L5.map(([n, s], i) => `<div class="c10-p l" style="width:${sizes[i][0]}px;height:${sizes[i][1]}px;"><img class="mon" src="${s}" /><span>${n.replace('DRAGONITE ', 'DNITE ')}</span></div>`).join('')}
+            <div class="c10-p l ace-p">
+              <img class="ace" src="${L_ACE}" />
+              <img class="tr" src="${L_TR}" />
+              <span>LANCE ★ ACE</span>
+            </div>
+            <div class="c10-portal">
+              <div class="c10-portal-beam"></div>
+              <div class="c10-portal-vs">VS</div>
+            </div>
+            <div class="c10-p r ace-p">
+              <img class="ace" src="${W_ACE}" />
+              <img class="tr" src="${W_TR}" />
+              <span>WALLACE ★ ACE</span>
+            </div>
+            ${W5.slice().reverse().map(([n, s], i) => {
+              const sz = sizes[4 - i];
+              return `<div class="c10-p r" style="width:${sz[0]}px;height:${sz[1]}px;"><img class="mon" src="${s}" /><span>${n}</span></div>`;
+            }).join('')}
+          </div>
+          <div class="concept-pill">10 • HALL OF FAME CONVERGING MONOLITH PILLARS</div>
+        </div>`;
+      },
+    };
+
+    root.innerHTML = (builders[style] || builders[1])();
+
+    window.__ready = false;
+    (async () => {
+      if (style === 8) {
+        await Promise.all([
+          drawPixelSprite('px-lance', '../assets/sprites/lance_anim.gif', true),
+          drawPixelSprite('px-dnite', '../assets/sprites/dragonite_anim.gif', true),
+          drawPixelSprite('px-milotic', '../assets/sprites/milotic_anim.gif', false),
+          drawPixelSprite('px-wallace', '../assets/sprites/wallace_anim.gif', false),
+        ]);
+      }
+      window.__ready = true;
+    })();
+  </script>
+</body>
+</html>

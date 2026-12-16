@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp01, lerp, easeInOutCubic, easeOutCubic, easeOutBack, hexToInt } from './math.js';
+import { clamp01, lerp, easeInCubic, easeInOutCubic, easeOutCubic, easeOutBack, hexToInt } from './math.js';
 import {
   compileBattle,
   getPhaseLabelAt,
@@ -7,6 +7,7 @@ import {
   evaluateEnvTimeAt,
   getActiveSlotAt,
   getSlotVisibilityAt,
+  getMegaStateAt,
   getActiveWeatherAt,
   getTrainerActionWindowAt,
 } from './timeline.js';
@@ -19,6 +20,7 @@ import { createBattleAudioEngine } from '../audioEngine.js';
 const DEFAULT_BATTLE_PATH = 'battles/qf4_garchomp_vs_haxorus.json';
 const KNOWN_BATTLES = [
   { path: 'battles/ep1_qf1_lance_vs_wallace_6v6.json', label: 'EP1 (6v6): Lance vs. Wallace' },
+  { path: 'battles/ep2_qf2_steven_vs_diantha_6v6.json', label: 'EP2 (6v6): Steven vs. Diantha' },
   { path: 'battles/qf1_dragonite_vs_milotic.json', label: 'QF1 (1v1): Dragonite vs. Milotic' },
   { path: 'battles/qf2_metagross_vs_gardevoir.json', label: 'QF2 (1v1): Metagross vs. Gardevoir' },
   { path: 'battles/qf3_charizard_vs_volcarona.json', label: 'QF3 (1v1): Charizard vs. Volcarona' },
@@ -251,15 +253,56 @@ async function boot() {
         team.map(async (p, slotIdx) => {
           const anim = await loadSpriteSources(p.sources, Boolean(p.flipX), p.name, p.ringColor || '#38bdf8');
           portraitDataUrls[p.id] = anim.portraitUrl;
+
+          let megaAnim = null;
+          let megaScaleX = 1;
+          let megaScaleY = 1;
+          let megaOffsetY = 0;
+          if (p.mega && Array.isArray(p.mega.sources) && p.mega.sources.length > 0) {
+            try {
+              megaAnim = await loadSpriteSources(
+                p.mega.sources,
+                Boolean(p.flipX),
+                p.mega.name || p.name,
+                p.mega.ringColor || p.ringColor || '#f472b6'
+              );
+              advanceSprite(megaAnim, 0);
+              portraitDataUrls[`${p.id}_mega`] = megaAnim.portraitUrl;
+              const baseH = p.height || 3.1;
+              const targetH = p.mega.height || baseH * 1.12;
+              const idleB = measureOpaqueBounds(anim.tex?.image);
+              const megaB = measureOpaqueBounds(megaAnim.tex?.image);
+              if (idleB && megaB && megaB.heightFrac > 0.1) {
+                megaScaleY = (targetH / baseH) * (idleB.heightFrac / megaB.heightFrac);
+                megaScaleX = megaScaleY * (megaAnim.aspect / Math.max(0.1, anim.aspect));
+                const idleFootY = baseH * idleB.padBottomFrac;
+                const megaFootY = baseH * (0.5 - 0.5 * megaScaleY + megaScaleY * megaB.padBottomFrac);
+                megaOffsetY = idleFootY - megaFootY;
+              } else {
+                megaScaleY = targetH / baseH;
+                megaScaleX = megaScaleY * (megaAnim.aspect / Math.max(0.1, anim.aspect));
+              }
+            } catch (err) {
+              console.warn(`Optional Mega sprite failed for ${p.name}:`, err);
+            }
+          }
+
           const width = p.height * anim.aspect;
           const flashColor = hexToInt(p.flashColor, sideKey === 'left' ? 0x7dd3fc : 0xfde047);
           const { pivot, mesh, mat } = addBillboard(anim.tex, p.x, 0.03, p.z, width, p.height, 0.16, {
             emissiveColor: flashColor,
             castShadow: false,
           });
+          const baseMeshY = mesh.position.y;
           pivot.visible = false;
           return {
             ...anim,
+            megaAnim,
+            megaScaleX,
+            megaScaleY,
+            megaOffsetY,
+            baseMeshY,
+            usingMegaTex: false,
             side: sideKey,
             slotIdx,
             id: p.id,
@@ -333,52 +376,116 @@ async function boot() {
         };
       case 'trainer_left':
         return {
-          pos: new THREE.Vector3(lerp(-2.7, -3.3, cueU), 3.75, lerp(11.5, 10.8, cueU)),
-          look: new THREE.Vector3(lerp(trL.x + 1.95, trL.x + 1.8, cueU), 1.8, -0.35),
-          fov: 34,
+          pos: new THREE.Vector3(lerp(-4.8, -5.25, cueU), 2.55, lerp(8.3, 7.4, cueU)),
+          look: new THREE.Vector3(lerp(trL.x + 0.25, trL.x + 0.1, cueU), 1.48, trL.z),
+          fov: 31,
         };
       case 'trainer_right':
         return {
-          pos: new THREE.Vector3(lerp(2.7, 3.3, cueU), 3.75, lerp(11.5, 10.8, cueU)),
-          look: new THREE.Vector3(lerp(trR.x - 1.95, trR.x - 1.8, cueU), 1.8, -0.35),
-          fov: 34,
+          pos: new THREE.Vector3(lerp(4.8, 5.25, cueU), 2.55, lerp(8.3, 7.4, cueU)),
+          look: new THREE.Vector3(lerp(trR.x - 0.25, trR.x - 0.1, cueU), 1.48, trR.z),
+          fov: 31,
         };
+      case 'switch_left': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(-4.65, -5.05, u), 3.35, lerp(11.3, 10.35, u)),
+          look: new THREE.Vector3(lerp(-4.95, -5.18, u), 1.85, -0.2),
+          fov: 29.5,
+        };
+      }
+      case 'switch_right': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(4.65, 5.05, u), 3.35, lerp(11.3, 10.35, u)),
+          look: new THREE.Vector3(lerp(4.95, 5.18, u), 1.85, -0.2),
+          fov: 29.5,
+        };
+      }
+      case 'winner_right': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(5.25, 5.05, u), lerp(2.55, 2.38, u), lerp(11.6, 10.3, u)),
+          look: new THREE.Vector3(5.05, 1.38, -0.18),
+          fov: 31,
+        };
+      }
+      case 'winner_left': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(-5.25, -5.05, u), lerp(2.55, 2.38, u), lerp(11.6, 10.3, u)),
+          look: new THREE.Vector3(-5.05, 1.38, -0.18),
+          fov: 31,
+        };
+      }
+      case 'pan_left': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(-1.8, -3.1, u), lerp(7.8, 6.85, u), lerp(15.2, 14.1, u)),
+          look: new THREE.Vector3(lerp(-1.6, -2.35, u), lerp(1.58, 1.72, u), lerp(0.05, 0.22, u)),
+          fov: lerp(35, 32.5, u),
+        };
+      }
+      case 'pan_right': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(1.8, 3.1, u), lerp(7.8, 6.85, u), lerp(15.2, 14.1, u)),
+          look: new THREE.Vector3(lerp(1.6, 2.35, u), lerp(1.58, 1.72, u), lerp(0.05, 0.22, u)),
+          fov: lerp(35, 32.5, u),
+        };
+      }
+      case 'action_pan_left_to_right': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(-2.5, 2.55, u), lerp(7.35, 6.15, u), lerp(14.7, 13.35, u)),
+          look: new THREE.Vector3(lerp(-1.95, 2.35, u), lerp(1.64, 1.7, u), lerp(0.15, 0.28, u)),
+          fov: lerp(34.5, 31.5, u),
+        };
+      }
+      case 'action_pan_right_to_left': {
+        const u = easeInOutCubic(cueU);
+        return {
+          pos: new THREE.Vector3(lerp(2.5, -2.55, u), lerp(7.35, 6.15, u), lerp(14.7, 13.35, u)),
+          look: new THREE.Vector3(lerp(1.95, -2.35, u), lerp(1.64, 1.7, u), lerp(0.15, 0.28, u)),
+          fov: lerp(34.5, 31.5, u),
+        };
+      }
       case 'ots_left':
         return {
-          pos: new THREE.Vector3(lerp(-7.8, -7.2, cueU), lerp(3.25, 3.5, cueU), lerp(6.4, 5.8, cueU)),
-          look: new THREE.Vector3(lerp(1.5, 2.05, cueU), 1.68, pR.z - 0.15),
-          fov: 36,
+          pos: new THREE.Vector3(lerp(-7.8, -7.0, cueU), lerp(3.25, 3.55, cueU), lerp(6.4, 5.5, cueU)),
+          look: new THREE.Vector3(lerp(1.5, 2.25, cueU), 1.68, pR.z - 0.12),
+          fov: lerp(36, 34, cueU),
         };
       case 'ots_right':
         return {
-          pos: new THREE.Vector3(lerp(7.8, 7.2, cueU), lerp(3.25, 3.5, cueU), lerp(6.4, 5.8, cueU)),
-          look: new THREE.Vector3(lerp(-1.5, -2.05, cueU), 1.68, pL.z - 0.15),
-          fov: 36,
+          pos: new THREE.Vector3(lerp(7.8, 7.0, cueU), lerp(3.25, 3.55, cueU), lerp(6.4, 5.5, cueU)),
+          look: new THREE.Vector3(lerp(-1.5, -2.25, cueU), 1.68, pL.z - 0.12),
+          fov: lerp(36, 34, cueU),
         };
       case 'closeup_left':
-		return {
-			pos: new THREE.Vector3(lerp(-1.0, -1.4, cueU), 3.15, lerp(11.6, 10.9, cueU)),
-			look: new THREE.Vector3(pL.x + 0.2, 1.82, pL.z - 0.1),
-			fov: 31,
-		};
-	  case 'closeup_right':
-		return {
-			pos: new THREE.Vector3(lerp(1.0, 1.4, cueU), 3.15, lerp(11.6, 10.9, cueU)),
-			look: new THREE.Vector3(pR.x - 0.2, 1.82, pR.z - 0.1),
-			fov: 31,
-		};
+        return {
+          pos: new THREE.Vector3(lerp(-1.1, -1.5, cueU), 3.45, lerp(12.4, 11.7, cueU)),
+          look: new THREE.Vector3(pL.x + 0.15, 2.02, pL.z - 0.1),
+          fov: 32,
+        };
+      case 'closeup_right':
+        return {
+          pos: new THREE.Vector3(lerp(1.1, 1.5, cueU), 3.45, lerp(12.4, 11.7, cueU)),
+          look: new THREE.Vector3(pR.x - 0.15, 2.02, pR.z - 0.1),
+          fov: 32,
+        };
       case 'weather_tilt':
         return {
-			pos: new THREE.Vector3(lerp(-1.1, 1.1, cueU), lerp(3.0, 3.6, cueU), lerp(15.2, 14.4, cueU)),
-			look: new THREE.Vector3(0, lerp(1.4, 2.95, easeInOutCubic(cueU)), -1.6),
-			fov: 39,
+          pos: new THREE.Vector3(lerp(-1.1, 1.1, cueU), lerp(3.15, 3.75, cueU), lerp(15.6, 14.8, cueU)),
+          look: new THREE.Vector3(0, lerp(1.5, 3.05, easeInOutCubic(cueU)), -1.6),
+          fov: 39,
         };
-	  case 'low_clash':
-		return {
-			pos: new THREE.Vector3(lerp(-1.4, 1.4, cueU), 2.5, lerp(14.4, 13.6, cueU)),
-			look: new THREE.Vector3(0, 1.6, 0.15),
-			fov: 35,
-		};
+      case 'low_clash':
+        return {
+          pos: new THREE.Vector3(lerp(-1.4, 1.4, cueU), 2.7, lerp(15.2, 14.4, cueU)),
+          look: new THREE.Vector3(0, 1.82, 0.15),
+          fov: 36,
+        };
       case 'victory_orbit': {
         const ang = lerp(-0.38, 0.46, easeInOutCubic(cueU));
         const d = lerp(15.8, 14.2, cueU);
@@ -399,6 +506,7 @@ async function boot() {
     let sm = 1;
     let ox = 0;
     let oy = 0;
+    let oz = 0;
     let tz = 0;
     let emH = sp.flashColor;
     let emP = Math.pow(1 - clamp01((sec - spawnSec) / 0.48), 2) * 3;
@@ -406,12 +514,15 @@ async function boot() {
 
     if (faint) {
       if (sec >= faint.faintStartSec && sec < faint.faintDoneSec) {
-        const f = clamp01((sec - faint.faintStartSec) / Math.max(0.05, faint.faintDoneSec - faint.faintStartSec));
-        oy -= easeInOutCubic(f) * 2.3;
-        tz += -dirToEnemy * f * 0.45;
-        sm *= 1 - f * 0.65;
-        emH = 0xef4444;
-        emP = Math.sin(f * Math.PI) * 2.4;
+        const koRecallStart = faint.faintRecallStartSec ?? faint.faintStartSec;
+        const staggerDur = Math.max(0.08, koRecallStart - faint.faintStartSec);
+        const st = clamp01((sec - faint.faintStartSec) / staggerDur);
+        oy -= easeOutCubic(st) * 0.24;
+        tz += -dirToEnemy * easeOutCubic(st) * 0.18;
+        if (sec < koRecallStart) {
+          emH = 0xef4444;
+          emP = Math.sin(st * Math.PI) * 1.85;
+        }
       }
     }
 
@@ -444,23 +555,68 @@ async function boot() {
             oy -= 0.08 * Math.sin(clamp01((sec - sS) / 0.22) * Math.PI);
           }
         } else if (ev.vfx === 'dragon_charge') {
-          const rS = ev.rushSec ?? ev.chargeSec ?? ev.startSec;
-          const hS = ev.hits?.[0]?.hitSec ?? rS + 0.32;
-          const eS = ev.endSec ?? hS + 0.9;
-          if (sec >= rS && sec < hS) {
-            const u = clamp01((sec - rS) / Math.max(0.05, hS - rS));
-            const rush = easeInOutCubic(u);
-            ox += dirToEnemy * lerp(-0.32, 1.55, rush);
-            oy += Math.sin(u * Math.PI) * 0.42;
-            tz += -dirToEnemy * lerp(-0.1, 0.24, rush);
+          // Sky-jump out of frame -> off-screen apex -> vertical meteor dive-slam directly onto target -> arc bounce back
+          const cS = ev.chargeSec ?? ev.startSec ?? ev.rushSec;
+          const rS = ev.rushSec ?? cS + 0.12;
+          const hS = ev.hits?.[0]?.hitSec ?? rS + 0.68;
+          const eS = ev.endSec ?? hS + 1.05;
+          const tgtPos = sidePositions[target] || { x: sp.baseX + dirToEnemy * 6.4, z: sp.baseZ };
+          const dx = tgtPos.x - sp.baseX;
+          const dz = tgtPos.z - sp.baseZ + 0.18;
+          const skyH = 11.5;
+
+          if (sec >= cS && sec < rS) {
+            const c = clamp01((sec - cS) / Math.max(0.04, rS - cS));
+            oy -= Math.sin(c * Math.PI) * 0.28;
+            tz += dirToEnemy * 0.1 * Math.sin(c * Math.PI);
             emH = hexToInt(ev.color, 0x6366f1);
-            emP = Math.max(emP, 0.8 + rush * 1.4);
+            emP = Math.max(emP, 0.7 * c);
+          } else if (sec >= rS && sec < hS) {
+            const u = clamp01((sec - rS) / Math.max(0.08, hS - rS));
+            emH = hexToInt(ev.color, 0x6366f1);
+            if (u < 0.44) {
+              // Phase 1: Explosive sky-jump straight out of top of frame
+              const ju = easeInCubic(u / 0.44);
+              ox += dx * 0.16 * ju;
+              oy += ju * skyH;
+              tz += -dirToEnemy * 0.24 * ju;
+              emP = Math.max(emP, 0.9 + ju * 1.1);
+            } else if (u < 0.58) {
+              // Phase 2: Split-second off-screen apex directly above target
+              ox += dx;
+              oz += dz;
+              oy += skyH;
+              tz += -dirToEnemy * 0.32;
+              emP = Math.max(emP, 1.5);
+            } else {
+              // Phase 3: Supersonic dive-slam straight down on top of target
+              const rawD = clamp01((u - 0.58) / 0.42);
+              const du = rawD * rawD;
+              ox += dx;
+              oz += dz;
+              oy += lerp(skyH, 0.38, du);
+              tz += -dirToEnemy * lerp(0.32, 0.16, du);
+              emP = Math.max(emP, 1.6 + du * 1.3);
+            }
           } else if (sec >= hS && sec < eS) {
-            const ret = easeOutCubic(clamp01((sec - hS) / Math.max(0.12, (eS - hS) * 0.55)));
-            ox += dirToEnemy * lerp(1.55, 0, ret);
-            tz += -dirToEnemy * lerp(0.24, 0, ret);
+            const holdEnd = hS + 0.22;
+            const bounceDur = Math.min(0.56, Math.max(0.28, (eS - holdEnd) * 0.78));
             emH = hexToInt(ev.color, 0x6366f1);
-            emP = Math.max(emP, (1 - ret) * 1.6);
+            if (sec < holdEnd) {
+              const hu = clamp01((sec - hS) / 0.22);
+              ox += dx;
+              oz += dz;
+              oy += 0.36 - Math.sin(hu * Math.PI) * 0.24;
+              tz += -dirToEnemy * 0.16;
+              emP = Math.max(emP, 2.0 * (1 - hu * 0.4));
+            } else {
+              const ret = easeInOutCubic(clamp01((sec - holdEnd) / bounceDur));
+              ox += lerp(dx, 0, ret);
+              oz += lerp(dz, 0, ret);
+              oy += Math.sin(ret * Math.PI) * 2.55;
+              tz += -dirToEnemy * lerp(0.16, 0, ret);
+              emP = Math.max(emP, (1 - ret) * 1.2);
+            }
           }
         } else if (ev.vfx === 'thunder_bolt') {
           const cS = ev.chargeSec ?? ev.startSec;
@@ -493,16 +649,69 @@ async function boot() {
             ox += dirToEnemy * 0.38 * th;
             tz += -dirToEnemy * 0.09 * th;
           }
+        } else if (ev.vfx === 'outrage_barrage') {
+          const sS = ev.startSec ?? 0;
+          const eS = ev.endSec ?? sS + 1.3;
+          if (sec >= sS && sec <= eS) {
+            const u = clamp01((sec - sS) / Math.max(0.1, eS - sS));
+            const env = Math.sin(u * Math.PI);
+            ox += dirToEnemy * 0.45 * env;
+            oy += Math.abs(Math.sin(u * Math.PI * 4)) * 0.22 * env;
+            tz += -dirToEnemy * 0.12 * env;
+            emH = 0xff2d3c;
+            emP = Math.max(emP, env * (1.55 + Math.sin(sec * 32) * 0.4));
+          }
         } else if (ev.vfx === 'slash_flurry' && Array.isArray(ev.hits)) {
+          const isMeleeDash =
+            Boolean(ev.meleeDash) ||
+            /air slash|thunder fang/i.test(String(ev.moveName || ''));
           for (const h of ev.hits) {
-            const s = h.slashStart ?? h.hitSec - 0.18;
-            const e = h.slashEnd ?? h.hitSec + 0.55;
+            const s = isMeleeDash ? (h.slashStart ?? h.hitSec - 0.28) - 0.16 : (h.slashStart ?? h.hitSec - 0.18);
+            const hitSec = h.hitSec ?? s + 0.28;
+            const e = h.slashEnd ?? hitSec + 0.58;
             if (sec >= s && sec <= e) {
-              const u = clamp01((sec - s) / Math.max(0.05, e - s));
-              const lunge = Math.sin(u * Math.PI);
-              ox += dirToEnemy * 1.05 * lunge;
-              oy += Math.sin(u * Math.PI) * 0.28;
-              tz += -dirToEnemy * 0.18 * lunge;
+              if (isMeleeDash) {
+                if (sec < hitSec) {
+                  const du = clamp01((sec - s) / Math.max(0.08, hitSec - s));
+                  const dash = easeInOutCubic(du);
+                  ox += dirToEnemy * lerp(0, 4.45, dash);
+                  oy += Math.sin(du * Math.PI) * 1.15;
+                  tz += -dirToEnemy * 0.24 * dash;
+                  emH = hexToInt(ev.color, 0x38bdf8);
+                  emP = Math.max(emP, dash * 1.25);
+                } else {
+                  const ru = clamp01((sec - hitSec) / Math.max(0.12, e - hitSec));
+                  const hold = ru < 0.28 ? 1 : 1 - easeOutCubic((ru - 0.28) / 0.72);
+                  ox += dirToEnemy * 4.45 * hold;
+                  oy += Math.sin(clamp01((ru - 0.28) / 0.72) * Math.PI) * 0.65 * (ru >= 0.28 ? 1 : 0);
+                  tz += -dirToEnemy * 0.2 * hold;
+                }
+              } else {
+                const u = clamp01((sec - s) / Math.max(0.05, e - s));
+                const lunge = Math.sin(u * Math.PI);
+                ox += dirToEnemy * 1.05 * lunge;
+                oy += Math.sin(u * Math.PI) * 0.28;
+                tz += -dirToEnemy * 0.18 * lunge;
+              }
+            }
+          }
+        } else if (ev.vfx === 'thunder_wave') {
+          const fS = ev.fxStart ?? ev.startSec;
+          const fE = ev.fxEnd ?? fS + 1.85;
+          if (sec >= fS && sec <= fE) {
+            const u = clamp01((sec - fS) / Math.max(0.05, fE - fS));
+            if (u < 0.16) {
+              const inh = clamp01(u / 0.16);
+              ox -= dirToEnemy * 0.24 * inh;
+              oy += 0.18 * inh;
+              tz += dirToEnemy * 0.12 * inh;
+            } else if (u < 0.62) {
+              const sh = Math.sin(clamp01((u - 0.16) / 0.46) * Math.PI);
+              ox += dirToEnemy * 0.48 * sh;
+              oy += 0.24 * sh + Math.abs(Math.sin(sec * 34)) * 0.08 * sh;
+              tz += -dirToEnemy * 0.14 * sh;
+              emH = 0xfacc15;
+              emP = Math.max(emP, sh * (1.45 + Math.sin(sec * 40) * 0.35));
             }
           }
         } else if (ev.vfx === 'stat_boost') {
@@ -525,6 +734,20 @@ async function boot() {
         }
       }
 
+      if (target === sideKey && (ev.targetSlotIdx ?? 0) === slotIdx && ev.vfx === 'thunder_wave') {
+        const fS = ev.fxStart ?? ev.startSec;
+        const fE = ev.fxEnd ?? fS + 1.85;
+        const hitAt = fS + (fE - fS) * 0.34;
+        if (sec >= hitAt && sec <= fE) {
+          const pu = clamp01((sec - hitAt) / Math.max(0.05, fE - hitAt));
+          const env = Math.sin(pu * Math.PI);
+          ox += Math.sin(sec * 82) * 0.18 * env;
+          tz += Math.sin(sec * 64) * 0.09 * env;
+          emH = 0xfacc15;
+          emP = Math.max(emP, env * (1.6 + Math.abs(Math.sin(sec * 52)) * 0.6));
+        }
+      }
+
       if (target === sideKey && (ev.targetSlotIdx ?? 0) === slotIdx && Array.isArray(ev.hits)) {
         for (const h of ev.hits) {
           if (h.immune) continue;
@@ -532,12 +755,15 @@ async function boot() {
           if (h.ko) {
             const faintStart = h.faintStartSec ?? hitSec + 0.95;
             if (sec >= hitSec && sec < faintStart) {
-              const el = sec - hitSec;
-              const d = 1 - clamp01(el / Math.max(0.1, faintStart - hitSec));
-              ox += Math.sin(el * 76) * 0.13 * d;
-              tz += Math.sin(el * 38) * 0.08 * d;
+              const sm = ev.slowMo && sec >= ev.slowMo.startSec && sec <= ev.slowMo.endSec ? ev.slowMo : null;
+              const rawEl = sec - hitSec;
+              const el = sm ? rawEl * (sm.factor ?? 0.26) : rawEl;
+              const d = 1 - clamp01(rawEl / Math.max(0.1, faintStart - hitSec));
+              ox += Math.sin(el * 76) * (sm ? 0.2 : 0.13) * d;
+              tz += Math.sin(el * 38) * (sm ? 0.13 : 0.08) * d;
+              oy += sm ? Math.sin(clamp01(rawEl / 0.5) * Math.PI) * 0.26 : 0;
               emH = 0xef4444;
-              emP = Math.max(emP, (0.35 + d * 2.4) * (Math.sin(el * 44) > -0.25 ? 1 : 0.25));
+              emP = Math.max(emP, (0.45 + d * 2.5) * (Math.sin(el * 44) > -0.25 ? 1 : 0.25));
             }
           } else if (sec >= hitSec && sec < hitSec + 0.85) {
             const el = sec - hitSec;
@@ -561,7 +787,20 @@ async function boot() {
       }
     }
 
-    return { sm, ox, oy, tz, emH, emP };
+    // Red stat-debuff emissive pulse & subtle flinch (Intimidate / stat drops)
+    const scList = compiled.statChanges?.[sideKey] || [];
+    for (const sc of scList) {
+      if (typeof sc.delta === 'number' && sc.delta < 0 && sec >= sc.startSec && sec <= sc.startSec + 1.15) {
+        const u = clamp01((sec - sc.startSec) / 1.15);
+        const env = Math.sin(u * Math.PI);
+        ox += Math.sin((sec - sc.startSec) * 42) * 0.08 * (1 - u);
+        oy -= env * 0.08;
+        emH = 0xff2d3c;
+        emP = Math.max(emP, env * (1.25 + Math.sin(sec * 24) * 0.35));
+      }
+    }
+
+    return { sm, ox, oy, oz, tz, emH, emP };
   }
 
   function renderAtSec(sec) {
@@ -576,14 +815,14 @@ async function boot() {
 
     // 1. Zoomed-Out Standoff (both Champions fully visible) -> 3D Wide Crane Sweep
     const startFov = isP ? 36 : 24;
-    const startDist = isP ? 39.5 : 27.0;
-    const wideDist = compiled.hasDualCubes ? 17.4 : 16.5;
-    const wideOrb = compiled.hasDualCubes ? 0.44 : 0.52;
+    const startDist = isP ? 39.5 : 27.6;
+    const wideDist = compiled.hasDualCubes ? 21.2 : 16.8;
+    const wideOrb = compiled.hasDualCubes ? 0.18 : 0.52;
 
     let fov = lerp(startFov, isP ? 47 : 36, e);
-    const dist = lerp(startDist, isP ? 22 : wideDist, e) + Math.sin(postT * Math.PI * 3) * 0.4;
-    const orb = lerp(0, wideOrb, e) + Math.sin(postT * Math.PI * 2.5) * 0.05;
-    const pitch = lerp(0.085, 0.56, e) - Math.sin(postT * Math.PI * 2) * 0.014;
+    const dist = lerp(startDist, isP ? 22 : wideDist, e) + Math.sin(postT * Math.PI * 2) * (compiled.hasDualCubes ? 0.12 : 0.4);
+    const orb = lerp(0, wideOrb, e) + Math.sin(postT * Math.PI * 2) * (compiled.hasDualCubes ? 0.01 : 0.05);
+    const pitch = lerp(0.085, 0.52, e) - Math.sin(postT * Math.PI * 2) * (compiled.hasDualCubes ? 0.004 : 0.014);
 
     let dShift = 0;
     if (!compiled.hasDualCubes && compiled.intro.moveset) {
@@ -605,10 +844,15 @@ async function boot() {
     let finalLook = baseLook;
     let activeCamPreset = null;
 
-    if (sec >= compiled.camera.sweepEndSec && compiled.cameraCues.length > 0 && !isP) {
+    const cuesAllowed =
+      sec >= compiled.camera.sweepEndSec ||
+      (compiled.camera.allowPreSweepCues && sec < compiled.camera.sweepStartSec);
+    if (cuesAllowed && compiled.cameraCues.length > 0 && !isP) {
+      let matchedCue = false;
       for (let ci = 0; ci < compiled.cameraCues.length; ci++) {
         const cue = compiled.cameraCues[ci];
         if (sec >= cue.startSec && sec <= cue.endSec) {
+          matchedCue = true;
           const dur = Math.max(0.1, cue.endSec - cue.startSec);
           const cueU = clamp01((sec - cue.startSec) / dur);
           const st = getPresetCameraState(cue.preset, cueU, e);
@@ -616,16 +860,29 @@ async function boot() {
             activeCamPreset = cue.preset;
             const nextCue = compiled.cameraCues[ci + 1];
             const prevCue = compiled.cameraCues[ci - 1];
-            const hasAdjacentPrev = prevCue && Math.abs(cue.startSec - prevCue.endSec) < 0.15;
-            const hasAdjacentNext = nextCue && Math.abs(nextCue.startSec - cue.endSec) < 0.15;
+            const prevGap = prevCue ? cue.startSec - prevCue.endSec : 999;
+            const nextGap = nextCue ? nextCue.startSec - cue.endSec : 999;
+            const hasAdjacentPrev = prevCue && prevGap >= -0.05 && prevGap < 0.18;
+            const hasAdjacentNext = nextCue && nextGap >= -0.05 && nextGap < 0.18;
+            const hasBridgedPrev = prevCue && prevGap > 0 && prevGap <= 1.85 && !cue.cut;
+            const hasBridgedNext = nextCue && nextGap > 0 && nextGap <= 1.85 && !nextCue.cut;
 
             if (cue.cut) {
-              finalPos = st.pos;
-              finalLook = st.look;
-              fov = st.fov;
+              // Sharp action cut in, smooth glide out ONLY if returning to wide camera (not bridging to next cue)
+              const cutOutDur = hasAdjacentNext || hasBridgedNext ? 0 : Math.min(0.36, dur * 0.25);
+              const tOut = cutOutDur > 0.01 ? easeInOutCubic(clamp01((cue.endSec - sec) / cutOutDur)) : 1;
+              finalPos = basePos.clone().lerp(st.pos, tOut);
+              finalLook = baseLook.clone().lerp(st.look, tOut);
+              fov = lerp(fov, st.fov, tOut);
             } else {
-              const tIn = hasAdjacentPrev ? 1 : easeInOutCubic(clamp01((sec - cue.startSec) / (cue.transitionSec ?? 0.42)));
-              const tOut = hasAdjacentNext ? 1 : easeInOutCubic(clamp01((cue.endSec - sec) / (cue.outSec ?? 0.42)));
+              const tIn =
+                hasAdjacentPrev || hasBridgedPrev
+                  ? 1
+                  : easeInOutCubic(clamp01((sec - cue.startSec) / (cue.transitionSec ?? 0.44)));
+              const tOut =
+                hasAdjacentNext || hasBridgedNext
+                  ? 1
+                  : easeInOutCubic(clamp01((cue.endSec - sec) / (cue.outSec ?? 0.44)));
               const w = Math.min(tIn, tOut);
               finalPos = basePos.clone().lerp(st.pos, w);
               finalLook = baseLook.clone().lerp(st.look, w);
@@ -633,6 +890,26 @@ async function boot() {
             }
           }
           break;
+        }
+      }
+
+      // Smoothly bridge short inter-cue gaps (<= 1.85s) with ONE continuous pan instead of bouncing to wide
+      if (!matchedCue) {
+        for (let ci = 0; ci < compiled.cameraCues.length - 1; ci++) {
+          const prev = compiled.cameraCues[ci];
+          const next = compiled.cameraCues[ci + 1];
+          const gap = next.startSec - prev.endSec;
+          if (sec > prev.endSec && sec < next.startSec && gap > 0 && gap <= 1.85 && !next.cut) {
+            const stPrev = getPresetCameraState(prev.preset, 1, e);
+            const stNext = getPresetCameraState(next.preset, 0, e);
+            if (stPrev && stNext) {
+              const gU = easeInOutCubic(clamp01((sec - prev.endSec) / gap));
+              finalPos = stPrev.pos.clone().lerp(stNext.pos, gU);
+              finalLook = stPrev.look.clone().lerp(stNext.look, gU);
+              fov = lerp(stPrev.fov, stNext.fov, gU);
+            }
+            break;
+          }
         }
       }
     }
@@ -657,7 +934,18 @@ async function boot() {
     camera.updateMatrixWorld();
 
     const activeFreeze = getActiveFreezeCalloutAt(compiled, sec);
-    const spriteTime = activeFreeze ? activeFreeze.startSec + (sec - activeFreeze.startSec) * 0.25 : sec;
+    let activeSlowMo = null;
+    for (const ev of compiled.events) {
+      if (ev.slowMo && sec >= ev.slowMo.startSec && sec <= ev.slowMo.endSec) {
+        activeSlowMo = ev.slowMo;
+        break;
+      }
+    }
+    const spriteTime = activeFreeze
+      ? activeFreeze.startSec + (sec - activeFreeze.startSec) * 0.25
+      : activeSlowMo
+        ? activeSlowMo.startSec + (sec - activeSlowMo.startSec) * (activeSlowMo.factor ?? 0.26)
+        : sec;
 
     // 4. Trainers (Pixel-matched B2W2 Animated GIF on callouts/switches/throws; static stance when idle)
     for (const sideKey of ['left', 'right']) {
@@ -736,7 +1024,8 @@ async function boot() {
           tr.mesh.position.y = tr.baseMeshY;
           portraitDataUrls[`${tr.id}_live`] = tr.portraitUrl;
         }
-        if (advanceSprite(tr, spriteTime)) {
+        const idleIsStatic = tr.actionAnim ? (advanceSprite(tr, 0), true) : advanceSprite(tr, spriteTime);
+        if (idleIsStatic) {
           const b = Math.sin(spriteTime * 4.4 + tr.animOffsetMs) * 0.032;
           tr.mesh.scale.set(1 - b * 0.5, 1 + b, 1);
         }
@@ -770,10 +1059,42 @@ async function boot() {
         const popT = clamp01(se / 0.42);
         const stretch = Math.sin(popT * Math.PI) * 0.18;
         const pose = computePokemonPose(sideKey, slotIdx, sec, sp, vis.spawnSec, vis.faint);
+        const megaSt = getMegaStateAt(compiled, sideKey, slotIdx, sec);
+        let activeSpr = sp;
+        let sxBase = 1;
+        let syBase = 1;
+
+        if (megaSt.isMega && sp.megaAnim) {
+          if (!sp.usingMegaTex) {
+            sp.mat.map = sp.megaAnim.tex;
+            sp.mat.needsUpdate = true;
+            sp.usingMegaTex = true;
+          }
+          activeSpr = sp.megaAnim;
+          sxBase = sp.megaScaleX;
+          syBase = sp.megaScaleY;
+          sp.mesh.position.y = sp.baseMeshY + sp.megaOffsetY;
+        } else if (sp.usingMegaTex) {
+          sp.mat.map = sp.tex;
+          sp.mat.needsUpdate = true;
+          sp.usingMegaTex = false;
+          sp.mesh.position.y = sp.baseMeshY;
+        }
 
         let sm = lerp(0.12, 1, easeOutBack(popT)) * pose.sm;
         let emH = pose.emH;
         let emP = pose.emP;
+        let megaOy = 0;
+
+        if (megaSt.activeEvent) {
+          const me = megaSt.activeEvent;
+          const mu = clamp01((sec - me.startSec) / Math.max(0.1, me.endSec - me.startSec));
+          const flashPeak = Math.exp(-Math.pow((sec - me.swapSec) / 0.24, 2));
+          megaOy = Math.sin(mu * Math.PI) * 0.45;
+          emH = sec < me.swapSec ? 0xf472b6 : 0xffffff;
+          emP = Math.max(emP, 1.1 + flashPeak * 3.4);
+          sm *= 1 + flashPeak * 0.14;
+        }
 
         if (vis.recallProgress > 0) {
           const rp = vis.recallProgress;
@@ -781,7 +1102,7 @@ async function boot() {
           emH = 0xf43f5e;
           emP = 1.6 + rp * 2.4;
 
-          const startP = new THREE.Vector3(sp.baseX, 1.35, sp.baseZ);
+          const startP = new THREE.Vector3(sp.baseX + pose.ox, sp.baseY + pose.oy + 1.35, sp.baseZ);
           const endP = new THREE.Vector3(
             tr.pivot.position.x + tr.handOffset.x,
             tr.pivot.position.y + tr.handOffset.y,
@@ -804,12 +1125,17 @@ async function boot() {
           rb.light.intensity = env * 12;
         }
 
-        sp.pivot.position.set(sp.baseX + pose.ox, sp.baseY + pose.oy, sp.baseZ);
+        sp.pivot.position.set(sp.baseX + pose.ox, sp.baseY + pose.oy + megaOy, sp.baseZ + pose.oz);
+        sp.mesh.castShadow = pose.oy < 9.5;
         sp.mesh.rotation.z = pose.tz;
         sp.mat.emissive.setHex(emH);
         sp.mat.emissiveIntensity = emP;
-        const b = advanceSprite(sp, spriteTime) ? Math.sin(spriteTime * 4.4 + sp.animOffsetMs) * 0.032 : 0;
-        sp.mesh.scale.set(sm * (1 - stretch * 0.45) * (1 - b * 0.5), sm * (1 + stretch) * (1 + b), 1);
+        const b = advanceSprite(activeSpr, spriteTime) ? Math.sin(spriteTime * 4.4 + sp.animOffsetMs) * 0.032 : 0;
+        sp.mesh.scale.set(
+          sxBase * sm * (1 - stretch * 0.45) * (1 - b * 0.5),
+          syBase * sm * (1 + stretch) * (1 + b),
+          1
+        );
       }
     }
 
@@ -936,19 +1262,23 @@ async function boot() {
   });
 
   // Deterministic render hooks for Playwright (full clip OR Act slice)
+  const hudBarEl = document.getElementById('hud');
+  const isRenderMode = new URLSearchParams(window.location.search).get('render') === '1';
+  if (isRenderMode && hudBarEl) hudBarEl.style.display = 'none';
+
   setProgress(0);
   window.__renderFrame = (frameIndex, totalFrames = Math.round(compiled.durationSec * 60)) => {
-    const hudBar = document.getElementById('hud');
-    if (hudBar) hudBar.style.display = 'none';
+    if (hudBarEl && hudBarEl.style.display !== 'none') hudBarEl.style.display = 'none';
     setProgress(frameIndex / Math.max(1, totalFrames - 1));
   };
   window.__renderFrameSec = (sec) => {
-    const hudBar = document.getElementById('hud');
-    if (hudBar) hudBar.style.display = 'none';
+    if (hudBarEl && hudBarEl.style.display !== 'none') hudBarEl.style.display = 'none';
     renderAtSec(Math.max(0, Math.min(compiled.durationSec, sec)));
   };
 
-  battleAudio.prefetch();
+  if (!isRenderMode) {
+    battleAudio.prefetch();
+  }
 }
 
 boot().catch((err) => {

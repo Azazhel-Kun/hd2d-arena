@@ -67,9 +67,9 @@ async function renderClip(browser, port, job, fps, bgmPath) {
 
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const url = `http://127.0.0.1:${port}/bracket.html?step=${job.step}&dur=${job.dur}&render=1`;
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
 
-  // Wait for all sprite images to finish decoding
+  // Wait for all sprite images to finish decoding + bounded font wait (offline-safe)
   await page.evaluate(async () => {
     const imgs = Array.from(document.querySelectorAll('img'));
     await Promise.all(
@@ -79,16 +79,16 @@ async function renderClip(browser, port, job, fps, bgmPath) {
           : new Promise((res) => { img.onload = res; img.onerror = res; })
       )
     );
-    await document.fonts?.ready;
+    await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 800))]);
   });
 
   const totalFrames = Math.round(job.dur * fps);
-  console.log(`\n=== Rendering ${job.out} (${job.step}, ${job.dur}s, ${totalFrames} frames @ ${fps}fps) ===`);
+  console.log(`\n=== Rendering ${job.out} (${job.step}, ${job.dur}s, ${totalFrames} frames @ ${fps}fps, pipe=mjpeg) ===`);
 
   const ffArgs = [
     '-y',
     '-f', 'image2pipe',
-    '-vcodec', 'png',
+    '-vcodec', 'mjpeg',
     '-r', String(fps),
     '-i', '-',
   ];
@@ -121,7 +121,7 @@ async function renderClip(browser, port, job, fps, bgmPath) {
 
   for (let f = 0; f < totalFrames; f++) {
     await page.evaluate(([fi, tf]) => window.__renderFrame(fi, tf), [f, totalFrames]);
-    const buf = await page.screenshot({ type: 'png' });
+    const buf = await page.screenshot({ type: 'jpeg', quality: 96 });
     if (!ff.stdin.write(buf)) {
       await new Promise((res) => ff.stdin.once('drain', res));
     }
@@ -157,7 +157,10 @@ async function main() {
   }
 
   const { server, port } = await startStaticServer();
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
+  });
 
   try {
     for (const job of jobs) {

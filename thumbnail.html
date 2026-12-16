@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP1 YouTube Thumbnail — Lance vs. Wallace 6v6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: #06070d; color: #ffffff;
+      font-family: 'Anton', Impact, sans-serif;
+    }
+
+    #thumb {
+      position: relative; width: 1920px; height: 1080px; overflow: hidden;
+      background: #06070d;
+    }
+
+    /* 1. Softly Blurred & Deepened Indigo Dragon Chamber Background (old top HUD cropped out) */
+    .arena-bg {
+      position: absolute; left: -40px; top: -72px; width: 2000px; height: 1180px;
+      object-fit: cover;
+      filter: brightness(0.56) contrast(1.22) saturate(1.14) blur(3px);
+      z-index: 1;
+    }
+    .arena-vignette {
+      position: absolute; inset: 0; z-index: 2;
+      background:
+        radial-gradient(ellipse at 24% 48%, rgba(239, 68, 68, 0.34) 0%, transparent 52%),
+        radial-gradient(ellipse at 76% 48%, rgba(14, 165, 233, 0.34) 0%, transparent 52%),
+        radial-gradient(circle at 50% 44%, rgba(6, 7, 14, 0.14) 0%, rgba(4, 5, 10, 0.78) 100%);
+    }
+
+    /* Elemental Atmosphere Overlay (Embers Left + Rain Streaks Right + Center Lightning) */
+    .atmos-svg {
+      position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 4;
+      pointer-events: none;
+    }
+
+    /* 2. Smash Paint-Splash Halftone Ribbons (Bigger & More Vibrant for Mobile CTR) */
+    .paint-ribbon {
+      position: absolute; top: 104px; width: 1085px; height: 635px; z-index: 5;
+      filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.88));
+    }
+    .paint-left {
+      left: -58px;
+      background:
+        radial-gradient(rgba(0, 0, 0, 0.2) 2px, transparent 2.4px),
+        linear-gradient(112deg, #ff2d3c 0%, #dc2626 52%, #f97316 88%, #fbbf24 100%);
+      background-size: 11px 11px, 100% 100%;
+      clip-path: polygon(0 11%, 95% 0%, 84% 94%, 0 100%);
+    }
+    .paint-right {
+      right: -58px;
+      background:
+        radial-gradient(rgba(0, 0, 0, 0.2) 2px, transparent 2.4px),
+        linear-gradient(248deg, #06b6d4 0%, #0284c7 52%, #0ea5e9 84%, #67e8f9 100%);
+      background-size: 11px 11px, 100% 100%;
+      clip-path: polygon(16% 6%, 100% 0%, 100% 89%, 5% 100%);
+    }
+    .paint-rim {
+      position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 3. Upscaled Hero Silhouettes with Rim Glow & Sticker Pop */
+    .hero-ace {
+      position: absolute; top: 52px; height: 700px; z-index: 9; object-fit: contain;
+    }
+    .hero-ace.left {
+      left: -28px;
+      transform: scaleX(-1);
+      filter:
+        drop-shadow(-16px 16px 0 #09090b)
+        drop-shadow(0 0 28px rgba(251, 191, 36, 0.78))
+        drop-shadow(0 0 58px rgba(239, 68, 68, 0.55))
+        contrast(1.06) saturate(1.08);
+    }
+    .hero-ace.right {
+      right: 12px;
+      filter:
+        drop-shadow(-16px 16px 0 #09090b)
+        drop-shadow(0 0 28px rgba(103, 232, 249, 0.78))
+        drop-shadow(0 0 58px rgba(14, 165, 233, 0.55))
+        contrast(1.06) saturate(1.08);
+    }
+    .hero-trainer {
+      position: absolute; top: 152px; height: 595px; z-index: 12; object-fit: contain;
+    }
+    .hero-trainer.left {
+      left: 522px;
+      filter:
+        drop-shadow(0 0 2px #ffffff)
+        drop-shadow(12px 12px 0 #09090b)
+        drop-shadow(0 0 26px rgba(251, 146, 60, 0.52))
+        contrast(1.06);
+    }
+    .hero-trainer.right {
+      right: 524px;
+      filter:
+        drop-shadow(0 0 2px #ffffff)
+        drop-shadow(-12px 12px 0 #09090b)
+        drop-shadow(0 0 26px rgba(56, 189, 248, 0.52))
+        contrast(1.06);
+    }
+
+    /* 4. High-CTR Decluttered Top Typography (Massive Mobile Readability) */
+    .hook-badge {
+      position: absolute; top: 24px; left: 50%; transform: translateX(-50%) skewX(-12deg);
+      z-index: 26;
+      padding: 10px 44px;
+      background: #09090b;
+      border: 5px solid #fde047;
+      box-shadow: 9px 9px 0 #09090b, 0 0 36px rgba(253, 224, 71, 0.55);
+      white-space: nowrap;
+    }
+    .hook-badge span {
+      display: inline-block; transform: skewX(6deg);
+      font-family: 'Anton', sans-serif; font-style: italic;
+      font-size: 40px; letter-spacing: 0.1em; color: #fde047;
+      text-transform: uppercase; line-height: 1;
+      text-shadow: 3px 3px 0 #09090b;
+    }
+
+    .champ-name {
+      position: absolute; top: 24px; z-index: 26;
+      font-family: 'Anton', sans-serif; font-style: italic;
+      font-size: 128px; line-height: 0.9; letter-spacing: 0.04em;
+      color: #ffffff; text-transform: uppercase;
+      -webkit-text-stroke: 7px #09090b; paint-order: stroke fill;
+    }
+    .champ-name.left {
+      left: 52px;
+      text-shadow: 9px 9px 0 #dc2626, 15px 15px 0 #09090b, 0 12px 32px rgba(0, 0, 0, 0.9);
+    }
+    .champ-name.right {
+      right: 52px; text-align: right;
+      text-shadow: -9px 9px 0 #0284c7, -15px 15px 0 #09090b, 0 12px 32px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 5. Oversized Punchy Center VS Emblem */
+    .vs-wrap {
+      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+      z-index: 24; display: flex; align-items: center; justify-content: center;
+    }
+    .vs-diamond {
+      position: relative; width: 172px; height: 150px;
+      background: linear-gradient(145deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+      transform: rotate(-8deg);
+      filter: drop-shadow(10px 10px 0 #ffffff) drop-shadow(0 0 38px rgba(253, 224, 71, 0.95));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vs-diamond::before {
+      content: ''; position: absolute; inset: 8px;
+      background: #09090b;
+      clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
+    }
+    .vs-text {
+      position: relative; z-index: 2; transform: skewX(-6deg);
+      font-family: 'Anton', sans-serif; font-style: italic;
+      font-size: 82px; letter-spacing: 0.02em; color: #fde047;
+      text-shadow: 4px 4px 0 #ff2d3c, -3px -3px 0 #38bdf8;
+      line-height: 1;
+    }
+
+    /* 6. Bottom 5v5 Manga Halftone Team Roster Bar (Timestamp-Safe Centered Width!) */
+    .stock-bar {
+      position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+      width: 1512px; height: 162px; z-index: 22;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .jgroup { display: flex; gap: 9px; align-items: flex-end; }
+    .jcard {
+      width: 132px; height: 148px;
+      background:
+        radial-gradient(rgba(15, 23, 42, 0.2) 1.6px, transparent 2.1px),
+        #ffffff;
+      background-size: 9px 9px;
+      transform: skewX(-12deg);
+      border: 4.5px solid #09090b; border-bottom: 11px solid #dc2626;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 7px 7px 0 #09090b, 0 16px 30px rgba(0, 0, 0, 0.85);
+    }
+    .jgroup.right .jcard {
+      transform: skewX(12deg); border-bottom-color: #0284c7;
+      box-shadow: -7px 7px 0 #09090b, 0 16px 30px rgba(0, 0, 0, 0.85);
+    }
+    .jcard img {
+      width: 114px; height: 114px; object-fit: contain; transform: skewX(12deg);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.42)) contrast(1.06) saturate(1.1);
+    }
+    .jgroup.right .jcard img { transform: skewX(-12deg); }
+
+    /* Center 6v6 Pill Nestling Cleanly Between Left & Right 5-Card Decks */
+    .stock-center-pill {
+      align-self: center;
+      padding: 8px 18px;
+      background: #09090b; border: 3.5px solid #fde047;
+      transform: skewX(-10deg);
+      font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700;
+      font-size: 24px; letter-spacing: 0.1em; color: #fde047;
+      box-shadow: 5px 5px 0 #09090b;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="thumb">
+    <img class="arena-bg" src="./assets/bg/indigo_dragon_chamber.png" alt="" />
+    <div class="arena-vignette"></div>
+
+    <!-- Elemental Atmosphere: Embers (Left), Rain Streaks (Right), Center Lightning Split -->
+    <svg class="atmos-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="boltGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0" />
+          <stop offset="28%" stop-color="#fef08a" stop-opacity="0.95" />
+          <stop offset="52%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+        </linearGradient>
+        <filter id="glowBolt" x="-50%" y="-20%" width="200%" height="140%">
+          <feGaussianBlur stdDeviation="8" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <!-- Left Fire Embers -->
+      <g fill="#fde047" opacity="0.72">
+        <circle cx="110" cy="790" r="5" /><circle cx="240" cy="830" r="4" /><circle cx="380" cy="760" r="6" />
+        <circle cx="520" cy="810" r="4.5" /><circle cx="180" cy="180" r="4" /><circle cx="430" cy="150" r="5" />
+        <circle cx="670" cy="780" r="5" /><circle cx="780" cy="210" r="4" /><circle cx="85" cy="520" r="4.5" />
+      </g>
+      <g fill="#fb923c" opacity="0.65">
+        <circle cx="160" cy="860" r="6" /><circle cx="310" cy="795" r="4" /><circle cx="600" cy="840" r="5" />
+        <circle cx="740" cy="160" r="5.5" /><circle cx="270" cy="120" r="3.5" /><circle cx="470" cy="830" r="4" />
+      </g>
+      <!-- Right Diagonal Rain Streaks -->
+      <g stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity="0.48">
+        <line x1="1120" y1="80" x2="1075" y2="230" /><line x1="1260" y1="130" x2="1205" y2="300" />
+        <line x1="1420" y1="60" x2="1370" y2="210" /><line x1="1580" y1="110" x2="1520" y2="290" />
+        <line x1="1740" y1="70" x2="1690" y2="230" /><line x1="1860" y1="160" x2="1810" y2="320" />
+        <line x1="1170" y1="730" x2="1120" y2="890" /><line x1="1340" y1="760" x2="1290" y2="910" />
+        <line x1="1680" y1="740" x2="1630" y2="900" /><line x1="1840" y1="680" x2="1790" y2="850" />
+      </g>
+      <!-- Center Electric Clash Crack -->
+      <polyline
+        points="995,110 950,255 988,330 936,465 982,535 928,690 960,810"
+        fill="none" stroke="url(#boltGrad)" stroke-width="11" stroke-linejoin="round" filter="url(#glowBolt)"
+      />
+      <polyline
+        points="995,110 950,255 988,330 936,465 982,535 928,690 960,810"
+        fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" opacity="0.95"
+      />
+    </svg>
+
+    <div class="paint-ribbon paint-left"></div>
+    <div class="paint-ribbon paint-right"></div>
+
+    <!-- Sharp White Comic Accent Rim Along Ribbon Outer Edges -->
+    <svg class="paint-rim" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <line x1="0" y1="174" x2="972" y2="104" stroke="#ffffff" stroke-width="7" opacity="0.92" />
+      <line x1="1920" y1="104" x2="1062" y2="142" stroke="#ffffff" stroke-width="7" opacity="0.92" />
+    </svg>
+
+    <!-- 4 Upscaled Heroes -->
+    <img class="hero-ace left" id="ace-left" src="./assets/artwork/dragonite.png" alt="" />
+    <img class="hero-trainer left" id="trainer-left" src="./assets/sprites/lance_vs.png" alt="" />
+    <img class="hero-ace right" id="ace-right" src="./assets/artwork/milotic.png" alt="" />
+    <img class="hero-trainer right" id="trainer-right" src="./assets/sprites/wallace_vs.png" alt="" />
+
+    <!-- High-CTR Decluttered Top Text -->
+    <div class="hook-badge"><span id="hook-text">6V6 QUARTERFINAL 1</span></div>
+    <div class="champ-name left" id="name-left">LANCE</div>
+    <div class="champ-name right" id="name-right">WALLACE</div>
+
+    <!-- Oversized Center VS -->
+    <div class="vs-wrap">
+      <div class="vs-diamond"><span class="vs-text">VS</span></div>
+    </div>
+
+    <!-- Bottom 5v5 Manga Halftone Team Roster Bar (Centered for YouTube Timestamp Safe Zone) -->
+    <div class="stock-bar">
+      <div class="jgroup left" id="team-left"></div>
+      <div class="stock-center-pill">FULL 6V6</div>
+      <div class="jgroup right" id="team-right"></div>
+    </div>
+  </div>
+
+  <script>
+    const EPISODES = {
+      ep1: {
+        hook: '6V6 QUARTERFINAL 1',
+        leftName: 'LANCE',
+        rightName: 'WALLACE',
+        arenaBg: './assets/bg/indigo_dragon_chamber.png',
+        leftTrainer: './assets/sprites/lance_vs.png',
+        rightTrainer: './assets/sprites/wallace_vs.png',
+        leftAce: './assets/artwork/dragonite.png',
+        rightAce: './assets/artwork/milotic.png',
+        leftTeam: [
+          './assets/artwork/gyarados.png',
+          './assets/artwork/dragonite.png',
+          './assets/artwork/aerodactyl.png',
+          './assets/artwork/dragonite.png',
+          './assets/artwork/charizard.png',
+        ],
+        rightTeam: [
+          './assets/artwork/wailord.png',
+          './assets/artwork/whiscash.png',
+          './assets/artwork/tentacruel.png',
+          './assets/artwork/ludicolo.png',
+          './assets/artwork/gyarados.png',
+        ],
+      },
+      ep2: {
+        hook: '6V6 QUARTERFINAL 2',
+        leftName: 'STEVEN',
+        rightName: 'DIANTHA',
+        arenaBg: './assets/bg/sinnoh_chamber.png',
+        leftTrainer: './assets/sprites/steven_vs.png',
+        rightTrainer: './assets/sprites/diantha_vs.png',
+        leftTrainerFlip: true,
+        leftAce: './assets/artwork/megametagross.png',
+        rightAce: './assets/artwork/megagardevoir.png',
+        leftAceStyle: { left: '-38px', top: '76px', height: '650px', transform: 'scaleX(-1)' },
+        rightAceStyle: { right: '0px', top: '52px', height: '685px' },
+        leftTrainerStyle: { left: '536px', top: '148px', height: '605px', transform: 'scaleX(-1)' },
+        rightTrainerStyle: { right: '520px', top: '146px', height: '605px' },
+        leftRibbonBg: 'radial-gradient(rgba(0, 0, 0, 0.2) 2px, transparent 2.4px), linear-gradient(112deg, #1d4ed8 0%, #2563eb 48%, #0ea5e9 84%, #7dd3fc 100%)',
+        rightRibbonBg: 'radial-gradient(rgba(0, 0, 0, 0.2) 2px, transparent 2.4px), linear-gradient(248deg, #db2777 0%, #ec4899 48%, #f472b6 84%, #fbcfe8 100%)',
+        leftAccent: '#2563eb',
+        rightAccent: '#ec4899',
+        leftTeam: [
+          './assets/artwork/skarmory.png',
+          './assets/artwork/aggron.png',
+          './assets/artwork/armaldo.png',
+          './assets/artwork/claydol.png',
+          './assets/artwork/cradily.png',
+        ],
+        rightTeam: [
+          './assets/artwork/hawlucha.png',
+          './assets/artwork/tyrantrum.png',
+          './assets/artwork/aurorus.png',
+          './assets/artwork/gourgeist.png',
+          './assets/artwork/goodra.png',
+        ],
+      },
+    };
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const epKey = params.get('ep') || 'ep1';
+      const cfg = EPISODES[epKey] || EPISODES.ep1;
+      const hookOverride = params.get('hook');
+
+      document.getElementById('hook-text').textContent = hookOverride || cfg.hook;
+      const nameL = document.getElementById('name-left');
+      const nameR = document.getElementById('name-right');
+      nameL.textContent = cfg.leftName;
+      nameR.textContent = cfg.rightName;
+
+      if (cfg.arenaBg) {
+        document.querySelector('.arena-bg').src = cfg.arenaBg;
+      }
+      if (cfg.leftRibbonBg) {
+        const pL = document.querySelector('.paint-left');
+        pL.style.background = cfg.leftRibbonBg;
+        pL.style.backgroundSize = '11px 11px, 100% 100%';
+      }
+      if (cfg.rightRibbonBg) {
+        const pR = document.querySelector('.paint-right');
+        pR.style.background = cfg.rightRibbonBg;
+        pR.style.backgroundSize = '11px 11px, 100% 100%';
+      }
+      if (cfg.leftAccent) {
+        nameL.style.textShadow = `9px 9px 0 ${cfg.leftAccent}, 15px 15px 0 #09090b, 0 12px 32px rgba(0, 0, 0, 0.9)`;
+      }
+      if (cfg.rightAccent) {
+        nameR.style.textShadow = `-9px 9px 0 ${cfg.rightAccent}, -15px 15px 0 #09090b, 0 12px 32px rgba(0, 0, 0, 0.9)`;
+      }
+
+      const trL = document.getElementById('trainer-left');
+      const trR = document.getElementById('trainer-right');
+      const aceL = document.getElementById('ace-left');
+      const aceR = document.getElementById('ace-right');
+      trL.src = cfg.leftTrainer;
+      trR.src = cfg.rightTrainer;
+      aceL.src = cfg.leftAce;
+      aceR.src = cfg.rightAce;
+      if (cfg.leftTrainerStyle) Object.assign(trL.style, cfg.leftTrainerStyle);
+      if (cfg.rightTrainerStyle) Object.assign(trR.style, cfg.rightTrainerStyle);
+      if (cfg.leftAceStyle) Object.assign(aceL.style, cfg.leftAceStyle);
+      if (cfg.rightAceStyle) Object.assign(aceR.style, cfg.rightAceStyle);
+
+      const leftBorder = cfg.leftAccent ? ` style="border-bottom-color:${cfg.leftAccent}"` : '';
+      const rightBorder = cfg.rightAccent ? ` style="border-bottom-color:${cfg.rightAccent}"` : '';
+      document.getElementById('team-left').innerHTML = cfg.leftTeam
+        .map((src) => `<div class="jcard"${leftBorder}><img src="${src}" alt="" /></div>`)
+        .join('');
+      document.getElementById('team-right').innerHTML = cfg.rightTeam
+        .map((src) => `<div class="jcard"${rightBorder}><img src="${src}" alt="" /></div>`)
+        .join('');
+
+      await document.fonts.ready;
+      const imgs = Array.from(document.querySelectorAll('img'));
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete && img.naturalWidth > 0
+            ? Promise.resolve()
+            : new Promise((r) => {
+                img.addEventListener('load', r, { once: true });
+                img.addEventListener('error', r, { once: true });
+                setTimeout(r, 5000);
+              })
+        )
+      );
+      window.__thumbReady = true;
+    })();
+  </script>
+</body>
+</html>

@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Champion Ace Tournament — HD-2D Broadcast Bracket</title>
+  <title>Champion Ace Tournament — Style 03 Manga Ink Bracket</title>
   <style>
     :root {
-      --bg-deep: #050914;
-      --plate-top: #141f38;
-      --plate-bot: #090f1f;
-      --gold: #facc15;
-      --gold-soft: #fde047;
-      --cyan: #38bdf8;
-      --crimson: #ef4444;
+      --font-display: 'Impact', 'Bahnschrift', 'Arial Black', sans-serif;
+      --font-ui: 'Bahnschrift', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bg-deep: #09090b;
+      --card-bg: #09090b;
+      --gold: #fde047;
+      --gold-soft: #fef08a;
+      --cyan: #0ea5e9;
+      --cyan-deep: #0284c7;
+      --crimson: #ff2d3c;
+      --crimson-deep: #dc2626;
       --slate-border: #334155;
       --text-main: #f8fafc;
       --text-dim: #94a3b8;
@@ -24,8 +27,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #02040a;
-      font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      background: #04060d;
+      font-family: var(--font-ui);
       color: var(--text-main);
       user-select: none;
     }
@@ -45,19 +48,89 @@
       height: 1080px;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 75% 65% at 50% 48%, #132243 0%, #0a1226 48%, #040712 100%);
+        radial-gradient(ellipse 46% 18% at 50% 0%, rgba(250, 204, 21, 0.14) 0%, transparent 100%),
+        radial-gradient(ellipse 52% 72% at 50% 42%, rgba(30, 41, 78, 0.74) 0%, rgba(10, 13, 24, 0.92) 58%, #05070e 100%);
       transform-origin: center center;
     }
 
-    /* Subtle tactical grid + vignette */
+    /* Bold Graphic Anime Background Slashes (Crimson Left / Cyan Right + Halftone) */
+    .bg-slash-left {
+      position: absolute;
+      top: -120px;
+      left: -180px;
+      width: 680px;
+      height: 1320px;
+      transform: skewX(-16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.095) 1.1px, transparent 1.6px),
+        linear-gradient(155deg, rgba(220, 38, 38, 0.3) 0%, rgba(127, 29, 29, 0.15) 55%, transparent 88%);
+      background-size: 14px 14px, 100% 100%;
+      border-right: 2px solid rgba(239, 68, 68, 0.34);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bg-slash-left::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; right: -22px; width: 8px;
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .bg-slash-right {
+      position: absolute;
+      top: -120px;
+      right: -180px;
+      width: 680px;
+      height: 1320px;
+      transform: skewX(16deg);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.095) 1.1px, transparent 1.6px),
+        linear-gradient(205deg, rgba(2, 132, 199, 0.32) 0%, rgba(12, 74, 110, 0.16) 55%, transparent 88%);
+      background-size: 14px 14px, 100% 100%;
+      border-left: 2px solid rgba(56, 189, 248, 0.36);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bg-slash-right::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: -22px; width: 8px;
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    /* Subtle Center Anime Conic Rays + Diagonal Energy Stripes */
+    .bg-rays {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 1500px;
+      height: 1500px;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(250, 204, 21, 0.032) 0deg 6deg,
+        transparent 6deg 18deg
+      );
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 12%, transparent 66%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 12%, transparent 66%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Architectural diagonal speed-lines + fine halftone vignette */
     #stage::before {
       content: "";
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-      background-size: 48px 48px;
+        repeating-linear-gradient(
+          -20deg,
+          transparent 0 46px,
+          rgba(255, 255, 255, 0.022) 46px 47.5px,
+          transparent 47.5px 110px
+        ),
+        radial-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1.2px);
+      background-size: 100% 100%, 28px 28px;
       pointer-events: none;
       z-index: 1;
     }
@@ -66,29 +139,51 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 48%, transparent 52%, rgba(2, 5, 14, 0.72) 100%);
+      background: radial-gradient(ellipse 78% 72% at 50% 48%, transparent 46%, rgba(3, 5, 11, 0.72) 100%);
       pointer-events: none;
       z-index: 2;
     }
 
-    /* Architectural Sinnoh diamond watermark */
+    /* Architectural center championship diamond crest watermark */
     .watermark {
       position: absolute;
       left: 50%;
-      top: 50%;
-      width: 680px;
-      height: 680px;
+      top: 49%;
+      width: 600px;
+      height: 600px;
       transform: translate(-50%, -50%) rotate(45deg);
-      border: 2px solid rgba(56, 189, 248, 0.07);
-      box-shadow: inset 0 0 80px rgba(250, 204, 21, 0.03);
+      border: 2px solid rgba(250, 204, 21, 0.11);
+      box-shadow:
+        inset 0 0 80px rgba(250, 204, 21, 0.045),
+        0 0 60px rgba(56, 189, 248, 0.05);
       pointer-events: none;
       z-index: 1;
+    }
+    .watermark::before {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 1px dashed rgba(248, 250, 252, 0.08);
     }
     .watermark::after {
       content: "";
       position: absolute;
-      inset: 42px;
-      border: 1px solid rgba(250, 204, 21, 0.08);
+      inset: 52px;
+      border: 2px solid rgba(56, 189, 248, 0.08);
+    }
+
+    /* Large Center Background Pokéball Emblem */
+    .bg-pokeball {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 780px;
+      height: 780px;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.22;
+      filter: drop-shadow(0 0 42px rgba(253, 224, 71, 0.18));
     }
 
     #bg-canvas {
@@ -109,72 +204,120 @@
       transform-origin: 960px 510px;
     }
 
-    /* Flush Top Championship Crest (matches V3 Battle HUD) */
+    /* =====================================================================
+       CONCEPT D — KINETIC CHEVRON CHAMPIONSHIP HEADER (Matches Scorebug!)
+       ===================================================================== */
     .top-crest {
       position: absolute;
-      top: 0;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: 820px;
-      height: 62px;
-      background: linear-gradient(180deg, #1b2847 0%, #0b1224 100%);
-      clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
-      border-bottom: 2px solid var(--gold);
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 16px;
+      gap: 0;
       z-index: 30;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    .top-crest::before {
-      content: "";
-      position: absolute;
-      inset: 0 4px 2px 4px;
-      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
-      pointer-events: none;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.88));
     }
 
     .crest-tag {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 2.2px;
-      color: #0b1120;
-      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
-      padding: 4px 12px;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      height: 40px;
+      padding: 0 26px 0 22px;
+      margin-right: -8px;
+      background: linear-gradient(90deg, #dc2626 0%, #991b1b 100%);
+      border-top: 2px solid #fca5a5;
+      border-bottom: 3px solid #7f1d1d;
+      transform: skewX(-18deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crest-tag > span {
+      transform: skewX(18deg);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
+    .crest-title-box {
+      position: relative;
+      z-index: 3;
+      height: 52px;
+      padding: 0 36px;
+      background: #090d16;
+      border: 2.5px solid var(--gold);
+      transform: skewX(-18deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.34);
+    }
     .crest-title {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #f8fafc;
-      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+      transform: skewX(18deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.35);
+      white-space: nowrap;
     }
 
     .crest-sub {
-      font-size: 13px;
+      height: 40px;
+      padding: 0 22px 0 26px;
+      margin-left: -8px;
+      background: linear-gradient(270deg, #0284c7 0%, #0369a1 100%);
+      border-top: 2px solid #7dd3fc;
+      border-bottom: 3px solid #0c4a6e;
+      transform: skewX(-18deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crest-sub > span {
+      transform: skewX(18deg);
+      font-family: var(--font-display);
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--cyan);
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
-    /* Round Column Labels */
+    /* Round Column Labels (Slanted Kinetic Tags) */
     .round-label {
       position: absolute;
-      top: 112px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2.6px;
-      color: #94a3b8;
+      top: 108px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #f8fafc;
       text-transform: uppercase;
       text-align: center;
       padding: 5px 14px;
-      background: rgba(11, 18, 36, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      background: #090d16;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      border-bottom: 3px solid var(--crimson);
+      transform: skewX(-14deg);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+    }
+    .round-label.side-right {
+      transform: skewX(14deg);
+      border-bottom-color: var(--cyan);
+      box-shadow: -4px 4px 0 rgba(0, 0, 0, 0.8);
+    }
+    .round-label > span {
+      display: inline-block;
+      transform: skewX(14deg);
+    }
+    .round-label.side-right > span {
+      transform: skewX(-14deg);
     }
 
     /* SVG Connector Layer */
@@ -189,50 +332,78 @@
 
     .wire-base {
       fill: none;
-      stroke: rgba(100, 116, 139, 0.34);
+      stroke: rgba(148, 163, 184, 0.3);
       stroke-width: 4;
       stroke-linecap: square;
       stroke-linejoin: miter;
+    }
+    .wire-node {
+      fill: #090d16;
+      stroke: rgba(148, 163, 184, 0.52);
+      stroke-width: 2;
+    }
+    .wire-node.lit {
+      fill: #facc15;
+      stroke: #ffffff;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
     }
 
     .wire-lit {
       fill: none;
       stroke: #facc15;
-      stroke-width: 5;
+      stroke-width: 5.5;
       stroke-linecap: square;
       stroke-linejoin: miter;
-      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
     }
 
     .wire-spark {
       fill: #ffffff;
-      filter: drop-shadow(0 0 10px #facc15) drop-shadow(0 0 4px #ffffff);
+      filter: drop-shadow(0 0 12px #facc15) drop-shadow(0 0 5px #ffffff);
       opacity: 0;
     }
 
-    /* Match Label Pills between pairs */
+    /* Match Label Pills between pairs (Crisp Slanted Hard-Shadow Dividers) */
     .match-pill {
       position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.8px;
-      color: #cbd5e1;
-      background: #0b1326;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      padding: 3px 10px;
-      z-index: 12;
+      transform: translate(-50%, -50%) skewX(-14deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: #f1f5f9;
+      background: #090d16;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      padding: 2px 12px;
+      z-index: 18;
       white-space: nowrap;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      box-shadow: 0 0 0 2px rgba(6, 9, 19, 0.9), 3px 3px 0 rgba(0, 0, 0, 0.9);
+    }
+    .match-pill.side-right {
+      transform: translate(-50%, -50%) skewX(14deg);
+      box-shadow: 0 0 0 2px rgba(6, 9, 19, 0.9), -3px 3px 0 rgba(0, 0, 0, 0.9);
+    }
+    .match-pill > span {
+      display: inline-block;
+      transform: skewX(14deg);
+    }
+    .match-pill.side-right > span {
+      transform: skewX(-14deg);
     }
     .match-pill.next {
-      color: #0b1120;
-      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
-      border-color: #e0f2fe;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 4px 4px 0 #facc15, 0 0 22px rgba(56, 189, 248, 0.78);
+    }
+    .match-pill.side-right.next {
+      box-shadow: -4px 4px 0 #facc15, 0 0 22px rgba(56, 189, 248, 0.78);
     }
 
-    /* Fighter Bracket Slot Card */
+    /* =====================================================================
+       CONCEPT D — KINETIC SLASH FIGHTER SLOT CARDS (Hard-Offset Parallelograms)
+       ===================================================================== */
     .slot {
       position: absolute;
       z-index: 10;
@@ -243,39 +414,50 @@
       position: relative;
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bot) 100%);
-      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
-      padding: 2px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transform: skewX(-8deg);
+      background: var(--card-bg);
+      border: 2px solid rgba(248, 250, 252, 0.88);
+      box-shadow: 6px 6px 0 var(--type-color, #ef4444), 0 12px 24px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+    .slot.right-aligned .slot-frame {
+      transform: skewX(8deg);
+      box-shadow: -6px 6px 0 var(--type-color, #38bdf8), 0 12px 24px rgba(0, 0, 0, 0.72);
     }
 
-    .slot-border {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(203, 213, 225, 0.55), rgba(51, 65, 85, 0.4) 55%, rgba(250, 204, 21, 0.3));
-      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
-      pointer-events: none;
-    }
+    .slot-border { display: none; }
 
     .slot-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      background: linear-gradient(165deg, #16233f 0%, #0a1020 65%, #070b16 100%);
-      clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
       display: flex;
       align-items: center;
       padding: 0 12px 0 14px;
-      gap: 10px;
+      gap: 9px;
       overflow: hidden;
+      background:
+        radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--type-color, #38bdf8) 18%, transparent), transparent 64%),
+        linear-gradient(165deg, rgba(16, 22, 38, 0.96) 0%, rgba(7, 10, 19, 0.98) 100%);
+    }
+    .slot.right-aligned .slot-inner {
+      flex-direction: row-reverse;
+      padding: 0 14px 0 12px;
+      text-align: right;
+      background:
+        radial-gradient(circle at 100% 50%, color-mix(in srgb, var(--type-color, #38bdf8) 18%, transparent), transparent 64%),
+        linear-gradient(195deg, rgba(16, 22, 38, 0.96) 0%, rgba(7, 10, 19, 0.98) 100%);
     }
 
     .slot-inner::before {
       content: "";
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      height: 2px;
+      background: linear-gradient(90deg, var(--type-color, #38bdf8), rgba(255, 255, 255, 0.35), transparent);
+    }
+    .slot.right-aligned .slot-inner::before {
+      background: linear-gradient(270deg, var(--type-color, #38bdf8), rgba(255, 255, 255, 0.35), transparent);
     }
 
     .type-bar {
@@ -283,56 +465,69 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 5px;
+      width: 6px;
       background: var(--type-color, #38bdf8);
-      box-shadow: 0 0 10px var(--type-color, #38bdf8);
-    }
-
-    .slot.right-aligned .slot-inner {
-      flex-direction: row-reverse;
-      padding: 0 14px 0 12px;
-      text-align: right;
+      box-shadow: 0 0 12px var(--type-color, #38bdf8);
     }
     .slot.right-aligned .type-bar {
       left: auto;
       right: 0;
     }
 
+    /* Counter-skew inner elements so sprites and typography remain razor-sharp */
+    .slot-content-unskew {
+      transform: skewX(8deg);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-width: 0;
+    }
+    .slot.right-aligned .slot-content-unskew {
+      transform: skewX(-8deg);
+      flex-direction: row-reverse;
+    }
+
     .seed-badge {
+      font-family: var(--font-ui);
       font-size: 11px;
-      font-weight: 900;
-      color: var(--gold);
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #090d16;
+      background: var(--gold);
       width: 26px;
-      height: 24px;
+      height: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
     }
 
     .sprite-box {
       position: relative;
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.65) 72%);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 6px;
+      background:
+        radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--type-color, #38bdf8) 42%, transparent), rgba(9, 13, 24, 0.94) 76%);
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
       overflow: hidden;
     }
 
     .sprite-box img {
-      width: 60px;
-      height: 60px;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      object-position: var(--sp-pos, 50% 18%);
       image-rendering: pixelated;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+      transform: scale(var(--sp-scale, 1.32));
+      transform-origin: var(--sp-origin, 50% 22%);
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.92));
     }
 
     .slot-info {
@@ -340,202 +535,264 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .trainer-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       color: var(--gold);
-      text-transform: uppercase;
-    }
-    .slot.right-aligned .trainer-row {
-      justify-content: flex-end;
-    }
-
-    .poke-name {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #ffffff;
-      line-height: 1.05;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .slot.right-aligned .trainer-row { justify-content: flex-end; }
+
+    .poke-name {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      line-height: 1.02;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
     }
 
     .sub-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .slot.right-aligned .sub-row {
-      justify-content: flex-end;
-    }
+    .slot.right-aligned .sub-row { justify-content: flex-end; }
 
     .hp-chip {
-      font-family: Consolas, "Cascadia Mono", monospace;
-      font-size: 11px;
+      font-family: var(--font-ui);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
       font-weight: 800;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      padding: 1px 6px;
-      border-radius: 3px;
+      color: #86efac;
+      background: #14532d;
+      border: 1px solid #4ade80;
+      padding: 1px 7px;
     }
     .hp-chip.low {
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.14);
-      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      background: #713f12;
+      border-color: #facc15;
     }
     .hp-chip.crit {
-      color: #f87171;
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      background: #7f1d1d;
+      border-color: #f87171;
     }
 
     /* Empty TBD Slot */
+    .slot.tbd .slot-frame {
+      background: rgba(9, 13, 24, 0.76);
+      border: 1.5px dashed rgba(148, 163, 184, 0.4);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+    }
+    .slot.tbd.right-aligned .slot-frame {
+      box-shadow: -4px 4px 0 rgba(0, 0, 0, 0.55);
+    }
     .slot.tbd .slot-inner {
-      background: linear-gradient(165deg, rgba(15, 23, 42, 0.55) 0%, rgba(7, 11, 22, 0.7) 100%);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0 10px,
+          rgba(148, 163, 184, 0.048) 10px 11.5px
+        );
       justify-content: center;
     }
-    .slot.tbd .slot-border {
-      background: rgba(71, 85, 105, 0.32);
-    }
+    .slot.tbd .slot-inner::before { display: none; }
     .tbd-text {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 2.4px;
-      color: rgba(148, 163, 184, 0.4);
+      transform: skewX(8deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: rgba(148, 163, 184, 0.52);
       text-transform: uppercase;
     }
+    .slot.tbd.right-aligned .tbd-text { transform: skewX(-8deg); }
 
     /* Eliminated State */
-    .slot.eliminated .slot-inner {
-      filter: grayscale(0.92) brightness(0.45);
+    .slot.eliminated .slot-frame {
+      border-color: rgba(239, 68, 68, 0.62);
+      box-shadow: 5px 5px 0 rgba(127, 29, 29, 0.82);
     }
-    .slot.eliminated .slot-border {
-      background: rgba(127, 29, 29, 0.65);
+    .slot.eliminated.right-aligned .slot-frame {
+      box-shadow: -5px 5px 0 rgba(127, 29, 29, 0.82);
+    }
+    .slot.eliminated .slot-inner {
+      filter: grayscale(0.92) contrast(1.06) brightness(0.62);
     }
 
     .elim-stamp {
       position: absolute;
       right: 10px;
-      top: 50%;
-      transform: translateY(-50%) rotate(-7deg);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #fecaca;
-      background: rgba(153, 27, 27, 0.92);
-      border: 2px solid #ef4444;
-      padding: 3px 9px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
-      z-index: 20;
+      top: -9px;
+      transform: rotate(-5deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      border: 1.5px solid #ffffff;
+      padding: 1.5px 7px;
+      box-shadow: 3px 3px 0 #090d16, 0 0 12px rgba(239, 68, 68, 0.55);
+      z-index: 22;
       pointer-events: none;
       opacity: 0;
     }
     .slot.right-aligned .elim-stamp {
       right: auto;
       left: 10px;
-      transform: translateY(-50%) rotate(7deg);
+      transform: rotate(5deg);
+      box-shadow: -3px 3px 0 #090d16, 0 0 12px rgba(239, 68, 68, 0.55);
     }
 
-    /* Winner / Advanced Gold Glow */
-    .slot.winner .slot-border {
-      background: linear-gradient(135deg, #fef08a, #facc15 55%, #f59e0b);
+    /* Winner / Advanced Gold Hard-Shadow Pop */
+    .slot.winner .slot-frame {
+      border: 2px solid #ffffff;
+      box-shadow: 6px 6px 0 #facc15, 0 0 22px rgba(250, 204, 21, 0.42);
+    }
+    .slot.winner.right-aligned .slot-frame {
+      box-shadow: -6px 6px 0 #facc15, 0 0 22px rgba(250, 204, 21, 0.42);
     }
 
     /* Up Next Highlight */
-    .slot.up-next .slot-border {
-      background: linear-gradient(135deg, #7dd3fc, #38bdf8 50%, #facc15);
+    .slot.up-next .slot-frame {
+      border: 2px solid #ffffff;
+      box-shadow: 6px 6px 0 #38bdf8, 0 0 24px rgba(56, 189, 248, 0.55);
+    }
+    .slot.up-next.right-aligned .slot-frame {
+      box-shadow: -6px 6px 0 #38bdf8, 0 0 24px rgba(56, 189, 248, 0.55);
     }
     .slot-glow {
       position: absolute;
       inset: -4px;
-      border-radius: 6px;
       pointer-events: none;
       opacity: 0;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.8), inset 0 0 12px rgba(250, 204, 21, 0.45);
+      transform: skewX(-8deg);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), 0 0 16px rgba(250, 204, 21, 0.55);
       z-index: -1;
     }
+    .slot.right-aligned .slot-glow { transform: skewX(8deg); }
 
     .slot-flash {
       position: absolute;
       inset: 0;
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(250, 204, 21, 0.75));
-      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      transform: skewX(-8deg);
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.96), rgba(250, 204, 21, 0.82));
       opacity: 0;
       pointer-events: none;
       z-index: 25;
     }
+    .slot.right-aligned .slot-flash { transform: skewX(8deg); }
 
     /* Grand Final Vertical Cards (Center Left / Right) */
+    .gf-slot .slot-frame,
+    .gf-slot .slot-glow,
+    .gf-slot .slot-flash {
+      transform: none !important;
+    }
+    .gf-slot .slot-frame {
+      border: 2px solid #ffffff;
+      box-shadow: 6px 6px 0 var(--type-color, #facc15), 0 14px 28px rgba(0, 0, 0, 0.82);
+    }
+    .gf-slot.tbd .slot-frame {
+      border: 1.5px dashed rgba(148, 163, 184, 0.42);
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6);
+    }
     .gf-slot .slot-inner {
+      padding: 10px 8px !important;
+      text-align: center !important;
+    }
+    .gf-slot .slot-content-unskew {
+      transform: none !important;
       flex-direction: column !important;
       justify-content: center;
-      text-align: center !important;
-      padding: 10px 8px !important;
       gap: 5px;
     }
+    .gf-slot .tbd-text { transform: none !important; }
     .gf-slot .type-bar {
       top: 0; left: 0; right: 0; bottom: auto;
-      width: 100%; height: 4px;
+      width: 100%; height: 5px;
     }
-    .gf-slot .sprite-box {
-      width: 70px;
-      height: 70px;
-    }
-    .gf-slot .sprite-box img {
-      width: 66px;
-      height: 66px;
-    }
-    .gf-slot .poke-name { font-size: 18px; }
+    .gf-slot .sprite-box { width: 68px; height: 68px; }
+    .gf-slot .poke-name { font-size: 20px; }
     .gf-slot .trainer-row, .gf-slot .sub-row { justify-content: center !important; }
     .gf-slot .elim-stamp {
-      left: 50% !important;
-      right: auto !important;
-      top: 50%;
-      transform: translate(-50%, -50%) rotate(-8deg);
+      left: auto !important;
+      right: 10px !important;
+      top: -9px;
+      transform: rotate(-5deg);
     }
 
+    /* Kinetic VS Diamond Emblem */
     .gf-vs-badge {
       position: absolute;
       left: 960px;
       top: 524px;
-      transform: translate(-50%, -50%);
-      width: 44px;
-      height: 44px;
-      background: linear-gradient(180deg, #1e293b 0%, #090e1a 100%);
-      border: 2px solid var(--gold);
+      transform: translate(-50%, -50%) rotate(45deg);
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(145deg, #334155 0%, #1e293b 52%, #0f172a 100%);
+      border: 2.5px solid rgba(250, 204, 21, 0.75);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: var(--gold);
-      transform-origin: center;
-      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
       z-index: 16;
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35), 4px 4px 0 #090d16;
+    }
+    .gf-vs-badge.live {
+      background: linear-gradient(145deg, #fef08a 0%, #f59e0b 48%, #dc2626 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.85), 4px 4px 0 #090d16;
+    }
+    .gf-vs-badge > span {
+      transform: rotate(-45deg) skewX(-8deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
-    /* Center Champion Pedestal */
+    /* =====================================================================
+       CENTER CHAMPION PEDESTAL (Kinetic Hard-Shadow Crown Stage)
+       ===================================================================== */
     .champion-pedestal {
       position: absolute;
-      left: 774px;
-      top: 156px;
-      width: 372px;
-      height: 244px;
+      left: 766px;
+      top: 146px;
+      width: 388px;
+      height: 250px;
       z-index: 14;
     }
 
@@ -543,24 +800,25 @@
       position: relative;
       width: 100%;
       height: 100%;
-      padding: 2px;
-      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-      background: linear-gradient(180deg, rgba(148, 163, 184, 0.45), rgba(51, 65, 85, 0.35));
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      background: #090d16;
+      border: 2.5px solid rgba(248, 250, 252, 0.78);
+      border-top: 5px solid var(--gold);
+      box-shadow: 8px 8px 0 rgba(56, 189, 248, 0.55), 0 16px 38px rgba(0, 0, 0, 0.85);
     }
 
     .champion-pedestal.crowned .pedestal-frame {
-      background: linear-gradient(135deg, #fef08a 0%, #facc15 45%, #f59e0b 100%);
-      box-shadow: 0 0 42px rgba(250, 204, 21, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
+      border: 2.5px solid #ffffff;
+      border-top: 5px solid var(--gold);
+      box-shadow: 9px 9px 0 #facc15, 0 0 52px rgba(250, 204, 21, 0.58), 0 16px 40px rgba(0, 0, 0, 0.9);
     }
 
     .pedestal-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
       background:
-        radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.14) 0%, rgba(11, 18, 36, 0.96) 66%);
+        repeating-linear-gradient(-18deg, transparent 0 22px, rgba(250, 204, 21, 0.035) 22px 24px),
+        radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.18) 0%, rgba(9, 13, 24, 0.96) 68%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -569,28 +827,49 @@
       text-align: center;
       overflow: hidden;
     }
+    .champion-pedestal.crowned .pedestal-inner::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      background: repeating-conic-gradient(from 0deg, rgba(250, 204, 21, 0.12) 0 8deg, transparent 8deg 20deg);
+      pointer-events: none;
+    }
 
     .pedestal-eyebrow {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 2.8px;
-      color: var(--gold);
+      position: relative;
+      z-index: 2;
+      background: var(--gold);
+      padding: 3px 18px;
+      transform: skewX(-14deg);
+      margin-bottom: 8px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
+    }
+    .pedestal-eyebrow > span {
+      display: inline-block;
+      transform: skewX(14deg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #090d16;
       text-transform: uppercase;
-      margin-bottom: 6px;
     }
 
     .pedestal-trophy {
       width: 72px;
       height: 72px;
-      opacity: 0.42;
-      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.3));
+      opacity: 0.48;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.35));
     }
 
     .pedestal-tbd {
       margin-top: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 2.2px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       color: #64748b;
     }
 
@@ -605,45 +884,68 @@
     .champion-pedestal.crowned .pedestal-winner-wrap { display: flex; }
 
     .winner-duo {
+      position: relative;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 6px;
-      height: 118px;
+      gap: 4px;
+      height: 116px;
       margin: 2px 0;
     }
+    .winner-duo::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(250, 204, 21, 0.45) 0%, rgba(56, 189, 248, 0.18) 52%, transparent 76%);
+      pointer-events: none;
+    }
     .winner-trainer {
-      height: 92px;
+      position: relative;
+      z-index: 2;
+      height: 94px;
+      margin-bottom: 2px;
       image-rendering: pixelated;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.92));
     }
     .winner-poke {
+      position: relative;
+      z-index: 2;
       height: 114px;
       image-rendering: pixelated;
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.65)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.75)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.92));
     }
 
     .winner-title {
-      font-size: 23px;
-      font-weight: 900;
-      letter-spacing: 1.4px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       color: #ffffff;
-      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.6);
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.65);
     }
     .winner-sub {
-      font-size: 12px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 0.14em;
       color: #7dd3fc;
       text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Center-Bottom Spotlight Card ("UP NEXT") */
+    /* =====================================================================
+       CENTER-BOTTOM SPOTLIGHT CARD ("UP NEXT" — Skewed Kinetic Pop)
+       ===================================================================== */
     .spotlight-card {
       position: absolute;
-      left: 756px;
-      top: 636px;
-      width: 408px;
+      left: 736px;
+      top: 638px;
+      width: 448px;
       height: 178px;
       z-index: 15;
     }
@@ -651,67 +953,84 @@
     .spotlight-frame {
       width: 100%;
       height: 100%;
-      padding: 2px;
-      background: linear-gradient(135deg, #38bdf8, #1e293b 50%, #facc15);
-      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      transform: skewX(-6deg);
+      background: #090d16;
+      border: 2px solid #ffffff;
+      border-top: 4px solid #38bdf8;
+      box-shadow: 8px 8px 0 rgba(2, 132, 199, 0.9), 0 16px 34px rgba(0, 0, 0, 0.82);
+    }
+    .spotlight-card.gold-mode .spotlight-frame {
+      border-top-color: #facc15;
+      box-shadow: 8px 8px 0 #facc15, 0 16px 34px rgba(0, 0, 0, 0.85);
     }
 
     .spotlight-inner {
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, #101b34 0%, #070d1b 100%);
-      clip-path: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
+      transform: skewX(6deg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px 18px;
+      padding: 14px 22px;
       text-align: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .spot-tag {
+      font-family: var(--font-display);
+      font-style: italic;
       font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 2.6px;
-      color: #0b1120;
-      background: linear-gradient(90deg, #38bdf8, #bae6fd);
-      padding: 3px 14px;
-      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ffffff;
+      background: #0284c7;
+      border: 1.5px solid #ffffff;
+      padding: 3px 16px;
+      transform: skewX(-12deg);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.8);
     }
     .spot-tag.gold {
-      background: linear-gradient(90deg, #facc15, #fef08a);
+      background: #facc15;
+      color: #090d16;
+      border-color: #ffffff;
     }
 
     .spot-match {
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: 0.9px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       color: #ffffff;
-      line-height: 1.2;
+      line-height: 1.18;
+      text-wrap: balance;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
 
     .spot-hook {
-      font-size: 13px;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.04em;
       color: #cbd5e1;
-      line-height: 1.35;
+      line-height: 1.32;
+      font-variant-numeric: tabular-nums;
     }
-    .spot-hook strong {
-      color: var(--gold);
-    }
+    .spot-hook strong { color: var(--gold); }
 
-    /* Bottom Ruleset Footer Bar */
+    /* =====================================================================
+       BOTTOM RULESET FOOTER BAR (Crimson -> Gold -> Cyan Kinetic Accent)
+       ===================================================================== */
     .footer-bar {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 58px;
-      background: linear-gradient(180deg, rgba(11, 18, 36, 0.94) 0%, #050914 100%);
-      border-top: 2px solid rgba(250, 204, 21, 0.45);
+      height: 56px;
+      background: rgba(6, 9, 18, 0.96);
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, #dc2626 0%, #facc15 50%, #0284c7 100%) 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -722,17 +1041,30 @@
     .rules-list {
       display: flex;
       align-items: center;
-      gap: 22px;
-      font-size: 13px;
+      gap: 14px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: 1.6px;
-      color: #cbd5e1;
+      letter-spacing: 0.1em;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
     }
 
     .rules-list span {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      padding: 3px 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      transform: skewX(-12deg);
+    }
+    .rules-list span > b {
+      font-weight: 800;
+      transform: skewX(12deg);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .rule-dot {
@@ -743,11 +1075,22 @@
     }
 
     .footer-status {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 2.2px;
-      color: var(--cyan);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      background: linear-gradient(90deg, #0284c7, #0c4a6e);
+      border: 1.5px solid #7dd3fc;
+      padding: 4px 16px;
+      transform: skewX(-12deg);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
       text-transform: uppercase;
+    }
+    .footer-status > span {
+      display: inline-block;
+      transform: skewX(12deg);
     }
 
     /* Interactive Preview Bar (auto-hidden during Playwright ?render=1 capture) */
@@ -775,62 +1118,80 @@
       cursor: pointer;
     }
     body.render-mode #preview-bar { display: none !important; }
-      /* Prevent long names like METAGROSS from truncating in 268px SF cards */
-    .slot:not(.gf-slot) .slot-inner { padding: 0 10px 0 12px; gap: 8px; }
-    .slot:not(.gf-slot) .sprite-box { width: 56px; height: 56px; }
-    .slot:not(.gf-slot) .sprite-box img { width: 52px; height: 52px; }
-    .slot:not(.gf-slot) .poke-name { font-size: 17.5px; letter-spacing: 0.3px; }
-    .spotlight-card { left: 736px; width: 448px; }
+
+    /* Keep long names crisp inside 268px SF cards */
+    .slot:not(.gf-slot) .slot-inner { padding: 0 10px 0 12px; }
+    .slot:not(.gf-slot) .sprite-box { width: 58px; height: 58px; }
+    .slot:not(.gf-slot) .poke-name { font-size: 19.5px; letter-spacing: 0.03em; }
   </style>
 </head>
 <body>
   <div id="viewport">
     <div id="stage">
+      <div class="bg-slash-left"></div>
+      <div class="bg-slash-right"></div>
+      <div class="bg-rays"></div>
       <div class="watermark"></div>
+      <svg class="bg-pokeball" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <clipPath id="bg-pb-clip"><circle cx="200" cy="200" r="184"/></clipPath>
+        </defs>
+        <g clip-path="url(#bg-pb-clip)">
+          <rect x="0" y="0" width="400" height="200" fill="#ff2d3c"/>
+          <rect x="0" y="200" width="400" height="200" fill="#f8fafc"/>
+          <rect x="0" y="182" width="400" height="36" fill="#09090b"/>
+        </g>
+        <circle cx="200" cy="200" r="184" fill="none" stroke="#ffffff" stroke-width="10"/>
+        <circle cx="200" cy="200" r="192" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.7"/>
+        <circle cx="200" cy="200" r="54" fill="#09090b" stroke="#ffffff" stroke-width="8"/>
+        <circle cx="200" cy="200" r="30" fill="#f8fafc" stroke="#09090b" stroke-width="5"/>
+        <circle cx="200" cy="200" r="14" fill="#fde047"/>
+      </svg>
       <canvas id="bg-canvas" width="1920" height="1080"></canvas>
 
-      <!-- Top Broadcast Crest -->
+      <!-- Concept D Kinetic Chevron Championship Header -->
       <div class="top-crest">
-        <div class="crest-tag">1V1 BRACKET</div>
-        <div class="crest-title">CHAMPION ACE TOURNAMENT</div>
-        <div class="crest-sub">NO PLOT ARMOR</div>
+        <div class="crest-tag"><span>1V1 BRACKET</span></div>
+        <div class="crest-title-box"><div class="crest-title">CHAMPION ACE TOURNAMENT</div></div>
+        <div class="crest-sub"><span>NO PLOT ARMOR</span></div>
       </div>
 
       <div id="camera-layer">
         <!-- Round Column Headers -->
-        <div class="round-label" style="left: 118px; width: 164px;">QUARTERFINALS</div>
-        <div class="round-label" style="left: 484px; width: 148px;">SEMIFINAL 1</div>
-        <div class="round-label" style="left: 1288px; width: 148px;">SEMIFINAL 2</div>
-        <div class="round-label" style="left: 1638px; width: 164px;">QUARTERFINALS</div>
+        <div class="round-label" style="left: 118px; width: 164px;"><span>QUARTERFINALS</span></div>
+        <div class="round-label" style="left: 484px; width: 148px;"><span>SEMIFINAL 1</span></div>
+        <div class="round-label side-right" style="left: 1288px; width: 148px;"><span>SEMIFINAL 2</span></div>
+        <div class="round-label side-right" style="left: 1638px; width: 164px;"><span>QUARTERFINALS</span></div>
 
         <!-- SVG Wire Layer -->
         <svg id="wires-svg" viewBox="0 0 1920 1080"></svg>
 
         <!-- Match Label Pills -->
-        <div class="match-pill" id="pill-qf1" style="left: 200px; top: 272px;">QUARTERFINAL 1</div>
-        <div class="match-pill" id="pill-qf2" style="left: 200px; top: 776px;">QUARTERFINAL 2</div>
-        <div class="match-pill" id="pill-qf3" style="left: 1720px; top: 272px;">QUARTERFINAL 3</div>
-        <div class="match-pill" id="pill-qf4" style="left: 1720px; top: 776px;">QUARTERFINAL 4</div>
-        <div class="match-pill" id="pill-sf1" style="left: 558px; top: 524px;">SF1 • HOENN CIVIL WAR</div>
-        <div class="match-pill" id="pill-sf2" style="left: 1362px; top: 524px;">SF2 • SINNOH VS GALAR</div>
+        <div class="match-pill" id="pill-qf1" style="left: 200px; top: 272px;"><span>QUARTERFINAL 1</span></div>
+        <div class="match-pill" id="pill-qf2" style="left: 200px; top: 776px;"><span>QUARTERFINAL 2</span></div>
+        <div class="match-pill side-right" id="pill-qf3" style="left: 1720px; top: 272px;"><span>QUARTERFINAL 3</span></div>
+        <div class="match-pill side-right" id="pill-qf4" style="left: 1720px; top: 776px;"><span>QUARTERFINAL 4</span></div>
+        <div class="match-pill" id="pill-sf1" style="left: 558px; top: 524px;"><span>SF1 • HOENN CIVIL WAR</span></div>
+        <div class="match-pill side-right" id="pill-sf2" style="left: 1362px; top: 524px;"><span>SF2 • SINNOH VS GALAR</span></div>
 
         <!-- Bracket Slots Container -->
         <div id="slots-layer"></div>
 
         <!-- Grand Final VS Diamond -->
-        <div class="gf-vs-badge" id="gf-vs">VS</div>
+        <div class="gf-vs-badge" id="gf-vs"><span>VS</span></div>
 
         <!-- Center Champion Pedestal -->
         <div class="champion-pedestal" id="champion-pedestal">
           <div class="pedestal-frame">
             <div class="pedestal-inner">
-              <div class="pedestal-eyebrow" id="pedestal-eyebrow">TOURNAMENT CHAMPION</div>
+              <div class="pedestal-eyebrow"><span id="pedestal-eyebrow">TOURNAMENT CHAMPION</span></div>
               <div class="pedestal-idle">
                 <svg class="pedestal-trophy" viewBox="0 0 64 64" fill="none">
-                  <path d="M18 10H46V24C46 32.5 39.8 39 32 39C24.2 39 18 32.5 18 24V10Z" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="3"/>
+                  <path d="M18 10H46V24C46 32.5 39.8 39 32 39C24.2 39 18 32.5 18 24V10Z" fill="#facc15" fill-opacity="0.32" stroke="#facc15" stroke-width="3"/>
                   <path d="M18 14H10V21C10 26 13.5 29 18 29" stroke="#facc15" stroke-width="3"/>
                   <path d="M46 14H54V21C54 26 50.5 29 46 29" stroke="#facc15" stroke-width="3"/>
-                  <path d="M32 39V49M22 49H42L45 56H19L22 49Z" stroke="#facc15" stroke-width="3" fill="#facc15" fill-opacity="0.2"/>
+                  <path d="M32 39V49M22 49H42L45 56H19L22 49Z" stroke="#facc15" stroke-width="3" fill="#facc15" fill-opacity="0.26"/>
+                  <polygon points="32,16 34.2,21.4 40,21.8 35.5,25.5 37,31 32,27.8 27,31 28.5,25.5 24,21.8 29.8,21.4" fill="#fef08a"/>
                 </svg>
                 <div class="pedestal-tbd">AWAITING CHAMPION</div>
               </div>
@@ -839,8 +1200,8 @@
                   <img class="winner-trainer" id="champ-trainer" alt="Wallace" />
                   <img class="winner-poke" id="champ-poke" alt="Milotic" />
                 </div>
-                <div class="winner-title">WALLACE'S MILOTIC</div>
-                <div class="winner-sub">UNDEFEATED • SURVIVED AT 53 HP</div>
+                <div class="winner-title">CHAMPION WALLACE</div>
+                <div class="winner-sub">ACE: MILOTIC • UNDEFEATED (53 HP)</div>
               </div>
             </div>
           </div>
@@ -851,8 +1212,8 @@
           <div class="spotlight-frame">
             <div class="spotlight-inner">
               <div class="spot-tag" id="spot-tag">UP NEXT // QUARTERFINAL 1</div>
-              <div class="spot-match" id="spot-match">DRAGONITE VS. MILOTIC</div>
-              <div class="spot-hook" id="spot-hook">600 BST Titan vs. <strong>1-Point Speed Edge</strong></div>
+              <div class="spot-match" id="spot-match">LANCE VS. WALLACE</div>
+              <div class="spot-hook" id="spot-hook">Dragonite vs. Milotic • <strong>1-Point Speed Edge</strong></div>
             </div>
           </div>
         </div>
@@ -861,13 +1222,13 @@
       <!-- Bottom Ruleset Footer -->
       <div class="footer-bar">
         <div class="rules-list">
-          <span><i class="rule-dot"></i>LV. 100</span>
-          <span><i class="rule-dot"></i>31 IV / 0 EV</span>
-          <span><i class="rule-dot"></i>NEUTRAL NATURES</span>
-          <span><i class="rule-dot"></i>CANONICAL BUILDS</span>
-          <span><i class="rule-dot"></i>NO MEGAS / G-MAX / ITEMS</span>
+          <span><b><i class="rule-dot"></i>LV. 100</b></span>
+          <span><b><i class="rule-dot"></i>31 IV / 0 EV</b></span>
+          <span><b><i class="rule-dot"></i>NEUTRAL NATURES</b></span>
+          <span><b><i class="rule-dot"></i>CANONICAL BUILDS</b></span>
+          <span><b><i class="rule-dot"></i>NO MEGAS / G-MAX / ITEMS</b></span>
         </div>
-        <div class="footer-status" id="footer-status">ROUND 1 • QUARTERFINALS</div>
+        <div class="footer-status"><span id="footer-status">OPENING ROUND • QUARTERFINAL 1</span></div>
       </div>
     </div>
   </div>
@@ -891,40 +1252,48 @@
 
   <script>
     // =========================================================================
-    // 1. CONTESTANT DATA (3-Pass Audited Canonical Roster)
+    // 1. CONTESTANT DATA (3-Pass Audited Canonical Champion Roster)
     // =========================================================================
     const FIGHTERS = {
       dragonite: {
         id: 'dragonite', seed: 4, trainer: 'Lance', name: 'Dragonite', dex: 149,
-        typeColor: '#6366f1', sub: 'HGSS • Inner Focus', maxHp: 323, trainerKey: 'lance'
+        typeColor: '#ef4444', sub: 'Kanto / Johto • HGSS', maxHp: 323, trainerKey: 'lance',
+        spPos: '50% 10%', spScale: 1.48, spOrigin: '50% 18%'
       },
       milotic: {
         id: 'milotic', seed: 5, trainer: 'Wallace', name: 'Milotic', dex: 350,
-        typeColor: '#38bdf8', sub: 'Emerald • Sitrus Berry', maxHp: 331, trainerKey: 'wallace'
+        typeColor: '#38bdf8', sub: 'Hoenn • Emerald', maxHp: 331, trainerKey: 'wallace',
+        spPos: '52% 42%', spScale: 1.56, spOrigin: '52% 38%'
       },
       metagross: {
         id: 'metagross', seed: 2, trainer: 'Steven', name: 'Metagross', dex: 376,
-        typeColor: '#94a3b8', sub: 'R/S • Sitrus Berry', maxHp: 301, trainerKey: 'steven'
+        typeColor: '#94a3b8', sub: 'Hoenn • Ruby/Sapphire', maxHp: 301, trainerKey: 'steven',
+        spPos: '50% 8%', spScale: 1.5, spOrigin: '50% 16%'
       },
       gardevoir: {
         id: 'gardevoir', seed: 6, trainer: 'Diantha', name: 'Gardevoir', dex: 282,
-        typeColor: '#f472b6', sub: 'X/Y • No Mega', maxHp: 277, trainerKey: 'diantha'
+        typeColor: '#f472b6', sub: 'Kalos • X/Y (No Mega)', maxHp: 277, trainerKey: 'diantha',
+        spPos: '44% 8%', spScale: 1.52, spOrigin: '42% 16%'
       },
       charizard: {
         id: 'charizard', seed: 3, trainer: 'Leon', name: 'Charizard', dex: 6,
-        typeColor: '#f97316', sub: 'Sw/Sh • Blaze', maxHp: 297, trainerKey: 'leon'
+        typeColor: '#f97316', sub: 'Galar • Sword/Shield', maxHp: 297, trainerKey: 'leon',
+        spPos: '46% 6%', spScale: 1.48, spOrigin: '46% 16%'
       },
       volcarona: {
         id: 'volcarona', seed: 7, trainer: 'Alder', name: 'Volcarona', dex: 637,
-        typeColor: '#fbbf24', sub: 'B/W • Flame Body', maxHp: 311, trainerKey: 'alder'
+        typeColor: '#fbbf24', sub: 'Unova • Black/White', maxHp: 311, trainerKey: 'alder',
+        spPos: '50% 24%', spScale: 1.46, spOrigin: '50% 28%'
       },
       garchomp: {
         id: 'garchomp', seed: 1, trainer: 'Cynthia', name: 'Garchomp', dex: 445,
-        typeColor: '#818cf8', sub: 'Platinum • Sitrus Berry', maxHp: 357, trainerKey: 'cynthia'
+        typeColor: '#a78bfa', sub: 'Sinnoh • Platinum', maxHp: 357, trainerKey: 'cynthia',
+        spPos: '52% 6%', spScale: 1.54, spOrigin: '54% 14%'
       },
       haxorus: {
         id: 'haxorus', seed: 8, trainer: 'Iris', name: 'Haxorus', dex: 612,
-        typeColor: '#a855f7', sub: 'B2W2 • Focus Sash', maxHp: 293, trainerKey: 'iris'
+        typeColor: '#c084fc', sub: 'Unova • Black 2/White 2', maxHp: 293, trainerKey: 'iris',
+        spPos: '50% 10%', spScale: 1.48, spOrigin: '50% 18%'
       }
     };
 
@@ -1143,16 +1512,46 @@
     function drawBackgroundCanvas(sec, confettiElapsed) {
       bgCtx.clearRect(0, 0, 1920, 1080);
 
-      // Floating HD-2D ambient motes
+      // Dynamic diagonal kinetic anime speed-streaks drifting gently across stage
+      bgCtx.save();
+      for (let i = 0; i < 14; i++) {
+        const yBase = ((i * 88 + sec * (22 + (i % 4) * 11)) % 1260) - 90;
+        const xOff = (i % 2 === 0 ? -1 : 1) * 40;
+        const grad = bgCtx.createLinearGradient(0, yBase, 1920, yBase - 420);
+        const col = i % 3 === 0 ? '250, 204, 21' : i % 2 === 0 ? '239, 68, 68' : '56, 189, 248';
+        grad.addColorStop(0, `rgba(${col}, 0)`);
+        grad.addColorStop(0.5, `rgba(${col}, 0.055)`);
+        grad.addColorStop(1, `rgba(${col}, 0)`);
+        bgCtx.strokeStyle = grad;
+        bgCtx.lineWidth = i % 3 === 0 ? 2.5 : 1.5;
+        bgCtx.beginPath();
+        bgCtx.moveTo(-80 + xOff, yBase);
+        bgCtx.lineTo(2000 + xOff, yBase - 440);
+        bgCtx.stroke();
+      }
+      bgCtx.restore();
+
+      // Floating HD-2D kinetic diamond motes
       for (const m of dustMotes) {
         const x = ((m.x + m.vx * sec) % 1920 + 1920) % 1920;
         const y = ((m.y - m.vy * sec) % 1080 + 1080) % 1080;
-        const alpha = 0.16 + (0.5 + 0.5 * Math.sin(sec * 2.6 + m.phase)) * 0.34;
-        bgCtx.fillStyle = m.gold ? `rgba(250, 204, 21, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
-        bgCtx.fillRect(Math.round(x), Math.round(y), Math.round(m.r), Math.round(m.r));
+        const alpha = 0.2 + (0.5 + 0.5 * Math.sin(sec * 2.8 + m.phase)) * 0.4;
+        const isLeftZone = x < 720;
+        const fill = m.gold
+          ? `rgba(250, 204, 21, ${alpha})`
+          : isLeftZone
+            ? `rgba(239, 68, 68, ${alpha * 0.9})`
+            : `rgba(56, 189, 248, ${alpha})`;
+        bgCtx.save();
+        bgCtx.translate(Math.round(x), Math.round(y));
+        bgCtx.rotate(Math.PI / 4);
+        bgCtx.fillStyle = fill;
+        const s = Math.round(m.r * 1.15);
+        bgCtx.fillRect(-s / 2, -s / 2, s, s);
+        bgCtx.restore();
       }
 
-      // Champion celebration gold/cyan sparks burst
+      // Champion celebration gold/cyan/crimson sparks burst
       if (confettiElapsed > 0) {
         const dt = confettiElapsed;
         const fade = 1 - clamp01((dt - 2.8) / 1.4);
@@ -1161,7 +1560,7 @@
             const x = 960 + c.vx * dt;
             const y = 278 + c.vy * dt + 280 * dt * dt;
             bgCtx.save();
-            bgCtx.globalAlpha = fade * 0.92;
+            bgCtx.globalAlpha = fade * 0.94;
             bgCtx.translate(x, y);
             bgCtx.rotate(c.rot + c.vrot * dt);
             bgCtx.fillStyle = c.color;
@@ -1186,6 +1585,7 @@
     const slotsLayer = document.getElementById('slots-layer');
     const slotEls = {};
     const wireEls = {};
+    const nodeEls = {};
 
     function createSlotCardHTML(cfg, fighterKey, hpText, hpCls) {
       if (!fighterKey) {
@@ -1200,24 +1600,27 @@
           <div class="slot-flash"></div>`;
       }
       const f = FIGHTERS[fighterKey];
-      const spriteSrc = pokeSpriteUrl(f.dex);
-      const fallbackSrc = pokeFallbackUrl(f.dex);
+      const spriteSrc = trainerLocalUrl(f.trainerKey);
+      const fallbackSrc = trainerFallbackUrl(f.trainerKey);
       const hpBadge = hpText ? `<span class="hp-chip ${hpCls || ''}">${hpText}</span>` : `<span>${f.sub}</span>`;
       const seedEl = cfg.isGF ? '' : `<div class="seed-badge">#${f.seed}</div>`;
+      const spStyle = `--sp-pos:${f.spPos || '50% 14%'};--sp-scale:${f.spScale || 1.46};--sp-origin:${f.spOrigin || '50% 18%'}`;
       return `
         <div class="slot-glow"></div>
-        <div class="slot-frame">
+        <div class="slot-frame" style="--type-color: ${f.typeColor}">
           <div class="slot-border"></div>
           <div class="slot-inner" style="--type-color: ${f.typeColor}">
             <div class="type-bar"></div>
-            ${seedEl}
-            <div class="sprite-box">
-              <img src="${spriteSrc}" onerror="this.onerror=null;this.src='${fallbackSrc}'" alt="${f.name}" />
-            </div>
-            <div class="slot-info">
-              <div class="trainer-row">${f.trainer}</div>
-              <div class="poke-name">${f.name}</div>
-              <div class="sub-row">${hpBadge}</div>
+            <div class="slot-content-unskew">
+              ${seedEl}
+              <div class="sprite-box" style="${spStyle}">
+                <img src="${spriteSrc}" onerror="this.onerror=null;this.src='${fallbackSrc}'" alt="${f.trainer}" />
+              </div>
+              <div class="slot-info">
+                <div class="trainer-row">ACE • ${f.name}</div>
+                <div class="poke-name">${f.trainer}</div>
+                <div class="sub-row">${hpBadge}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1254,6 +1657,28 @@
         svgEl.appendChild(spark);
 
         wireEls[mKey] = { path: p, len, spark };
+      }
+
+      // Precision tactical diamond junction nodes on rail intersections
+      const RAIL_NODES = [
+        { key: 'qf1', x: 388, y: 272 },
+        { key: 'qf2', x: 388, y: 776 },
+        { key: 'sf1', x: 724, y: 524 },
+        { key: 'qf3', x: 1532, y: 272 },
+        { key: 'qf4', x: 1532, y: 776 },
+        { key: 'sf2', x: 1196, y: 524 },
+        { key: 'final', x: 960, y: 428 },
+      ];
+      for (const { key, x: nx, y: ny } of RAIL_NODES) {
+        const nd = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        nd.setAttribute('x', String(nx - 5.5));
+        nd.setAttribute('y', String(ny - 5.5));
+        nd.setAttribute('width', '11');
+        nd.setAttribute('height', '11');
+        nd.setAttribute('transform', `rotate(45 ${nx} ${ny})`);
+        nd.setAttribute('class', 'wire-node');
+        svgEl.appendChild(nd);
+        nodeEls[key] = nd;
       }
 
       // Compute initial fighter map for slots (before this step's animation fires)
@@ -1314,9 +1739,11 @@
       }
 
       // Static Spotlight & Footer Copy
+      const spotCard = document.getElementById('spotlight-card');
       const spotTag = document.getElementById('spot-tag');
       spotTag.textContent = step.spotTag;
       spotTag.className = 'spot-tag' + (step.spotTagGold ? ' gold' : '');
+      spotCard.classList.toggle('gold-mode', Boolean(step.spotTagGold));
       document.getElementById('spot-match').textContent = step.spotMatch;
       document.getElementById('spot-hook').innerHTML = step.spotHook;
       document.getElementById('footer-status').textContent = step.footer;
@@ -1347,16 +1774,23 @@
         camLayer.style.transform = 'scale(1)';
       }
 
-      // Already completed wires stay lit at 100%
+      // Already completed wires & junction nodes stay lit at 100%
       for (const [mKey, w] of Object.entries(wireEls)) {
-        if (step.completed.includes(mKey)) {
+        const isDone = step.completed.includes(mKey);
+        if (isDone) {
           w.path.style.strokeDashoffset = '0';
           w.spark.style.opacity = '0';
         } else {
           w.path.style.strokeDashoffset = `${w.len}`;
           w.spark.style.opacity = '0';
         }
+        if (nodeEls[mKey]) nodeEls[mKey].classList.toggle('lit', isDone);
       }
+
+      // Grand Final VS diamond ignites when both finalists are locked in
+      const gfVsEl = document.getElementById('gf-vs');
+      const gfLive = currentStepKey === 'champion' || (currentStepKey === 'to_final' && sec >= 1.8);
+      if (gfVsEl) gfVsEl.classList.toggle('live', gfLive);
 
       // Reset dynamic visual states
       document.querySelectorAll('.match-pill').forEach((p) => p.classList.remove('next'));
@@ -1431,11 +1865,11 @@
           if (stamp) {
             const sPop = easeOutBack(clamp01((sec - 0.42) / 0.28));
             stamp.style.opacity = `${clamp01((sec - 0.4) / 0.14)}`;
-            const baseRot = SLOTS[anim.loser].side === 'right' ? 7 : -7;
+            const baseRot = SLOTS[anim.loser].side === 'right' ? 5 : -5;
             if (SLOTS[anim.loser].isGF) {
-              stamp.style.transform = `translate(-50%, -50%) rotate(-8deg) scale(${lerp(1.9, 1.0, sPop)})`;
+              stamp.style.transform = `rotate(-5deg) scale(${lerp(1.9, 1.0, sPop)})`;
             } else {
-              stamp.style.transform = `translateY(-50%) rotate(${baseRot}deg) scale(${lerp(1.9, 1.0, sPop)})`;
+              stamp.style.transform = `rotate(${baseRot}deg) scale(${lerp(1.9, 1.0, sPop)})`;
             }
           }
           winSrcEl.classList.add('winner');
@@ -1449,6 +1883,7 @@
         // Phase 2 (0.85s -> 1.85s): Gold Wire traces from winner to next slot
         const traceU = easeInOutCubic(clamp01((sec - 0.85) / 0.95));
         wire.path.style.strokeDashoffset = `${wire.len * (1 - traceU)}`;
+        if (nodeEls[anim.match]) nodeEls[anim.match].classList.toggle('lit', traceU >= 0.42);
         if (traceU > 0.01 && traceU < 0.995) {
           const pt = wire.path.getPointAtLength(wire.len * traceU);
           wire.spark.setAttribute('cx', `${pt.x}`);

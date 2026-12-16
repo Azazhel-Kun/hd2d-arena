@@ -5,6 +5,7 @@ import {
   evaluateHpAt,
   evaluateStatsAt,
   evaluatePartyAt,
+  evaluatePartySlotsAt,
   evaluateStatusAt,
   evaluateBagAt,
   getActiveSlotAt,
@@ -48,12 +49,16 @@ export function makeBallSvg(style, state) {
       : `<ellipse cx="7.6" cy="6.3" rx="2.3" ry="1.2" transform="rotate(-24 7.6 6.3)" fill="${topHi}" opacity="0.72"/>`;
 
   if (state === 'fainted') {
-    return `<svg viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="8.6" fill="#1e293b" stroke="#090d16" stroke-width="1.8" opacity="0.88"/>
-      <line x1="3.4" y1="12" x2="20.6" y2="12" stroke="#090d16" stroke-width="2"/>
-      <circle cx="12" cy="12" r="2.6" fill="#334155" stroke="#090d16" stroke-width="1.4"/>
-      <path d="M4.8,4.8L19.2,19.2M19.2,4.8L4.8,19.2" stroke="#090d16" stroke-width="4.4" stroke-linecap="round"/>
-      <path d="M4.8,4.8L19.2,19.2M19.2,4.8L4.8,19.2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    return `<svg viewBox="0 0 24 24" class="ball-svg-fainted">
+      <defs><clipPath id="${cid}"><circle cx="12" cy="12" r="8.2"/></clipPath></defs>
+      <g clip-path="url(#${cid})" opacity="0.34">
+        <rect x="3" y="3" width="18" height="9" fill="#475569"/>
+        <rect x="3" y="12" width="18" height="9" fill="#94a3b8"/>
+        <rect x="3" y="10.8" width="18" height="2.4" fill="#0f172a"/>
+      </g>
+      <circle cx="12" cy="12" r="8.2" fill="none" stroke="#334155" stroke-width="1.6" opacity="0.65"/>
+      <circle cx="12" cy="12" r="2.9" fill="#1e293b" opacity="0.72"/>
+      <circle cx="12" cy="12" r="1.5" fill="#64748b" opacity="0.65"/>
     </svg>`;
   }
 
@@ -88,19 +93,19 @@ export function makeBallSvg(style, state) {
     </svg>`;
   }
 
-  return `<svg viewBox="0 0 24 24">
-    <defs><clipPath id="${cid}"><circle cx="12" cy="12" r="8.2"/></clipPath></defs>
+  return `<svg viewBox="0 0 24 24" class="ball-svg-clean">
+    <defs><clipPath id="${cid}"><circle cx="12" cy="12" r="9.2"/></clipPath></defs>
     <g clip-path="url(#${cid})">
-      <rect x="3" y="3" width="18" height="9" fill="${topFill}"/>
-      <rect x="3" y="12" width="18" height="9" fill="#f8fafc"/>
-      <path d="M4,15.5Q12,19.2 20,15.5V21H4Z" fill="#cbd5e1" opacity="0.55"/>
-      <g transform="translate(1,1)">${topDecor}</g>
-      <rect x="3" y="10.8" width="18" height="2.4" fill="#0f172a"/>
+      <rect x="2" y="2" width="20" height="10" fill="${isMaster ? '#7e22ce' : isUltra ? '#1e293b' : '#ef233c'}"/>
+      <rect x="2" y="12" width="20" height="10" fill="#ffffff"/>
+      <path d="M2,15.6Q12,19.4 22,15.6V22H2Z" fill="#cbd5e1" opacity="0.65"/>
+      <ellipse cx="8.2" cy="6.6" rx="2.7" ry="1.35" transform="rotate(-24 8.2 6.6)" fill="#ffffff" opacity="0.48"/>
+      <rect x="2" y="10.4" width="20" height="3.2" fill="#09090b"/>
     </g>
-    <circle cx="12" cy="12" r="8.3" fill="none" stroke="#0f172a" stroke-width="1.7"/>
-    <circle cx="12" cy="12" r="3.0" fill="#0f172a"/>
-    <circle cx="12" cy="12" r="1.9" fill="#ffffff"/>
-    <circle cx="12" cy="12" r="0.9" fill="#e2e8f0"/>
+    <circle cx="12" cy="12" r="9.2" fill="none" stroke="#09090b" stroke-width="2.1"/>
+    <circle cx="12" cy="12" r="3.6" fill="#09090b"/>
+    <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+    <circle cx="12" cy="12" r="1.0" fill="#cbd5e1"/>
   </svg>`;
 }
 
@@ -175,15 +180,17 @@ function buildCubeQuadrantsHtml(moves) {
     .map((m, idx) => {
       const col = TYPE_COLORS[m.type] || '#38bdf8';
       const cat = formatCategoryBadge(m.category);
-      return `<div class="cube-quad" data-qidx="${idx}" style="--q-color:${col};--q-tint:${hexToCssRgba(col, 0.25)};--q-glow:${hexToCssRgba(col, 0.55)}">
-        <div class="cube-quad-top">
-          <span class="cube-q-type">${m.type || 'Normal'}</span>
-          <span class="cube-q-meta">
-            <span class="cat-badge ${cat.cls}">${cat.code}</span>
-            <span class="cube-q-power">${m.power || '—'}</span>
-          </span>
+      return `<div class="cube-quad" data-qidx="${idx}" style="--q-color:${col};--q-tint:${hexToCssRgba(col, 0.25)};--q-glow:${hexToCssRgba(col, 0.6)}">
+        <div class="cube-quad-inner">
+          <div class="cube-quad-top">
+            <span class="cube-q-type">${m.type || 'Normal'}</span>
+            <span class="cube-q-meta">
+              <span class="cat-badge ${cat.cls}">${cat.code}</span>
+              <span class="cube-q-power">${m.power || '—'}</span>
+            </span>
+          </div>
+          <div class="cube-q-name">${m.name || '—'}</div>
         </div>
-        <div class="cube-q-name">${m.name || '—'}</div>
       </div>`;
     })
     .join('');
@@ -201,20 +208,33 @@ export function createBattleHud(compiled) {
   // 0. Opening Vertical Portrait "VS" Overlay Refs
   const vsRefs = {
     overlay: document.getElementById('vs-overlay'),
-    ribbon: document.getElementById('vs-top-ribbon'),
     panelL: document.getElementById('vs-panel-left'),
     panelR: document.getElementById('vs-panel-right'),
-    raysL: document.getElementById('vs-rays-left'),
-    raysR: document.getElementById('vs-rays-right'),
-    streaksL: document.getElementById('vs-streaks-left'),
-    streaksR: document.getElementById('vs-streaks-right'),
+    paintL: document.getElementById('vs-paint-left'),
+    paintR: document.getElementById('vs-paint-right'),
+    sheenL: document.getElementById('vs-sheen-left'),
+    sheenR: document.getElementById('vs-sheen-right'),
+    aceL: document.getElementById('vs-ace-left'),
+    aceR: document.getElementById('vs-ace-right'),
+    aceBadgeL: document.getElementById('vs-ace-badge-left'),
+    aceBadgeR: document.getElementById('vs-ace-badge-right'),
+    aceNameL: document.getElementById('vs-ace-name-left'),
+    aceNameR: document.getElementById('vs-ace-name-right'),
     imgL: document.getElementById('vs-img-left'),
     imgR: document.getElementById('vs-img-right'),
+    nameWrapL: document.getElementById('vs-name-wrap-left'),
+    nameWrapR: document.getElementById('vs-name-wrap-right'),
     roleL: document.getElementById('vs-role-left'),
     nameL: document.getElementById('vs-name-left'),
     roleR: document.getElementById('vs-role-right'),
     nameR: document.getElementById('vs-name-right'),
+    clashRing: document.getElementById('vs-clash-ring'),
     badge: document.getElementById('vs-badge-wrap'),
+    stockBar: document.getElementById('vs-stock-bar'),
+    teamL: document.getElementById('vs-team-left'),
+    teamR: document.getElementById('vs-team-right'),
+    cardsL: [],
+    cardsR: [],
     bound: false,
   };
 
@@ -222,11 +242,16 @@ export function createBattleHud(compiled) {
     if (vsRefs.bound || !compiled.vsIntro || !vsRefs.overlay) return;
     vsRefs.bound = true;
     const v = compiled.vsIntro;
-    if (vsRefs.ribbon) vsRefs.ribbon.textContent = v.ribbon;
     if (vsRefs.roleL) vsRefs.roleL.textContent = v.leftRole;
     if (vsRefs.nameL) vsRefs.nameL.textContent = getShortTrainerName(v.leftName);
     if (vsRefs.roleR) vsRefs.roleR.textContent = v.rightRole;
     if (vsRefs.nameR) vsRefs.nameR.textContent = getShortTrainerName(v.rightName);
+    if (vsRefs.aceNameL && v.leftAceName) {
+      vsRefs.aceNameL.textContent = String(v.leftAceName).replace(/^\s*ACE\s*[:\-]?\s*/i, '').trim();
+    }
+    if (vsRefs.aceNameR && v.rightAceName) {
+      vsRefs.aceNameR.textContent = String(v.rightAceName).replace(/^\s*ACE\s*[:\-]?\s*/i, '').trim();
+    }
 
     const leftFallback = portraitDataUrls[compiled.sides.left.trainer.id] || '';
     const rightFallback = portraitDataUrls[compiled.sides.right.trainer.id] || '';
@@ -241,6 +266,27 @@ export function createBattleHud(compiled) {
         if (rightFallback && vsRefs.imgR.src !== rightFallback) vsRefs.imgR.src = rightFallback;
       };
       vsRefs.imgR.src = v.rightImage || rightFallback;
+    }
+    if (vsRefs.aceL) {
+      vsRefs.aceL.src = v.leftAceImage || '';
+      vsRefs.aceL.style.transform = v.leftAceFlip === false ? 'none' : 'scaleX(-1)';
+    }
+    if (vsRefs.aceR) {
+      vsRefs.aceR.src = v.rightAceImage || '';
+      vsRefs.aceR.style.transform = v.rightAceFlip ? 'scaleX(-1)' : 'none';
+    }
+
+    if (vsRefs.teamL && Array.isArray(v.leftTeam) && v.leftTeam.length > 0) {
+      vsRefs.teamL.innerHTML = v.leftTeam
+        .map((m) => `<div class="vs-jcard"><img src="${m.image}" alt="" /><span>${m.name}</span></div>`)
+        .join('');
+      vsRefs.cardsL = Array.from(vsRefs.teamL.querySelectorAll('.vs-jcard'));
+    }
+    if (vsRefs.teamR && Array.isArray(v.rightTeam) && v.rightTeam.length > 0) {
+      vsRefs.teamR.innerHTML = v.rightTeam
+        .map((m) => `<div class="vs-jcard"><img src="${m.image}" alt="" /><span>${m.name}</span></div>`)
+        .join('');
+      vsRefs.cardsR = Array.from(vsRefs.teamR.querySelectorAll('.vs-jcard'));
     }
   }
 
@@ -257,49 +303,201 @@ export function createBattleHud(compiled) {
     const v = compiled.vsIntro;
     const dur = Math.max(0.4, v.endSec - v.startSec);
     const e = sec - v.startSec;
-    const u = clamp01(e / dur);
 
-    const inT = clamp01(e / 0.36);
-    const outT = clamp01((e - (dur - 0.28)) / 0.28);
-    const slamEase = easeOutCubic(inT);
+    // Exit curtain window (final 0.56s)
+    const exitDur = Math.min(0.56, dur * 0.16);
+    const outT = clamp01((e - (dur - exitDur)) / Math.max(0.1, exitDur));
     const exitEase = easeInOutCubic(outT);
-    const alpha = Math.min(1, inT * 3) * (1 - exitEase);
+    const bgAlpha = clamp01(e / 0.24) * (1 - exitEase);
+
+    // Subtle micro-shake when center VS slams in at e = 1.22s
+    const clashDt = e - 1.22;
+    const shakeAmp = clashDt >= 0 && clashDt < 0.26 ? (1 - clashDt / 0.26) * 7.5 : 0;
+    const shX = shakeAmp > 0 ? Math.sin(clashDt * 125) * shakeAmp : 0;
+    const shY = shakeAmp > 0 ? Math.cos(clashDt * 142) * shakeAmp * 0.65 : 0;
 
     vsRefs.overlay.style.visibility = 'visible';
-    vsRefs.overlay.style.opacity = String(alpha.toFixed(3));
+    vsRefs.overlay.style.opacity = String(bgAlpha.toFixed(3));
 
-    const slideL = lerp(-115, 0, slamEase) - exitEase * 60;
-    const slideR = lerp(115, 0, slamEase) + exitEase * 60;
-    if (vsRefs.panelL) vsRefs.panelL.style.transform = `translateX(${slideL.toFixed(1)}%)`;
-    if (vsRefs.panelR) vsRefs.panelR.style.transform = `translateX(${slideR.toFixed(1)}%)`;
-
-    if (vsRefs.raysL) vsRefs.raysL.style.transform = `rotate(${(u * 40).toFixed(1)}deg)`;
-    if (vsRefs.raysR) vsRefs.raysR.style.transform = `rotate(${(-u * 40).toFixed(1)}deg)`;
-    if (vsRefs.streaksL) vsRefs.streaksL.style.backgroundPosition = `0px ${Math.round(u * 680)}px`;
-    if (vsRefs.streaksR) vsRefs.streaksR.style.backgroundPosition = `0px ${Math.round(-u * 680)}px`;
-
-    const badgePop = easeOutBack(clamp01((e - 0.14) / 0.32));
-    const badgeScale = lerp(0.18, 1.0, Math.min(1.12, badgePop)) * (1 + exitEase * 0.45);
-    if (vsRefs.badge) {
-      vsRefs.badge.style.transform = `translate(-50%, -50%) scale(${badgeScale.toFixed(3)})`;
-      vsRefs.badge.style.opacity = String((clamp01((e - 0.12) / 0.14) * (1 - exitEase)).toFixed(3));
+    // Whole-side split-shutter exit (zero entry offset — individual elements animate per beat!)
+    const exitSlideL = -exitEase * 108;
+    const exitSlideR = exitEase * 108;
+    if (vsRefs.panelL) {
+      vsRefs.panelL.style.transform = `translate3d(calc(${exitSlideL.toFixed(2)}% + ${shX.toFixed(1)}px), ${shY.toFixed(1)}px, 0)`;
     }
+    if (vsRefs.panelR) {
+      vsRefs.panelR.style.transform = `translate3d(calc(${exitSlideR.toFixed(2)}% + ${shX.toFixed(1)}px), ${shY.toFixed(1)}px, 0)`;
+    }
+
+    // BEAT 1 (0.08s -> 0.72s): LANCE ENTERS FIRST!
+    const ribLIn = easeOutCubic(clamp01((e - 0.06) / 0.36));
+    if (vsRefs.paintL) {
+      vsRefs.paintL.style.transform = `translateX(${lerp(-108, 0, ribLIn).toFixed(2)}%)`;
+      vsRefs.paintL.style.opacity = String(clamp01((e - 0.04) / 0.14).toFixed(3));
+    }
+    const trLIn = easeOutBack(clamp01((e - 0.14) / 0.38));
+    const trLFlip = v.leftFlip ? -1 : 1;
+    if (vsRefs.imgL) {
+      const lx = lerp(-340, 0, Math.min(1.06, trLIn));
+      const ls = lerp(1.08, 1.0, clamp01((e - 0.14) / 0.34));
+      vsRefs.imgL.style.transform = `translateX(${lx.toFixed(1)}px) scaleX(${trLFlip}) scale(${ls.toFixed(3)})`;
+      vsRefs.imgL.style.opacity = String(clamp01((e - 0.12) / 0.16).toFixed(3));
+    }
+    const nmLIn = easeOutCubic(clamp01((e - 0.22) / 0.32));
+    if (vsRefs.nameWrapL) {
+      vsRefs.nameWrapL.style.transform = `translate(${lerp(-140, 0, nmLIn).toFixed(1)}px, ${lerp(-36, 0, nmLIn).toFixed(1)}px)`;
+      vsRefs.nameWrapL.style.opacity = String(clamp01((e - 0.20) / 0.16).toFixed(3));
+    }
+
+    // BEAT 2 (0.82s -> 1.56s): WALLACE ENTERS SECOND + CENTER VS CLASH!
+    const ribRIn = easeOutCubic(clamp01((e - 0.80) / 0.36));
+    if (vsRefs.paintR) {
+      vsRefs.paintR.style.transform = `translateX(${lerp(108, 0, ribRIn).toFixed(2)}%)`;
+      vsRefs.paintR.style.opacity = String(clamp01((e - 0.78) / 0.14).toFixed(3));
+    }
+    const trRIn = easeOutBack(clamp01((e - 0.88) / 0.38));
+    const trRFlip = v.rightFlip ? -1 : 1;
+    if (vsRefs.imgR) {
+      const rx = lerp(340, 0, Math.min(1.06, trRIn));
+      const rs = lerp(1.08, 1.0, clamp01((e - 0.88) / 0.34));
+      vsRefs.imgR.style.transform = `translateX(${rx.toFixed(1)}px) scaleX(${trRFlip}) scale(${rs.toFixed(3)})`;
+      vsRefs.imgR.style.opacity = String(clamp01((e - 0.86) / 0.16).toFixed(3));
+    }
+    const nmRIn = easeOutCubic(clamp01((e - 0.96) / 0.32));
+    if (vsRefs.nameWrapR) {
+      vsRefs.nameWrapR.style.transform = `translate(${lerp(140, 0, nmRIn).toFixed(1)}px, ${lerp(-36, 0, nmRIn).toFixed(1)}px)`;
+      vsRefs.nameWrapR.style.opacity = String(clamp01((e - 0.94) / 0.16).toFixed(3));
+    }
+
+    // Center VS Emblem slams in from 2.7x -> 1.0x at e = 1.22s + living heartbeat pulse
+    const vsIn = clamp01((e - 1.18) / 0.28);
+    const vsPop = easeOutBack(vsIn);
+    const vsPulse = e > 1.52 ? 1 + Math.sin((e - 1.52) * 5.2) * 0.038 : 1;
+    const vsScale = (vsIn < 1 ? lerp(2.65, 1.0, Math.min(1.08, vsPop)) : vsPulse) * (1 + exitEase * 1.25);
+    if (vsRefs.badge) {
+      vsRefs.badge.style.transform = `translate(calc(-50% + ${shX.toFixed(1)}px), calc(-50% + ${shY.toFixed(1)}px)) scale(${vsScale.toFixed(3)})`;
+      vsRefs.badge.style.opacity = String((clamp01((e - 1.16) / 0.12) * (1 - exitEase)).toFixed(3));
+    }
+    if (vsRefs.clashRing) {
+      const crT = clamp01((e - 1.22) / 0.42);
+      const crActive = e >= 1.22 && crT < 1;
+      vsRefs.clashRing.style.opacity = crActive ? String((Math.pow(1 - crT, 1.5) * 0.92).toFixed(3)) : '0';
+      vsRefs.clashRing.style.transform = `translate(-50%, -50%) scale(${lerp(0.35, 3.6, easeOutCubic(crT)).toFixed(3)})`;
+    }
+
+    // BEAT 3 (1.66s -> 2.60s): THEIR ACES BURST IN (DRAGONITE THEN MILOTIC)!
+    const aceLFlip = v.leftAceFlip === false ? 1 : -1;
+    const aceLT = clamp01((e - 1.66) / 0.42);
+    const aceLPop = easeOutBack(aceLT);
+    const floatL = e > 2.12 ? Math.sin((e - 2.12) * 3.4) * 4.5 : 0;
+    if (vsRefs.aceL) {
+      const ax = lerp(-280, 0, Math.min(1.05, aceLPop));
+      const as = lerp(0.66, 1.0, easeOutCubic(aceLT));
+      vsRefs.aceL.style.transform = `translate(${ax.toFixed(1)}px, ${floatL.toFixed(1)}px) scaleX(${aceLFlip}) scale(${as.toFixed(3)})`;
+      vsRefs.aceL.style.opacity = String(clamp01((e - 1.64) / 0.16).toFixed(3));
+    }
+    const abLT = easeOutBack(clamp01((e - 1.86) / 0.30));
+    if (vsRefs.aceBadgeL) {
+      vsRefs.aceBadgeL.style.transform = `translateX(${lerp(-220, 0, Math.min(1.06, abLT)).toFixed(1)}px) skewX(-12deg)`;
+      vsRefs.aceBadgeL.style.opacity = String(clamp01((e - 1.84) / 0.14).toFixed(3));
+    }
+
+    const aceRFlip = v.rightAceFlip ? -1 : 1;
+    const aceRT = clamp01((e - 2.06) / 0.42);
+    const aceRPop = easeOutBack(aceRT);
+    const floatR = e > 2.52 ? Math.sin((e - 2.52) * 3.4 + 1.2) * 4.5 : 0;
+    if (vsRefs.aceR) {
+      const rx = lerp(280, 0, Math.min(1.05, aceRPop));
+      const rs = lerp(0.66, 1.0, easeOutCubic(aceRT));
+      vsRefs.aceR.style.transform = `translate(${rx.toFixed(1)}px, ${floatR.toFixed(1)}px) scaleX(${aceRFlip}) scale(${rs.toFixed(3)})`;
+      vsRefs.aceR.style.opacity = String(clamp01((e - 2.04) / 0.16).toFixed(3));
+    }
+    const abRT = easeOutBack(clamp01((e - 2.26) / 0.30));
+    if (vsRefs.aceBadgeR) {
+      vsRefs.aceBadgeR.style.transform = `translateX(${lerp(220, 0, Math.min(1.06, abRT)).toFixed(1)}px) skewX(12deg)`;
+      vsRefs.aceBadgeR.style.opacity = String(clamp01((e - 2.24) / 0.14).toFixed(3));
+    }
+
+    // Metallic diagonal sheen sweep across both ribbons during heroic hold (3.70s -> 4.65s)
+    const sheenT = clamp01((e - 3.68) / 0.85);
+    const sheenOp = sheenT > 0 && sheenT < 1 ? Math.sin(sheenT * Math.PI) * 0.72 : 0;
+    if (vsRefs.sheenL) {
+      vsRefs.sheenL.style.left = `${lerp(-35, 125, easeInOutCubic(sheenT)).toFixed(1)}%`;
+      vsRefs.sheenL.style.opacity = sheenOp.toFixed(3);
+    }
+    if (vsRefs.sheenR) {
+      vsRefs.sheenR.style.left = `${lerp(125, -35, easeInOutCubic(sheenT)).toFixed(1)}%`;
+      vsRefs.sheenR.style.opacity = sheenOp.toFixed(3);
+    }
+
+    // BEAT 4 (2.68s -> 3.88s): STAGGERED 5v5 POKÉMON ROSTER CARD DEAL (Lance L->R, Wallace R->L)
+    if (vsRefs.stockBar) {
+      vsRefs.stockBar.style.opacity = '1';
+      vsRefs.stockBar.style.transform = 'none';
+    }
+    vsRefs.cardsL.forEach((card, i) => {
+      const cInT = clamp01((e - (2.68 + i * 0.095)) / 0.28);
+      const cOutT = clamp01((e - (dur - exitDur - 0.06 + i * 0.04)) / 0.30);
+      const cPop = easeOutBack(cInT);
+      const cDrop = easeInOutCubic(cOutT);
+      const cy = lerp(145, 0, Math.min(1.06, cPop)) + cDrop * 185;
+      const cs = lerp(0.76, 1.0, easeOutCubic(cInT)) * (1 - cDrop * 0.14);
+      card.style.transform = `translateY(${cy.toFixed(1)}px) skewX(-12deg) scale(${cs.toFixed(3)})`;
+      card.style.opacity = String((clamp01(cInT * 2.4) * (1 - cDrop)).toFixed(3));
+    });
+    const rLen = vsRefs.cardsR.length;
+    vsRefs.cardsR.forEach((card, i) => {
+      const revIdx = Math.max(0, rLen - 1 - i); // Right-to-left deal mirroring Lance!
+      const cInT = clamp01((e - (3.22 + revIdx * 0.095)) / 0.28);
+      const cOutT = clamp01((e - (dur - exitDur - 0.06 + revIdx * 0.04)) / 0.30);
+      const cPop = easeOutBack(cInT);
+      const cDrop = easeInOutCubic(cOutT);
+      const cy = lerp(145, 0, Math.min(1.06, cPop)) + cDrop * 185;
+      const cs = lerp(0.76, 1.0, easeOutCubic(cInT)) * (1 - cDrop * 0.14);
+      card.style.transform = `translateY(${cy.toFixed(1)}px) skewX(12deg) scale(${cs.toFixed(3)})`;
+      card.style.opacity = String((clamp01(cInT * 2.4) * (1 - cDrop)).toFixed(3));
+    });
     return true;
   }
 
-  // 1. Top Championship Crest (top: 0) + Turn Chip + Top Status Stack (Turn Owner + Weather)
+  // 1. Concept D — Kinetic Chevron Scorebug (LANCE [5] | TURN X | [4] WALLACE)
+  const leftPartyInit = compiled.sides.left.trainer.partyCount || compiled.sides.left.team.length || 6;
+  const rightPartyInit = compiled.sides.right.trainer.partyCount || compiled.sides.right.team.length || 6;
+  const fallbackTurnLabel = compiled.hasDualCubes ? '6V6' : 'BATTLE';
+  const conciseRoundLabel = String(compiled.roundLabel || compiled.title || '')
+    .replace(/\s*[•·]\s*FULL\s+6V6/i, '')
+    .trim();
   const roundEl = document.createElement('div');
   roundEl.id = 'round-banner';
   roundEl.dataset.testid = 'round-banner';
   roundEl.innerHTML = `
-    <span class="crest-shine"></span>
-    <span class="round-diamond"></span>
-    <span>${compiled.roundLabel || compiled.title}</span>
-    <span class="turn-chip" id="turn-chip">TURN 01</span>
-    <span class="round-diamond"></span>`;
+    <div class="sb-side sb-left" id="sb-side-left">
+      <span class="sb-wing-in">
+        <span class="sb-trainer">${leftShortName}</span>
+        <span class="sb-score" id="sb-score-left">${leftPartyInit}</span>
+      </span>
+    </div>
+    <div class="sb-center">
+      <div class="sb-center-in">
+        <span class="sb-round">${conciseRoundLabel}</span>
+        <span class="turn-chip" id="turn-chip">${fallbackTurnLabel}</span>
+      </div>
+    </div>
+    <div class="sb-side sb-right" id="sb-side-right">
+      <span class="sb-wing-in">
+        <span class="sb-score" id="sb-score-right">${rightPartyInit}</span>
+        <span class="sb-trainer">${rightShortName}</span>
+      </span>
+    </div>`;
   hudRoot.appendChild(roundEl);
   const turnChipEl = roundEl.querySelector('#turn-chip');
-  let lastTurnVal = null;
+  const sbSideLeftEl = roundEl.querySelector('#sb-side-left');
+  const sbSideRightEl = roundEl.querySelector('#sb-side-right');
+  const sbScoreEls = {
+    left: roundEl.querySelector('#sb-score-left'),
+    right: roundEl.querySelector('#sb-score-right'),
+  };
+  let lastTurnVal = undefined;
 
   const topStatusStack = document.createElement('div');
   topStatusStack.id = 'top-status-stack';
@@ -334,12 +532,12 @@ export function createBattleHud(compiled) {
     dockEl.innerHTML = `
       <div class="poke-plate ${sideClass}" id="plate-${sideKey}" data-testid="plate-${p.id}">
         <div class="hp-plate-shell ${sideClass}" style="--poke-glow:${hexToCssRgba(primaryTypeColor, 0.44)};--poke-accent:${primaryTypeColor}">
-          <div class="hp-medallion ${sideClass}">
-            <div class="hp-medallion-bg"></div>
-            <img class="hp-portrait-img" alt="${p.name}" />
-          </div>
           <div class="hp-card ${sideClass}">
             <div class="hp-specular-top"></div>
+            <div class="hp-medallion ${sideClass}">
+              <div class="hp-medallion-bg"></div>
+              <img class="hp-portrait-img" alt="${p.name}" />
+            </div>
             <div class="hp-main-col ${sideClass}">
               <div class="hp-header-row">
                 <div class="hp-identity">
@@ -348,29 +546,33 @@ export function createBattleHud(compiled) {
                   <div class="hp-lv">Lv.${p.level}</div>
                   <span class="status-pill" data-testid="status-${sideKey}"></span>
                 </div>
-                <div class="hp-nums">0 / ${p.maxHp}</div>
+                <div class="hp-nums">0<span class="hp-nums-max"> / ${p.maxHp}</span></div>
               </div>
-              <div class="hp-bar-row">
-                <span class="hp-tag">HP</span>
-                <div class="hp-track">
-                  <div class="hp-trail"></div>
-                  <div class="hp-fill"></div>
+              <div class="hp-lower-body">
+                <div class="hp-bar-row">
+                  <span class="hp-tag">HP</span>
+                  <div class="hp-track">
+                    <div class="hp-trail"></div>
+                    <div class="hp-fill"></div>
+                  </div>
                 </div>
-              </div>
-              <div class="hp-meta-row">
-                <div class="type-pills-group">${buildTypePillsHtml(p.types)}</div>
-                <div class="item-slot-wrap">${buildItemChipHtml(p)}</div>
-                <div class="stat-badges-group" data-testid="stats-${sideKey}"></div>
+                <div class="hp-meta-row">
+                  <div class="type-pills-group">${buildTypePillsHtml(p.types)}</div>
+                  <div class="item-slot-wrap">${buildItemChipHtml(p)}</div>
+                  <div class="stat-badges-group" data-testid="stats-${sideKey}"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
       <div class="party-bar ${sideClass}" id="party-${sideKey}" data-testid="party-${sideKey}">
-        <span class="party-trainer-tag">${tr.name}</span>
-        <div class="party-balls"></div>
-        <span class="party-count">${tr.partyCount || 6}/${tr.partyCount || 6}</span>
-        ${bagHtml}
+        <div class="party-bar-inner">
+          <span class="party-trainer-tag">${getShortTrainerName(tr.name)}</span>
+          <div class="party-balls"></div>
+          <span class="party-count">${tr.partyCount || 6}/${tr.partyCount || 6}</span>
+          ${bagHtml}
+        </div>
       </div>`;
 
     hudRoot.appendChild(dockEl);
@@ -414,8 +616,9 @@ export function createBattleHud(compiled) {
     const isLeft = sideKey === 'left';
     const primaryTypeColor = TYPE_COLORS[activePoke.types?.[0]] || (isLeft ? '#38bdf8' : '#f59e0b');
 
-    if (ref.lastSlotIdx !== activePoke.slotIdx) {
-      ref.lastSlotIdx = activePoke.slotIdx;
+    const slotKey = `${activePoke.slotIdx}:${activePoke.isMega ? 'mega' : 'base'}`;
+    if (ref.lastSlotIdx !== slotKey) {
+      ref.lastSlotIdx = slotKey;
       ref.plateEl.dataset.testid = `plate-${activePoke.id}`;
       ref.shellEl.style.setProperty('--poke-glow', hexToCssRgba(primaryTypeColor, 0.44));
       ref.shellEl.style.setProperty('--poke-accent', primaryTypeColor);
@@ -434,24 +637,48 @@ export function createBattleHud(compiled) {
       ref.portraitImg.alt = activePoke.name;
     }
 
-    if (ref.lastPortraitId !== activePoke.id && portraitDataUrls[activePoke.id]) {
-      ref.portraitImg.src = portraitDataUrls[activePoke.id];
-      ref.lastPortraitId = activePoke.id;
+    const wantPortraitKey = activePoke.isMega && portraitDataUrls[`${activePoke.id}_mega`] ? `${activePoke.id}_mega` : activePoke.id;
+    if (ref.lastPortraitId !== wantPortraitKey && portraitDataUrls[wantPortraitKey]) {
+      ref.portraitImg.src = portraitDataUrls[wantPortraitKey];
+      ref.lastPortraitId = wantPortraitKey;
     }
   }
 
-  function renderPartyStrip(sideKey, states) {
+  function renderPartyStrip(sideKey, slotStates, portraitDataUrls) {
     const ref = plateRefs[sideKey];
-    const key = states.join(',');
+    const key = slotStates
+      .map((s) => `${s.state}:${s.pokemonId}:${portraitDataUrls?.[s.pokemonId] ? 1 : 0}`)
+      .join('|');
     if (ref.lastPartyKey === key) return;
     ref.lastPartyKey = key;
-    ref.partyBallsEl.innerHTML = states
-      .map(
-        (st) =>
-          `<div class="ball-slot ${st === 'open' ? 'is-open' : st === 'fainted' ? 'is-fainted' : ''}">${makeBallSvg(ref.ballStyle, st)}</div>`
-      )
+    const aliveCount = slotStates.filter((s) => s.state !== 'fainted').length;
+    ref.partyBallsEl.innerHTML = slotStates
+      .map((slot) => {
+        const portrait = slot.pokemonId ? portraitDataUrls?.[slot.pokemonId] : '';
+        if (slot.state === 'open' && portrait) {
+          return `<div class="ball-slot is-open is-profile" title="${slot.name} (On Field)">
+            <span class="live-indicator"></span>
+            <span class="party-poke-ring"><img class="party-poke-img" src="${portrait}" alt="${slot.name}" /></span>
+          </div>`;
+        }
+        if (slot.state === 'fainted' && portrait) {
+          return `<div class="ball-slot is-fainted is-profile" title="${slot.name} (Fainted)">
+            <span class="party-poke-ring"><img class="party-poke-img" src="${portrait}" alt="${slot.name}" /></span>
+            <span class="ko-x-mark">✕</span>
+          </div>`;
+        }
+        if (slot.state === 'revealed' && portrait) {
+          return `<div class="ball-slot is-revealed is-profile" title="${slot.name} (Bench)">
+            <span class="party-poke-ring"><img class="party-poke-img" src="${portrait}" alt="${slot.name}" /></span>
+          </div>`;
+        }
+        return `<div class="ball-slot ${slot.state === 'open' ? 'is-open' : slot.state === 'fainted' ? 'is-fainted' : ''}">${makeBallSvg(ref.ballStyle, slot.state)}</div>`;
+      })
       .join('');
-    ref.partyCountEl.textContent = `${states.filter((s) => s !== 'fainted').length}/${ref.partyTotal}`;
+    ref.partyCountEl.textContent = `${aliveCount}/${ref.partyTotal}`;
+    if (sbScoreEls[sideKey]) {
+      sbScoreEls[sideKey].textContent = String(aliveCount);
+    }
   }
 
   // 3. Dual Left & Right 1-Column Vertical Moveset Rails (V7)
@@ -488,6 +715,139 @@ export function createBattleHud(compiled) {
     }
   }
 
+  // 2C. Bottom-Center Live Pokémon Speed Meter (SS3)
+  let speedRefs = null;
+  if (compiled.hasDualCubes) {
+    const smEl = document.createElement('div');
+    smEl.id = 'speed-meter';
+    smEl.dataset.testid = 'speed-meter';
+    smEl.innerHTML = `
+      <div class="sm-header">
+        <span class="sm-title">⚡ SPEED METER</span>
+        <span class="sm-edge-badge" id="sm-edge-badge">SPEED TIE</span>
+      </div>
+      <div class="sm-row">
+        <div class="sm-side left" id="sm-side-left">
+          <div class="sm-meta">
+            <span class="sm-poke" id="sm-poke-left">GYARADOS</span>
+            <span class="sm-val-wrap"><span class="sm-mod" id="sm-mod-left"></span><span class="sm-val" id="sm-val-left">198</span><span class="sm-unit">SPE</span></span>
+          </div>
+          <div class="sm-track"><div class="sm-fill" id="sm-fill-left"></div></div>
+        </div>
+        <div class="sm-vs-bolt">⚡</div>
+        <div class="sm-side right" id="sm-side-right">
+          <div class="sm-meta">
+            <span class="sm-poke" id="sm-poke-right">WAILORD</span>
+            <span class="sm-val-wrap"><span class="sm-mod" id="sm-mod-right"></span><span class="sm-val" id="sm-val-right">156</span><span class="sm-unit">SPE</span></span>
+          </div>
+          <div class="sm-track"><div class="sm-fill" id="sm-fill-right"></div></div>
+        </div>
+      </div>`;
+    hudRoot.appendChild(smEl);
+    speedRefs = {
+      root: smEl,
+      edgeBadge: smEl.querySelector('#sm-edge-badge'),
+      sides: {
+        left: {
+          wrap: smEl.querySelector('#sm-side-left'),
+          poke: smEl.querySelector('#sm-poke-left'),
+          mod: smEl.querySelector('#sm-mod-left'),
+          val: smEl.querySelector('#sm-val-left'),
+          fill: smEl.querySelector('#sm-fill-left'),
+        },
+        right: {
+          wrap: smEl.querySelector('#sm-side-right'),
+          poke: smEl.querySelector('#sm-poke-right'),
+          mod: smEl.querySelector('#sm-mod-right'),
+          val: smEl.querySelector('#sm-val-right'),
+          fill: smEl.querySelector('#sm-fill-right'),
+        },
+      },
+    };
+  }
+
+  function computeLiveSpeed(sideKey, sec, activeWeather) {
+    const slot = getActiveSlotAt(compiled, sideKey, sec);
+    const p = slot.pokemon;
+    const base = Number(p.speed || 180);
+    const stats = evaluateStatsAt(compiled, sideKey, sec);
+    const speStat = stats.find((s) => String(s.stat).toUpperCase() === 'SPE');
+    const stage = speStat ? speStat.stage : 0;
+    const stageMult = stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage);
+    const isSwiftSwim = String(p.ability || '').toLowerCase() === 'swift swim' && activeWeather?.type === 'rain';
+    const status = evaluateStatusAt(compiled, sideKey, slot.slotIdx, sec);
+    const isPar = status === 'PAR';
+    let eff = Math.floor(base * stageMult);
+    if (isSwiftSwim) eff = Math.floor(eff * 2);
+    if (isPar) eff = Math.floor(eff * 0.5);
+
+    let modText = '';
+    let modKind = '';
+    if (isSwiftSwim && isPar) {
+      modText = '2× RAIN • PAR ½×';
+      modKind = 'slow';
+    } else if (isSwiftSwim) {
+      modText = '☔ 2× SWIFT SWIM';
+      modKind = 'boost';
+    } else if (isPar) {
+      modText = 'PAR ½×';
+      modKind = 'slow';
+    } else if (stage > 0) {
+      modText = `+${stage} SPE`;
+      modKind = 'boost';
+    } else if (stage < 0) {
+      modText = `${stage} SPE`;
+      modKind = 'slow';
+    }
+    const label = p.tag && !p.isMega ? `${p.name} ${p.tag}` : p.name;
+    return { label, speed: eff, modText, modKind };
+  }
+
+  function updateSpeedMeter(sec, hiddenByOverlay, activeWeather) {
+    if (!speedRefs) return;
+    const introT = clamp01((sec - (compiled.intro.hpInSec + 0.25)) / 0.45);
+    if (introT <= 0.001 || hiddenByOverlay) {
+      speedRefs.root.style.visibility = 'hidden';
+      speedRefs.root.style.opacity = '0';
+      return;
+    }
+    const ease = easeOutCubic(introT);
+    const L = computeLiveSpeed('left', sec, activeWeather);
+    const R = computeLiveSpeed('right', sec, activeWeather);
+    const maxScale = Math.max(360, L.speed, R.speed);
+
+    speedRefs.root.style.visibility = 'visible';
+    speedRefs.root.style.opacity = String(ease.toFixed(3));
+    speedRefs.root.style.transform = `translate(-50%, ${((1 - ease) * 32).toFixed(1)}px) skewX(-10deg)`;
+
+    const leftFaster = L.speed > R.speed;
+    const rightFaster = R.speed > L.speed;
+
+    for (const [k, data, isFast] of [
+      ['left', L, leftFaster],
+      ['right', R, rightFaster],
+    ]) {
+      const s = speedRefs.sides[k];
+      s.poke.textContent = data.label.toUpperCase();
+      s.val.textContent = String(data.speed);
+      s.mod.textContent = data.modText;
+      s.mod.className = data.modKind ? `sm-mod ${data.modKind}` : 'sm-mod';
+      s.fill.style.width = `${Math.max(12, Math.min(100, (data.speed / maxScale) * 100)).toFixed(1)}%`;
+      s.wrap.classList.toggle('is-faster', isFast);
+    }
+
+    if (leftFaster) {
+      speedRefs.edgeBadge.textContent = `◀ ${L.label.toUpperCase()} FASTER (+${L.speed - R.speed})`;
+      speedRefs.edgeBadge.className = 'sm-edge-badge left';
+    } else if (rightFaster) {
+      speedRefs.edgeBadge.textContent = `${R.label.toUpperCase()} FASTER (+${R.speed - L.speed}) ▶`;
+      speedRefs.edgeBadge.className = 'sm-edge-badge right';
+    } else {
+      speedRefs.edgeBadge.textContent = `SPEED TIE (${L.speed})`;
+      speedRefs.edgeBadge.className = 'sm-edge-badge tie';
+    }
+  }
+
   function updateDualCubes(sec, hiddenByOverlay) {
     if (!compiled.hasDualCubes) return;
     const cubeIntro = clamp01((sec - (compiled.intro.hpInSec + 0.25)) / 0.45);
@@ -506,7 +866,7 @@ export function createBattleHud(compiled) {
 
       if (ref.lastSlotIdx !== activeSlot.slotIdx) {
         ref.lastSlotIdx = activeSlot.slotIdx;
-        const tagSuffix = p.tag ? ` ${p.tag}` : '';
+        const tagSuffix = p.tag && !p.isMega ? ` ${p.tag}` : '';
         ref.ownerNameEl.textContent = `${p.name.toUpperCase()}${tagSuffix}`;
         ref.gridEl.innerHTML = buildCubeQuadrantsHtml(p.moves);
         ref.quadEls = Array.from(ref.gridEl.querySelectorAll('.cube-quad'));
@@ -520,16 +880,16 @@ export function createBattleHud(compiled) {
       const act = getActiveCubeActionAt(compiled, sideKey, sec);
       const isActive = Boolean(act);
 
-      const idleTuck = isActive ? 0 : (isLeft ? -8 : 8);
+      const idleTuck = isActive ? 0 : (isLeft ? -4 : 4);
       const slideX = (isLeft ? -1 : 1) * (1 - swEase) * 86 + idleTuck;
 
       ref.dock.classList.toggle('is-active', isActive);
       ref.dock.classList.toggle('is-idle', !isActive);
 
-      const baseAlpha = isActive ? 1.0 : 0.6;
+      const baseAlpha = isActive ? 1.0 : 0.74;
       ref.dock.style.visibility = 'visible';
       ref.dock.style.opacity = String((swEase * baseAlpha).toFixed(3));
-      ref.dock.style.transform = `translateX(${slideX.toFixed(1)}px) scale(${isActive ? 1.02 : 0.97})`;
+      ref.dock.style.transform = `translateX(${slideX.toFixed(1)}px) scale(${isActive ? 1.01 : 0.99})`;
 
       ref.overlayEl.style.visibility = 'hidden';
       ref.overlayEl.style.opacity = '0';
@@ -575,16 +935,13 @@ export function createBattleHud(compiled) {
     el.dataset.testid = `shout-${sideKey}`;
     el.className = `shout-banner ${sideKey === 'right' ? 'enemy' : 'ally'}`;
     el.innerHTML = `
-      <div class="shout-speaker-tab">
-        <span class="shout-tab-diamond"></span>
-        <span>${tr.name}</span>
-      </div>
       <div class="shout-body-plate">
         <div class="shout-leading-edge"></div>
         <div class="shout-bust-frame">
           <img class="shout-bust-img" alt="${tr.name}" />
         </div>
         <div class="shout-text-wrap">
+          <div class="shout-speaker-inline">${tr.name}</div>
           <div class="shout-text"></div>
         </div>
       </div>`;
@@ -720,6 +1077,13 @@ export function createBattleHud(compiled) {
   const winnerSubEl = document.getElementById('winner-sub');
   const winnerTitleEl = document.getElementById('winner-title');
   const winnerDetailEl = document.getElementById('winner-detail');
+  const winnerNextEl = document.getElementById('winner-next');
+  const winnerNextTextEl = document.getElementById('winner-next-text');
+
+  const actMarkerEl = document.getElementById('act-marker-banner');
+  const actMarkerTagEl = document.getElementById('act-marker-tag');
+  const actMarkerTitleEl = document.getElementById('act-marker-title');
+  const actMarkerSubEl = document.getElementById('act-marker-sub');
   let winnerSpriteBound = false;
 
   const screenFlash = document.getElementById('screen-flash');
@@ -738,7 +1102,24 @@ export function createBattleHud(compiled) {
     eyebrow: document.getElementById('cutin-eyebrow'),
     moveName: document.getElementById('cutin-move-name'),
     moveSub: document.getElementById('cutin-move-sub'),
+    artStage: document.getElementById('cutin-art-stage'),
+    artImg: document.getElementById('cutin-art-img'),
+    artFlash: document.getElementById('cutin-art-flash'),
+    p5Hud: document.getElementById('cutin-p5-hud'),
+    p5Eyebrow: document.getElementById('cutin-p5-eyebrow'),
+    p5Move: document.getElementById('cutin-p5-move'),
+    p5Sub: document.getElementById('cutin-p5-sub'),
   };
+
+  // Preload all illustrated cut-in assets so headless renders never miss a frame
+  const _preloadedCutinImgs = [];
+  for (const c of compiled.cutins || []) {
+    if (c.image) {
+      const im = new Image();
+      im.src = c.image;
+      _preloadedCutinImgs.push(im);
+    }
+  }
 
   function updateCutIn(sec, portraitDataUrls) {
     let active = null;
@@ -751,16 +1132,60 @@ export function createBattleHud(compiled) {
     if (!active) {
       cutinRefs.overlay.style.visibility = 'hidden';
       cutinRefs.overlay.style.opacity = '0';
+      cutinRefs.overlay.classList.remove('is-art-mode');
       return;
     }
 
     const dur = Math.max(0.1, active.endSec - active.startSec);
     const e = sec - active.startSec;
     const u = clamp01(e / dur);
-    const inDur = Math.min(0.2, dur * 0.22);
-    const outDur = Math.min(0.2, dur * 0.22);
+    const inDur = Math.min(0.18, dur * 0.2);
+    const outDur = Math.min(0.18, dur * 0.2);
     const iT = clamp01(e / Math.max(0.05, inDur));
     const oT = clamp01((e - (dur - outDur)) / Math.max(0.05, outDur));
+
+    if (active.image && cutinRefs.artStage && cutinRefs.artImg) {
+      cutinRefs.overlay.classList.add('is-art-mode');
+      cutinRefs.overlay.style.visibility = 'visible';
+      cutinRefs.overlay.style.opacity = String((Math.min(1, iT * 3.0) * (1 - easeInOutCubic(oT))).toFixed(3));
+      const accent = active.color || '#ef4444';
+      cutinRefs.overlay.style.setProperty('--cutin-p5-accent', accent);
+
+      if (cutinRefs.artImg.getAttribute('data-src') !== active.image) {
+        cutinRefs.artImg.setAttribute('data-src', active.image);
+        cutinRefs.artImg.src = active.image;
+      }
+
+      // Snappy diagonal slash wipe-in & exit + anime punch-zoom + micro impact shake
+      const wipeIn = easeOutCubic(iT);
+      const wipeOut = easeInOutCubic(oT);
+      const clipTop = ((1 - wipeIn) * 44 + wipeOut * 44).toFixed(2);
+      cutinRefs.artStage.style.clipPath = `polygon(0% ${clipTop}%, 100% ${Math.max(0, Number(clipTop) - 10).toFixed(2)}%, 100% ${(100 - Number(clipTop)).toFixed(2)}%, 0% ${Math.min(100, 100 - Number(clipTop) + 10).toFixed(2)}%)`;
+
+      const punchScale = lerp(1.14, 1.01, wipeIn) + u * 0.055 + wipeOut * 0.06;
+      const shakeDecay = clamp01(1 - e / 0.22);
+      const shX = Math.sin(e * 95) * 9 * shakeDecay;
+      const shY = Math.cos(e * 112) * 6 * shakeDecay;
+      cutinRefs.artImg.style.transform = `translate(${shX.toFixed(1)}px, ${shY.toFixed(1)}px) scale(${punchScale.toFixed(4)})`;
+
+      if (cutinRefs.artFlash) {
+        const flashOp = e < 0.14 ? Math.pow(1 - e / 0.14, 2) * 0.82 : 0;
+        cutinRefs.artFlash.style.opacity = flashOp.toFixed(3);
+      }
+
+      if (cutinRefs.p5Eyebrow) cutinRefs.p5Eyebrow.textContent = active.eyebrow || 'ELIMINATION • KO STRIKE';
+      if (cutinRefs.p5Move) cutinRefs.p5Move.textContent = String(active.moveName || '').replace(/!+$/, '');
+      if (cutinRefs.p5Sub) cutinRefs.p5Sub.textContent = active.sub || '';
+      if (cutinRefs.p5Hud) {
+        const hudIn = easeOutBack(clamp01((e - 0.05) / 0.22));
+        const hudX = lerp(-280, 0, Math.min(1.06, hudIn)) - wipeOut * 220;
+        cutinRefs.p5Hud.style.transform = `translateX(${hudX.toFixed(1)}px) skewX(-16deg) rotate(-8.5deg)`;
+        cutinRefs.p5Hud.style.opacity = String((clamp01((e - 0.03) / 0.12) * (1 - wipeOut)).toFixed(3));
+      }
+      return;
+    }
+
+    cutinRefs.overlay.classList.remove('is-art-mode');
     const slashX = Math.max(0.01, easeOutCubic(iT) * (1 - easeInOutCubic(oT)));
 
     const glow = active.glow || hexToCssRgba(active.color, 0.94);
@@ -802,7 +1227,7 @@ export function createBattleHud(compiled) {
     if (cutinRefs.eyebrow) cutinRefs.eyebrow.textContent = active.eyebrow || 'FINAL BLOW';
     cutinRefs.moveName.textContent = active.moveName;
     cutinRefs.moveSub.textContent = active.sub;
-    cutinRefs.labelWrap.style.transform = `translateX(-50%) skewX(-10deg) scale(${lerp(
+    cutinRefs.labelWrap.style.transform = `translateX(-50%) skewX(-10deg) rotate(-1deg) scale(${lerp(
       0.66,
       1,
       Math.min(1.06, easeOutBack(clamp01((u - 0.05) / 0.18)))
@@ -829,7 +1254,7 @@ export function createBattleHud(compiled) {
     moveCalloutEl.style.setProperty('--mc-glow', hexToCssRgba(mc.color, 0.55));
     moveCalloutEl.style.visibility = 'visible';
     moveCalloutEl.style.opacity = String(alpha.toFixed(3));
-    moveCalloutEl.style.transform = `translate(calc(-50% + ${xShift.toFixed(1)}px), 0px)`;
+    moveCalloutEl.style.transform = `translate(calc(-50% + ${xShift.toFixed(1)}px), 0px) skewX(-14deg)`;
 
     mcTypeEl.textContent = mc.moveType.toUpperCase();
     mcNameEl.textContent = mc.moveName.toUpperCase();
@@ -861,7 +1286,7 @@ export function createBattleHud(compiled) {
     freezeCalloutEl.style.setProperty('--fc-glow', hexToCssRgba(accent, 0.45));
     freezeCalloutEl.style.visibility = 'visible';
     freezeCalloutEl.style.opacity = String(alpha.toFixed(3));
-    freezeCalloutEl.style.transform = `translate(-50%, ${((1 - Math.min(1, pop)) * 22 + outT * 18).toFixed(1)}px) scale(${lerp(0.95, 1, Math.min(1.02, pop)).toFixed(4)})`;
+    freezeCalloutEl.style.transform = `translate(-50%, ${((1 - Math.min(1, pop)) * 22 + outT * 18).toFixed(1)}px) skewX(-6deg) rotate(-0.6deg) scale(${lerp(0.95, 1, Math.min(1.02, pop)).toFixed(4)})`;
 
     const fcKey = `${fc.startSec}:${fc.title}`;
     if (lastFreezeKey !== fcKey) {
@@ -927,7 +1352,44 @@ export function createBattleHud(compiled) {
     winnerTitleEl.textContent = wb.title || '';
     winnerDetailEl.textContent = wb.detail || '';
     winnerDetailEl.style.display = wb.detail ? 'block' : 'none';
+    if (winnerNextEl && winnerNextTextEl) {
+      if (wb.nextMatch) {
+        winnerNextTextEl.textContent = wb.nextMatch;
+        winnerNextEl.style.display = 'inline-block';
+      } else {
+        winnerNextEl.style.display = 'none';
+      }
+    }
     return true;
+  }
+
+  function updateActMarker(sec, hiddenByOverlay) {
+    if (!actMarkerEl || !compiled.actMarkers || compiled.actMarkers.length === 0) return;
+    let active = null;
+    for (const am of compiled.actMarkers) {
+      if (sec >= am.startSec && sec <= am.endSec) {
+        active = am;
+        break;
+      }
+    }
+    if (!active || hiddenByOverlay) {
+      actMarkerEl.style.visibility = 'hidden';
+      actMarkerEl.style.opacity = '0';
+      return;
+    }
+    const iT = easeOutCubic(clamp01((sec - active.startSec) / 0.28));
+    const oT = 1 - clamp01((sec - (active.endSec - 0.3)) / 0.3);
+    const alpha = Math.min(1, iT * 1.4) * oT;
+    actMarkerEl.style.setProperty('--act-accent', active.accent || '#facc15');
+    if (actMarkerTagEl) actMarkerTagEl.textContent = active.act || 'ACT';
+    if (actMarkerTitleEl) actMarkerTitleEl.textContent = active.title || '';
+    if (actMarkerSubEl) {
+      actMarkerSubEl.textContent = active.subtitle || '';
+      actMarkerSubEl.style.display = active.subtitle ? 'block' : 'none';
+    }
+    actMarkerEl.style.visibility = 'visible';
+    actMarkerEl.style.opacity = String(alpha.toFixed(3));
+    actMarkerEl.style.transform = `translate(-50%, ${((1 - iT) * -18).toFixed(1)}px)`;
   }
 
   function updateShout(sideKey, sec, portraitDataUrls, hiddenByOverlay) {
@@ -969,9 +1431,10 @@ export function createBattleHud(compiled) {
     const h = window.innerHeight;
     const vsActive = updateVsIntro(sec, portraitDataUrls);
     const cutinActive = isCutInActiveAt(compiled, sec);
-    const suppressHud = vsActive || cutinActive;
+    const winnerScreenActive = Boolean(compiled.winnerBanner && sec >= compiled.winnerBanner.startSec);
+    const suppressHud = vsActive || cutinActive || winnerScreenActive;
 
-    // 1. Flush-Top Championship Crest + Turn Chip
+    // 1. Top Broadcast Scorebug + Live Turn Chip
     if (compiled.roundLabel && !suppressHud) {
       const crestBaseSec = compiled.vsIntro ? compiled.vsIntro.endSec : 0;
       const rIn = clamp01((sec - crestBaseSec) / 0.45);
@@ -984,6 +1447,7 @@ export function createBattleHud(compiled) {
           turnChipEl.textContent = `TURN ${String(curTurn).padStart(2, '0')}`;
           turnChipEl.classList.add('active');
         } else {
+          turnChipEl.textContent = fallbackTurnLabel;
           turnChipEl.classList.remove('active');
         }
       }
@@ -992,8 +1456,10 @@ export function createBattleHud(compiled) {
       roundEl.style.opacity = '0';
     }
 
-    // 1B. Top-Middle Active Turn Ownership Pill + Weather Countdown Pill
+    // 1B. Top-Middle Active Turn Ownership Pill + Scorebug Turn Accent + Weather Pill
     const turnOwner = !suppressHud ? getActiveTurnSideAt(compiled, sec) : null;
+    if (sbSideLeftEl) sbSideLeftEl.classList.toggle('is-turn', turnOwner === 'left');
+    if (sbSideRightEl) sbSideRightEl.classList.toggle('is-turn', turnOwner === 'right');
     if (turnOwner) {
       if (lastTurnOwnerSide !== turnOwner) {
         lastTurnOwnerSide = turnOwner;
@@ -1013,7 +1479,12 @@ export function createBattleHud(compiled) {
     }
 
     const activeWeather = getActiveWeatherAt(compiled, sec);
-    if (activeWeather && activeWeather.intensity > 0.02 && !suppressHud) {
+    const hasWeatherPill = Boolean(activeWeather && activeWeather.intensity > 0.02 && !suppressHud);
+    topStatusStack.classList.toggle('turn-right', turnOwner === 'right');
+    topStatusStack.classList.toggle('turn-only-left', turnOwner === 'left' && !hasWeatherPill);
+    topStatusStack.classList.toggle('turn-only-right', turnOwner === 'right' && !hasWeatherPill);
+
+    if (hasWeatherPill) {
       weatherPillText.textContent = activeWeather.label || activeWeather.type.toUpperCase();
       weatherPill.style.display = 'inline-flex';
       weatherPill.style.visibility = 'visible';
@@ -1023,6 +1494,8 @@ export function createBattleHud(compiled) {
       weatherPill.style.visibility = 'hidden';
       weatherPill.style.opacity = '0';
     }
+
+    updateSpeedMeter(sec, suppressHud, activeWeather);
 
     // 2. Upscaled 520px Corner-Docked HP Plates + Party Dock + Bag Counter
     const hpG = clamp01((sec - compiled.intro.hpInSec) / 0.52);
@@ -1041,7 +1514,7 @@ export function createBattleHud(compiled) {
 
       syncActivePokemonPlate(sideKey, p, portraitDataUrls);
 
-      renderPartyStrip(sideKey, evaluatePartyAt(compiled, sideKey, sec));
+      renderPartyStrip(sideKey, evaluatePartySlotsAt(compiled, sideKey, sec), portraitDataUrls);
       ref.partyBarEl.style.setProperty('--ball-pulse', openPulse.toFixed(3));
       ref.partyBarEl.style.setProperty('--ball-halo-scale', openScale.toFixed(3));
 
@@ -1063,9 +1536,9 @@ export function createBattleHud(compiled) {
       ref.dockEl.style.visibility = 'visible';
       ref.dockEl.style.opacity = '1';
 
-      const plateH = ref.plateEl.offsetHeight || 132;
-      const partySlideY = lerp(-(plateH + 6), 0, hpEase);
-      ref.partyBarEl.style.transform = `translateY(${partySlideY.toFixed(1)}px)`;
+      const plateH = ref.plateEl.offsetHeight || 104;
+      const partySlideY = lerp(-(plateH + 8), 0, hpEase);
+      ref.partyBarEl.style.transform = `translateY(${partySlideY.toFixed(1)}px) skewX(${isLeft ? -10 : 10}deg) rotate(${isLeft ? -0.8 : 0.8}deg)`;
 
       if (hpG <= 0.001) {
         ref.plateEl.style.visibility = 'hidden';
@@ -1092,7 +1565,7 @@ export function createBattleHud(compiled) {
       const trailPct = hpState.trail > 0 ? Math.max(displayPct, trailRatio * 100) : 0;
       ref.fillEl.style.width = `${displayPct.toFixed(2)}%`;
       ref.trailEl.style.width = `${trailPct.toFixed(2)}%`;
-      ref.numsEl.textContent = `${Math.round(hpState.current)} / ${hpState.maxHp}`;
+      ref.numsEl.innerHTML = `${Math.round(hpState.current)}<span class="hp-nums-max"> / ${hpState.maxHp}</span>`;
       applyHpColor(ref.fillEl, ratio);
 
       const isLowHp = ratio > 0 && ratio <= 0.25 && faintFade < 0.5;
@@ -1171,7 +1644,7 @@ export function createBattleHud(compiled) {
       actionToast.style.setProperty('--toast-glow', hexToCssRgba(activeToast.color || '#4ade80', 0.48));
       actionToast.style.visibility = 'visible';
       actionToast.style.opacity = String(tA.toFixed(3));
-      actionToast.style.transform = `translate(-50%, ${((1 - tA) * -14).toFixed(1)}px)`;
+      actionToast.style.transform = `translate(-50%, ${((1 - tA) * -14).toFixed(1)}px) skewX(-14deg)`;
     } else {
       actionToast.style.visibility = 'hidden';
       actionToast.style.opacity = '0';
@@ -1235,10 +1708,11 @@ export function createBattleHud(compiled) {
       ).toFixed(4)})`;
     }
 
-    // 7. Finisher Cut-In, Tactical Breakdown Card, Full-Width Victory Splash, and 1-Column Rails
+    // 7. Finisher Cut-In, Tactical Breakdown Card, Full-Width Victory Splash, Act Markers, and 2x2 Decks
     updateCutIn(sec, portraitDataUrls);
     const freezeActive = updateFreezeCallout(sec);
     const winnerActive = updateWinnerBanner(sec, portraitDataUrls);
+    updateActMarker(sec, suppressHud || freezeActive || winnerActive || Boolean(activeToast));
     updateDualCubes(sec, suppressHud || freezeActive || winnerActive);
 
     let fo = 0;
